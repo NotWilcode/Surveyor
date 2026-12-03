@@ -26,7 +26,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/showcase.gif" alt="Journal, stats, HUD editor and settings">
+  <img src="docs/showcase.gif" alt="Journal, stats, calculator, HUD editor and settings">
 </p>
 
 ## The Cool Features
@@ -68,6 +68,7 @@ Saves every shaft automatically:
 - sessions grouped by day: length, shafts, avg spawn, shafts/h, powder, Lapis, coins and coins/h
 - every shaft in a session, with its loot and coin breakdown
 - sessions start and end automatically (15 min without mining ends one)
+- session time pauses while you stand on the Base Camp spawn, `/sv pause` pauses it anywhere
 - `/sv session new` starts a new session
 
 </td>
@@ -81,6 +82,21 @@ Saves every shaft automatically:
 - efficiency per shaft type
 - personal bests
 - range: all time, last 7 days, last 5 sessions or since the last shaft patch
+
+</td>
+</tr>
+<tr>
+<td colspan="2" valign="top">
+
+<h3><img src="docs/icons/calculator.png" height="16" alt=""> Calculator (WIP) <code>/sv</code> → Calculator</h3>
+
+- which gem shafts are worth mining, by Lapis corpses looted, against leaving and spawning the next one
+- green to mine, yellow for your call, red to skip, plus Mine from, Campfire and key corpse columns
+- every number comes from your own shafts: spawn time, ticks, efficiency, freeze time, corpse odds and more
+- type your own numbers to try another setup
+- efficiency and route length per shaft layout, past shafts against what the list said
+- math screen with every sum behind a cell, Copy puts it on your clipboard
+- in a shaft: Mine, Your call or Skip on the entry title, Freeze in, Shaft gain, Campfire gain and Key corpses on the HUD
 
 </td>
 </tr>
@@ -107,9 +123,10 @@ Saves every shaft automatically:
 | | |
 |:-:|:-:|
 | <img src="docs/screenshots/overview.png" alt="Overview"><br>Sessions by day | <img src="docs/screenshots/session.png" alt="Session"><br>Session with a shaft opened |
-| <img src="docs/screenshots/stats.png" alt="Drop chances"><br>Drop chances | <img src="docs/screenshots/stats-shaft-type.png" alt="Shaft type"><br>Avg coins per shaft type |
-| <img src="docs/screenshots/stats-spawn.png" alt="Spawn avg"><br>Spawn time stats | <img src="docs/screenshots/stats-line.png" alt="Line charts"><br>Line charts |
-| <img src="docs/screenshots/hud-editor.png" alt="HUD editor"><br>Edit HUD | <img src="docs/screenshots/settings.png" alt="Settings"><br>Settings |
+| <img src="docs/screenshots/stats.png" alt="Stats"><br>Stats | <img src="docs/screenshots/stats-line.png" alt="Line charts"><br>Line charts |
+| <img src="docs/screenshots/calculator.png" alt="Calculator"><br>Calculator | <img src="docs/screenshots/calculator-cell.png" alt="Calculator cell"><br>How a cell adds up |
+| <img src="docs/screenshots/calculator-math.png" alt="Math screen"><br>Math screen | <img src="docs/screenshots/hud-editor.png" alt="HUD editor"><br>Edit HUD |
+| <img src="docs/screenshots/settings.png" alt="Settings"><br>Settings | |
 
 </details>
 
@@ -132,6 +149,7 @@ Coming from the older private mod ShaftJournal? Remove the old jar. Your data an
 | `/sv settings` | settings |
 | `/sv hud` | HUD editor |
 | `/sv session new` | starts a new session |
+| `/sv pause` | pauses your session |
 
 The journal can also get a hotkey in Controls, under Surveyor.
 
@@ -140,8 +158,12 @@ The journal can also get a hotkey in Controls, under Surveyor.
 ### Is it safe?
 Surveyor only reads what your game already receives and draws its own screens. It never sends chat, commands,
 clicks or packets, and has no ESP or x-ray. The fossil waypoint shows through walls, but its spots come
-from Surveyor's own list of shaft layouts, not from the world. The only thing it downloads is
-prices, from Hypixel's API and a lowest BIN list (EliteSkyblock or hysky.de).
+from Surveyor's own list of shaft layouts, not from the world. The only things it downloads are
+prices, from Hypixel's API and a lowest BIN list (EliteSkyblock or hysky.de), and the badge list from this repo.
+
+### Badges
+Surveyor's developer, contributors and respected miners get a small badge after their name in chat, the tab list,
+nametags and menus. Where it goes is in Settings, Badges.
 
 ### Your data
 Saved in `.minecraft/skysurveyor/`. Updates keep your old data. BUT, it is never a bad idea to keep a local backup.
