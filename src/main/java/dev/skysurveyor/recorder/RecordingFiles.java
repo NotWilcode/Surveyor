@@ -9,6 +9,7 @@ import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Stream;
@@ -19,6 +20,9 @@ import com.google.gson.JsonParser;
 
 // .jsonl (before 0.26.0-alpha.3) + .jsonl.gz. tests + replay tool use it too
 public final class RecordingFiles {
+	// recordings are named by their start, yyyy-MM-dd_HH-mm-ss
+	public static final DateTimeFormatter NAME_TIME = DateTimeFormatter.ofPattern("yyyy-MM-dd_HH-mm-ss");
+
 	private RecordingFiles() {
 	}
 
@@ -81,6 +85,34 @@ public final class RecordingFiles {
 		}
 	}
 
+	// start line says the auto recorder made it
+	private static boolean isAuto(Path file) {
+		JsonObject start = firstLine(file);
+		return start != null && start.has("auto") && start.get("auto").isJsonPrimitive() && start.get("auto").getAsBoolean();
+	}
+
+	// oldest auto recordings past maxBytes together, manual ones never count or go
+	public static List<Path> overCap(Path folder, long maxBytes) throws IOException {
+		if (maxBytes < 0 || !Files.isDirectory(folder)) return List.of();
+		List<Path> auto = new ArrayList<>();
+		try (Stream<Path> files = Files.list(folder)) {
+			for (Path file : files.filter(RecordingFiles::isRecording).toList()) {
+				if (isAuto(file)) auto.add(file);
+			}
+		}
+		// names are start times, oldest 1st
+		auto.sort(java.util.Comparator.comparing(p -> p.getFileName().toString()));
+		long[] sizes = new long[auto.size()];
+		long total = 0;
+		for (int i = 0; i < sizes.length; i++) total += sizes[i] = Files.size(auto.get(i));
+		List<Path> over = new ArrayList<>();
+		for (int i = 0; i < sizes.length && total > maxBytes; i++) {
+			total -= sizes[i];
+			over.add(auto.get(i));
+		}
+		return over;
+	}
+
 	// by file time, manual ones never
 	public static List<Path> expired(Path folder, int days, long now) throws IOException {
 		if (days < 0 || !Files.isDirectory(folder)) return List.of();
@@ -89,10 +121,7 @@ public final class RecordingFiles {
 		try (Stream<Path> files = Files.list(folder)) {
 			for (Path file : files.filter(RecordingFiles::isRecording).sorted().toList()) {
 				if (Files.getLastModifiedTime(file).toMillis() >= cutoff) continue;
-				JsonObject start = firstLine(file);
-				if (start != null && start.has("auto") && start.get("auto").isJsonPrimitive() && start.get("auto").getAsBoolean()) {
-					old.add(file);
-				}
+				if (isAuto(file)) old.add(file);
 			}
 		}
 		return old;

@@ -3,11 +3,15 @@
 	"package": "dev.skysurveyor.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"client": [
+		"AbstractContainerScreenMixin",
+		"AvatarRendererMixin",
 		"BossHealthOverlayAccessor",
+		"ChatComponentMixin",
 		"ClientCommonPacketListenerMixin",
 		"ClientPacketListenerMixin",
 		"MultiPlayerGameModeMixin",
-		"PlayerTabOverlayAccessor"
+		"PlayerTabOverlayAccessor",
+		"PlayerTabOverlayMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

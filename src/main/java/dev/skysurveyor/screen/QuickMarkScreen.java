@@ -60,7 +60,7 @@ public final class QuickMarkScreen extends BaseOwoScreen<FlowLayout> implements 
 		panel.child(label("§fMark this moment"));
 		if (!Surveyor.RECORDER.isRecording()) {
 			panel.child(ScreenParts.wrapped("§7Not recording. Start with /sv record start or turn on Auto-record in Settings."));
-			panel.child(button("Close", b -> onClose()));
+			panel.child(button("Done", b -> onClose()));
 			root.child(panel);
 			return;
 		}
@@ -79,11 +79,8 @@ public final class QuickMarkScreen extends BaseOwoScreen<FlowLayout> implements 
 		root.child(panel);
 	}
 
-	private ButtonComponent button(String text, Consumer<ButtonComponent> onPress) {
-		ButtonComponent button = PackButton.button(Component.literal(text), onPress);
-		button.horizontalSizing(Sizing.fixed(font.width(text) + 16));
-		button.verticalSizing(Sizing.fixed(BUTTON));
-		return button;
+	private static ButtonComponent button(String text, Consumer<ButtonComponent> onPress) {
+		return PackButton.sized(text, 16, onPress);
 	}
 
 	@Override

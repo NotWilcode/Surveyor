@@ -67,6 +67,11 @@ public final class AutoRecorder {
 				Files.deleteIfExists(file);
 				ShaftRecorder.LOGGER.info("Deleted old auto recording {}", file.getFileName());
 			}
+			// forever = no cap either
+			for (Path file : RecordingFiles.overCap(folder, days < 0 ? -1 : DevSettings.MAX_AUTO_BYTES)) {
+				Files.deleteIfExists(file);
+				ShaftRecorder.LOGGER.info("Deleted auto recording {}, over {} MB", file.getFileName(), DevSettings.MAX_AUTO_BYTES / (1024 * 1024));
+			}
 		} catch (IOException | RuntimeException e) {
 			ShaftRecorder.LOGGER.warn("Could not delete old auto recordings: {}", e.toString());
 		}

@@ -4,10 +4,14 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Predicate;
+import java.util.regex.Pattern;
 
 import io.wispforest.owo.ui.component.LabelComponent;
 import io.wispforest.owo.ui.component.TextBoxComponent;
 import io.wispforest.owo.ui.container.FlowLayout;
+import io.wispforest.owo.ui.container.UIContainers;
+import io.wispforest.owo.ui.core.CursorStyle;
+import io.wispforest.owo.ui.core.Insets;
 import io.wispforest.owo.ui.core.ParentUIComponent;
 import io.wispforest.owo.ui.core.Sizing;
 import io.wispforest.owo.ui.core.Surface;
@@ -17,6 +21,8 @@ import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipPositioner;
 import net.minecraft.network.chat.Component;
 import org.joml.Vector2i;
+
+import dev.skysurveyor.util.Guard;
 
 public final class ScreenParts {
 	public static final Surface PANEL = Surface.flat(0xE8141414).and(Surface.outline(0x30FFFFFF));
@@ -106,10 +112,64 @@ public final class ScreenParts {
 		return row;
 	}
 
+	static void tip(UIComponent component, List<String> lines) {
+		applyTooltip(component, lines.stream().map(line -> (Component) Component.literal(line)).toList());
+	}
+
+	// left click, hand cursor
+	static void clickable(UIComponent component, String what, Runnable click) {
+		component.cursorStyle(CursorStyle.HAND);
+		component.mouseDown().subscribe((event, doubleClick) -> {
+			if (event.button() != 0) return false;
+			Guard.run(what, click);
+			return true;
+		});
+	}
+
 	static void applyTooltip(UIComponent component, List<Component> tooltip) {
 		component.tooltip(tooltip);
 		if (component instanceof ParentUIComponent parent) {
 			for (UIComponent child : parent.children()) applyTooltip(child, tooltip);
 		}
+	}
+
+	// one tile look for the session view + the calculator (review 1.5)
+	static FlowLayout tile(Sizing width, String key, String value) {
+		FlowLayout tile = UIContainers.verticalFlow(width, Sizing.content());
+		tile.surface(PANEL);
+		tile.padding(Insets.of(5));
+		tile.gap(3);
+		tile.child(label("§7" + key));
+		tile.child(label(bold(value)));
+		return tile;
+	}
+
+	// a colour code resets bold, so bold after every one
+	private static final Pattern COLOUR = Pattern.compile("(§[0-9a-fr])");
+
+	static String bold(String value) {
+		return "§l" + COLOUR.matcher(value).replaceAll("$1§l");
+	}
+
+	// what a tile needs, bold included
+	static int tileWidth(Font font, String key, String value) {
+		return Math.max(font.width("§7" + key), font.width(bold(value))) + 10;
+	}
+
+	// word wrap at width, colour in front of each line
+	static List<String> wrap(Font font, int width, String colour, String text) {
+		List<String> lines = new ArrayList<>();
+		StringBuilder line = new StringBuilder();
+		for (String word : text.split(" ")) {
+			String next = line.isEmpty() ? word : line + " " + word;
+			if (!line.isEmpty() && font.width(next) > width) {
+				lines.add(colour + line);
+				line = new StringBuilder(word);
+			} else {
+				line = new StringBuilder(next);
+			}
+		}
+		if (!line.isEmpty()) lines.add(colour + line);
+		return lines;
 	}
 }

@@ -23,6 +23,7 @@ import dev.skysurveyor.detection.TextPatterns;
 import dev.skysurveyor.mining.MiningMeter;
 import dev.skysurveyor.mining.MiningNow;
 import dev.skysurveyor.money.LiveMoney;
+import dev.skysurveyor.settings.DevSettings;
 import dev.skysurveyor.settings.LiveSettings;
 import dev.skysurveyor.settings.SummarySettings;
 import dev.skysurveyor.util.DataFolder;
@@ -37,6 +38,7 @@ public final class LiveJournal {
 	private final Stash stash;
 	private final PriceCheck priceCheck = new PriceCheck();
 	private final Breaks breaks;
+	private final Pauses pauses;
 	private final MiningNow meter;
 	private final FirstRunHint firstRun = new FirstRunHint();
 	private final LiveMoney money;
@@ -66,6 +68,7 @@ public final class LiveJournal {
 		outside = new OutsideMining(TextPatterns.defaults(), inMiningArea, journal::activeSession, this::onMining);
 		stash = new Stash(TextPatterns.defaults(), inMiningArea, journal::activeSession, savedStash::add);
 		breaks = new Breaks(inMiningArea, journal::activeSession, savedBreaks::add);
+		pauses = new Pauses(journal::activeSession, savedBreaks::add);
 		meter = new MiningNow(inMiningArea);
 		this.money = money;
 		this.settings = settings;
@@ -151,10 +154,34 @@ public final class LiveJournal {
 		logTimerStart(wasRunning);
 	}
 
+	// atSpawn = setting on, in the mines, near the spot. client thread
+	public void onPauseTick(boolean atSpawn) {
+		long now = System.currentTimeMillis();
+		pauses.tick(now, atSpawn);
+		if (pauses.paused()) journal.keepAlive(now);
+	}
+
+	// true = paused now, null = no session to pause. client thread
+	public Boolean togglePause() {
+		long now = System.currentTimeMillis();
+		if (pauses.toggle(now) == null) return null;
+		// spawn pause holds w/ manual off
+		if (pauses.paused()) journal.keepAlive(now);
+		return pauses.paused();
+	}
+
+	// client thread
+	public boolean paused() {
+		return pauses.paused(System.currentTimeMillis());
+	}
+
 	// local chat only, nothing sent. client thread
 	public void onTick(boolean inMines) {
 		if (firstRun.check(inMines, saved.complete, entries.size())) {
 			Minecraft.getInstance().gui.hud.getChat().addClientSystemMessage(Component.literal(FirstRunHint.TEXT));
+			if (settings.get().dev().autoRecord() == DevSettings.AutoRecord.MINING_AREAS) {
+				Minecraft.getInstance().gui.hud.getChat().addClientSystemMessage(Component.literal(FirstRunHint.RECORDING));
+			}
 		}
 	}
 
@@ -274,6 +301,8 @@ public final class LiveJournal {
 		List<BreakEntry> list = new ArrayList<>(trailing(paused, BreakEntry::sessionId, session));
 		BreakEntry current = breaks.current(now);
 		if (current != null && current.sessionId() == session.id()) list.add(current);
+		BreakEntry pause = pauses.current(now);
+		if (pause != null && pause.sessionId() == session.id()) list.add(pause);
 		return list;
 	}
 
@@ -291,10 +320,13 @@ public final class LiveJournal {
 	}
 
 	public void newSession() {
+		// pauses saves the old ones pause itself
 		journal.newSession(System.currentTimeMillis());
 	}
 
 	public void close() {
+		// open pause, else its time counts again after a restart
+		Guard.run("pause close", () -> pauses.stop(System.currentTimeMillis()));
 		io.shutdown();
 		try {
 			if (!io.awaitTermination(5, TimeUnit.SECONDS)) LOGGER.warn("Journal writes did not finish in time");

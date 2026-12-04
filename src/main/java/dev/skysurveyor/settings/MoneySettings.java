@@ -105,6 +105,11 @@ public record MoneySettings(SellPrice sellPrice, GemTier gemTier, Double bazaarT
 		return new MoneySettings(sellPrice, gemTier, bazaarTax, oldShafts, crystals, ironman, metalTier, value);
 	}
 
+	// flawless has no npc price
+	public GemTier gemTierUsed() {
+		return isIronman() ? GemTier.FINE : gemTier;
+	}
+
 	// ironman = raw npc price
 	public MetalTier metalTierUsed() {
 		return isIronman() ? MetalTier.RAW : metalTier;

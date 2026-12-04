@@ -6,13 +6,17 @@ import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.time.format.FormatStyle;
 import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
+import java.util.function.BooleanSupplier;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
@@ -28,7 +32,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import dev.skysurveyor.Surveyor;
-import dev.skysurveyor.calc.ColdModel;
 import dev.skysurveyor.calc.FreezeClock;
 import dev.skysurveyor.calc.GuideText;
 import dev.skysurveyor.calc.NumberId;
@@ -68,6 +71,7 @@ import dev.skysurveyor.screen.ModScreen;
 import dev.skysurveyor.settings.LiveSettings;
 import dev.skysurveyor.settings.SummarySettings;
 import dev.skysurveyor.util.DataFolder;
+import dev.skysurveyor.util.MissingNote;
 
 public final class LiveHud {
 	private static final Logger LOGGER = LoggerFactory.getLogger("Surveyor");
@@ -87,6 +91,7 @@ public final class LiveHud {
 	private final LiveMoney money;
 	private final LiveSettings settings;
 	private final Supplier<Map<Consumable, Long>> consumables;
+	private final BooleanSupplier effectsMissing;
 	private HudLayout layout = HudLayout.firstStart();
 	// movable shaft toast, client thread only
 	private ToastText toast;
@@ -142,11 +147,11 @@ public final class LiveHud {
 	private final TabListParser tabList = new TabListParser(TextPatterns.defaults());
 	// client thread. null = no widget, or a new world till the next tab list
 	private TabListParser.Pity pity;
+	// one per tab widget, client thread
+	private final Map<WidgetNote, MissingNote> notes = new EnumMap<>(WidgetNote.class);
+	// guide's, kept while its numbers rebuild. null = none yet
+	private Double closeCall;
 	private Map<String, Double> usual = Map.of();
-	// exposure per cold from the journals freezes, redone when entries change
-	private Double freezePrior;
-	private int priorCount = -1;
-	private JournalEntry priorFirst;
 	private int usualCount = -1;
 	private JournalEntry usualFirst;
 	private final PingTimer pingTimer = new PingTimer();
@@ -159,8 +164,10 @@ public final class LiveHud {
 	}
 
 	public LiveHud(LiveTracker tracker, LiveJournal journal, LiveMoney money, LiveSettings settings,
-			Supplier<Map<Consumable, Long>> consumables) {
+			Supplier<Map<Consumable, Long>> consumables, BooleanSupplier effectsMissing) {
 		this.consumables = consumables;
+		this.effectsMissing = effectsMissing;
+		for (WidgetNote note : WidgetNote.values()) notes.put(note, new MissingNote());
 		this.tracker = tracker;
 		this.journal = journal;
 		this.money = money;
@@ -181,11 +188,13 @@ public final class LiveHud {
 
 	public void onTabList(List<String> lines) {
 		pity = tabList.pity(lines);
+		notes.get(WidgetNote.PITY).update(System.currentTimeMillis(), TabListParser.pityMissing(lines, tracker.inMiningArea(), pity));
 	}
 
 	// old island's number never lingers after a warp
 	public void onWorldChange() {
 		pity = null;
+		notes.get(WidgetNote.PITY).reset();
 	}
 
 	public void start(Minecraft client) {
@@ -342,13 +351,15 @@ public final class LiveHud {
 		Surveyor.GUIDE.refresh();
 		ShaftModel.Guide guide = shaft == null || shaft.id() == null ? null : Surveyor.GUIDE.cachedGuide();
 		YourNumbers numbers = guide == null ? null : Surveyor.GUIDE.cachedNumbers();
-		if (Surveyor.GUIDE.cachedNumbers() != null) HudRules.closeCall(Surveyor.GUIDE.cachedNumbers().get(NumberId.CLOSE_CALL));
+		if (Surveyor.GUIDE.cachedNumbers() != null) closeCall = Surveyor.GUIDE.cachedNumbers().get(NumberId.CLOSE_CALL);
+		notes.get(WidgetNote.EFFECTS).update(now, effectsMissing.getAsBoolean());
 		data = HudData.live(totals.withBreaks(breaks), allTime, thisShaft, journal.spawnTimerMillis(now), shaft, now, ShaftNames.defaults(),
 				metalTier)
 				.lastShaft(lastEntry, ShaftNames.defaults())
 				.money(new HudData.Money(shaftCoins, sessionCoins, coins.coins(), coins.shafts(), outsideSession, coins.outside(),
 						session == null ? null : session.id(), breakMillis, shaft != null ? shaftCoins : null))
-				.extra(extra(session, shaft, now, changes, wantPbs, metalTier))
+				.extra(extra(session, shaft, now, changes, wantPbs, metalTier, breaks))
+				.paused(journal.paused())
 				.pity(pity)
 				.efficiency(journal.efficiency(now))
 				.freezeIn(freezeIn(shaft, now))
@@ -358,9 +369,19 @@ public final class LiveHud {
 				.efficiencyTrack(journal.efficiencyTrack(now), shaft == null || shaft.id() == null ? null : usualEfficiency().get(shaft.id().type()))
 				.recentSpawns(recentSpawns())
 				.consumables(consumables.get())
+				.notes(notesOn())
+				.closeCall(closeCall)
 				.game(game(client, now));
 		drops(client, session, shaft, live, changes, miningCount);
 		prepared = null;
+	}
+
+	private Set<WidgetNote> notesOn() {
+		Set<WidgetNote> on = EnumSet.noneOf(WidgetNote.class);
+		notes.forEach((note, missing) -> {
+			if (missing.on()) on.add(note);
+		});
+		return on;
 	}
 
 	// only not looted ones, once per type
@@ -391,23 +412,11 @@ public final class LiveHud {
 		return verdict == null ? null : verdict.gain();
 	}
 
-	// calculators freeze (typed or tracked) per cold, so it matches the verdicts. journal deaths till its built
-	private static Double guideFreeze(Double journal) {
-		YourNumbers numbers = Surveyor.GUIDE.cachedNumbers();
-		YourNumbers.Num freeze = numbers == null ? null : numbers.num(NumberId.FREEZE);
-		if (freeze == null || freeze.source() == YourNumbers.Source.START) return journal;
-		return ColdModel.exposure(freeze.value()) / ColdModel.FREEZE_COLD;
-	}
-
 	// null = not in a shaft, or too few cold changes to tell
 	private Long freezeIn(Shaft shaft, long now) {
 		if (shaft == null) return null;
-		if (journal.entryCount() != priorCount || journal.firstEntry() != priorFirst) {
-			freezePrior = FreezeClock.prior(journal.entries());
-			priorCount = journal.entryCount();
-			priorFirst = journal.firstEntry();
-		}
-		Long at = FreezeClock.freezeAt(shaft.coldSteps(), guideFreeze(freezePrior));
+		// the guide's prior, so hud + math screen agree
+		Long at = FreezeClock.freezeAt(shaft.coldSteps(), Surveyor.GUIDE.cachedColdPace());
 		return at == null ? null : Math.max(0, shaft.enteredAt() + at - now);
 	}
 
@@ -516,7 +525,8 @@ public final class LiveHud {
 		return recentSpawns;
 	}
 
-	private HudData.Extra extra(Journal.Session session, Shaft shaft, long now, int changes, boolean wantPbs, int metalTier) {
+	private HudData.Extra extra(Journal.Session session, Shaft shaft, long now, int changes, boolean wantPbs, int metalTier,
+			List<BreakEntry> breaks) {
 		ShaftNames names = ShaftNames.defaults();
 		JournalEntry first = journal.firstEntry();
 		if (journal.entryCount() != dryEntries || first != dryFirst) {
@@ -527,7 +537,8 @@ public final class LiveHud {
 		String inType = shaft == null || shaft.id() == null ? null : shaft.id().type();
 		Map<String, Long> dry = new HashMap<>();
 		savedDry.forEach((type, count) -> dry.put(HudValue.targetTag(names.name(type)), PersonalBests.liveDry(count, type, shaft != null, inType)));
-		Long sessionMillis = session == null ? null : Math.max(0, now - session.id());
+		// paused time left out, breaks not
+		Long sessionMillis = session == null ? null : Math.max(0, now - session.id() - Breaks.paused(breaks, session.id(), now));
 		Long since = shaft != null || lastEntry == null ? null : Math.max(0, now - lastEntry.endedAt());
 		LocalDate today = LocalDate.now();
 		if (!today.equals(todayDate) || todayEntries != journal.entryCount()) {
@@ -591,6 +602,24 @@ public final class LiveHud {
 		}
 		for (Prepared box : prepared) HudRenderer.draw(graphics, client.font, box.box(), box.measured(), box.bounds());
 		if (!modScreen) drawToast(graphics, client, width, height);
+	}
+
+	// report: boxes as last drawn, client thread. empty = none drawn yet
+	public List<String> shownText() {
+		List<String> lines = new ArrayList<>();
+		if (prepared == null) return lines;
+		for (Prepared box : prepared) {
+			HudRenderer.Bounds at = box.bounds();
+			String name = box.box().title == null || box.box().title.isBlank() ? box.box().id : TextPatterns.strip(box.box().title);
+			lines.add("Box " + name + " at " + at.x() + ", " + at.y() + ", " + at.width() + "x" + at.height());
+			for (HudRow row : box.measured().rows()) {
+				String text = row.text() == null ? "" : TextPatterns.strip(row.text());
+				String right = row.right() == null ? "" : TextPatterns.strip(row.right());
+				if (row.graph() != null && text.isEmpty() && right.isEmpty()) text = "(graph)";
+				lines.add("  " + text + (right.isEmpty() ? "" : "  " + right));
+			}
+		}
+		return lines;
 	}
 
 	private void drawToast(GuiGraphicsExtractor graphics, Minecraft client, int width, int height) {

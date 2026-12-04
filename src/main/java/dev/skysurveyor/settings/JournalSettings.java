@@ -8,9 +8,10 @@ import dev.skysurveyor.journal.StatsRange;
 
 // "journal" in config.json, names never rename
 // statsRange since 0.27.0-alpha.39, missing or odd = all-time
-public record JournalSettings(boolean byDay, ChartType spawnChart, ChartType coinChart, StatsRange statsRange) {
-	// by day, nick 11-12. all-time = what stats always opened on
-	public static final JournalSettings DEFAULTS = new JournalSettings(true, ChartType.BARS, ChartType.BARS, StatsRange.ALL_TIME);
+// pauseAtSpawn since 0.28.0-alpha.7, missing = on
+public record JournalSettings(boolean byDay, ChartType spawnChart, ChartType coinChart, StatsRange statsRange, boolean pauseAtSpawn) {
+	// by day, nick 11-12. all-time = what stats always opened on. pause on, nick 11-28
+	public static final JournalSettings DEFAULTS = new JournalSettings(true, ChartType.BARS, ChartType.BARS, StatsRange.ALL_TIME, true);
 
 	public JournalSettings {
 		if (statsRange == null) statsRange = StatsRange.ALL_TIME;
@@ -32,10 +33,6 @@ public record JournalSettings(boolean byDay, ChartType spawnChart, ChartType coi
 			return displayName;
 		}
 
-		public ChartType next(int step) {
-			return values()[Math.floorMod(ordinal() + step, values().length)];
-		}
-
 		static ChartType read(JsonObject json, String key, ChartType fallback) {
 			if (!json.has(key) || !json.get(key).isJsonPrimitive()) return fallback;
 			String saved = json.get(key).getAsString();
@@ -52,8 +49,11 @@ public record JournalSettings(boolean byDay, ChartType spawnChart, ChartType coi
 		JsonObject journal = json.getAsJsonObject();
 		boolean byDay = journal.has("byDay") && journal.get("byDay").isJsonPrimitive() ? journal.get("byDay").getAsBoolean()
 				: DEFAULTS.byDay;
+		boolean pause = journal.has("pauseAtSpawn") && journal.get("pauseAtSpawn").isJsonPrimitive()
+				? journal.get("pauseAtSpawn").getAsBoolean()
+				: DEFAULTS.pauseAtSpawn;
 		return new JournalSettings(byDay, ChartType.read(journal, "spawnChart", DEFAULTS.spawnChart),
-				ChartType.read(journal, "coinChart", DEFAULTS.coinChart), range(journal.get("statsRange"), DEFAULTS.statsRange));
+				ChartType.read(journal, "coinChart", DEFAULTS.coinChart), range(journal.get("statsRange"), DEFAULTS.statsRange), pause);
 	}
 
 	// saved by enum name. missing, odd or a later mod's range = fallback
@@ -64,18 +64,22 @@ public record JournalSettings(boolean byDay, ChartType spawnChart, ChartType coi
 	}
 
 	public JournalSettings withByDay(boolean value) {
-		return new JournalSettings(value, spawnChart, coinChart, statsRange);
+		return new JournalSettings(value, spawnChart, coinChart, statsRange, pauseAtSpawn);
 	}
 
 	public JournalSettings withSpawnChart(ChartType value) {
-		return new JournalSettings(byDay, value, coinChart, statsRange);
+		return new JournalSettings(byDay, value, coinChart, statsRange, pauseAtSpawn);
 	}
 
 	public JournalSettings withCoinChart(ChartType value) {
-		return new JournalSettings(byDay, spawnChart, value, statsRange);
+		return new JournalSettings(byDay, spawnChart, value, statsRange, pauseAtSpawn);
 	}
 
 	public JournalSettings withStatsRange(StatsRange value) {
-		return new JournalSettings(byDay, spawnChart, coinChart, value);
+		return new JournalSettings(byDay, spawnChart, coinChart, value, pauseAtSpawn);
+	}
+
+	public JournalSettings withPauseAtSpawn(boolean value) {
+		return new JournalSettings(byDay, spawnChart, coinChart, statsRange, value);
 	}
 }

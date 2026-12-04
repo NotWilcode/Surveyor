@@ -49,10 +49,15 @@ public final class ColdModel {
 		return seconds(cold * perCold);
 	}
 
+	// the pace that freezes u at freeze secs
+	public static double perColdAt(double freeze) {
+		return exposure(freeze) / FREEZE_COLD;
+	}
+
 	// secs the first n campfires add to a shaft u freeze in at freeze secs. each adds less
 	public static double campfireSeconds(double freeze, int campfires) {
 		if (campfires <= 0) return 0;
-		double perCold = exposure(freeze) / FREEZE_COLD;
+		double perCold = perColdAt(freeze);
 		return secondsUntil(FREEZE_COLD + CAMPFIRE_COLD * campfires, perCold) - freeze;
 	}
 }

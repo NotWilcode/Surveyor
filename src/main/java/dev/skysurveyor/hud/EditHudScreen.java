@@ -51,6 +51,7 @@ import dev.skysurveyor.hud.HudLayout.Box;
 import dev.skysurveyor.hud.HudLayout.Line;
 import dev.skysurveyor.hud.HudLayout.ShowAs;
 import dev.skysurveyor.journal.ToastText;
+import dev.skysurveyor.screen.ItemSprite;
 import dev.skysurveyor.screen.ModScreen;
 import dev.skysurveyor.screen.PackButton;
 import dev.skysurveyor.screen.ScreenParts;
@@ -119,7 +120,8 @@ public final class EditHudScreen extends BaseOwoScreen<FlowLayout> implements Mo
 			{Anchor.START, Anchor.END}, {Anchor.END, Anchor.END}, {Anchor.MIDDLE, Anchor.END}, {Anchor.MIDDLE, Anchor.MIDDLE}};
 
 	private static final String HIDDEN_NOTE = "hidden";
-	private static final Identifier MOVE_ICON = EditorParts.icon("move_icon");
+	// display choice
+	private static final String GAP_NAME = "(gap)";
 	private static final Identifier RESET_ALL_ICON = EditorParts.icon("reset_red_icon");
 	private static final String TAG = "hidden here";
 	// display choice
@@ -268,7 +270,7 @@ public final class EditHudScreen extends BaseOwoScreen<FlowLayout> implements Mo
 		toolbarTitle.verticalAlignment(VerticalAlignment.CENTER);
 		toolbarTitle.margins(Insets.of(0, 0, 2, 6));
 		// same icon as the journal's Edit HUD button
-		toolbarTitle.child(UIComponents.texture(MOVE_ICON, 0, 0, 8, 8, 8, 8));
+		toolbarTitle.child(ItemSprite.ARMOR_STAND.component());
 		toolbarTitle.child(label("§fEdit §bHUD"));
 		toolbar.child(toolbarTitle);
 		undoButton = undoButton(false, b -> undo(false));
@@ -1450,7 +1452,7 @@ public final class EditHudScreen extends BaseOwoScreen<FlowLayout> implements Mo
 		row.child(color);
 		boolean bold = box.titleBoldOrDefault();
 		ButtonComponent boldButton = button((bold ? "§e" : "§f") + "§lB", b -> {
-			box.titleBold = bold ? false : null;
+			box.titleBold = bold ? null : true;
 			rebuildPanel();
 		});
 		boldButton.verticalSizing(Sizing.fixed(CHOICE));
@@ -1516,7 +1518,7 @@ public final class EditHudScreen extends BaseOwoScreen<FlowLayout> implements Mo
 		});
 		tip(shown, line.shown ? "Shown. Click to hide this line" : "Hidden. Click to show this line");
 		row.child(shown);
-		String text = HudBoxText.line(box, line, hud.data(), true);
+		String text = line.hudValue() == HudValue.GAP ? "§8" + GAP_NAME : HudBoxText.line(box, line, hud.data(), true);
 		if (!line.shown) text = "§8" + strip(text);
 		HudValue.Period period = line.advancedMode() ? null : line.period();
 		boolean ownColor = !line.advancedMode() && (line.labelColor != null || line.valueColor != null);
@@ -1616,6 +1618,7 @@ public final class EditHudScreen extends BaseOwoScreen<FlowLayout> implements Mo
 			buildDrops(panel, line);
 			return;
 		}
+		if (value == HudValue.GAP) return;
 
 		boolean advanced = line.advancedMode();
 		Grid modes = new Grid(2, keyWidth);

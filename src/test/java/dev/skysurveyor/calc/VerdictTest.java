@@ -28,12 +28,12 @@ class VerdictTest {
 
 	@Test
 	void lapisDecideIt() {
-		// peridot -0.09M at 0 lapis, +0.59M at 1, +1.27M at 2. < 0 = skip (nick 11-26)
-		assertEquals("§cSkip: -90.6k §7over leaving", Verdict.of(GUIDE, NICK, id("PERI"), corpses("Umber", "Tungsten")).text());
-		assertEquals("§eYour call: +591.4k §7over leaving", Verdict.of(GUIDE, NICK, id("PERI"), corpses("Lapis", "Umber")).text());
+		// peridot -0.07M at 0 lapis, +0.61M at 1, +1.3M at 2. < 0 = skip (nick 11-26)
+		assertEquals("§cSkip: -69.7k §7over leaving", Verdict.of(GUIDE, NICK, id("PERI"), corpses("Umber", "Tungsten")).text());
+		assertEquals("§eYour call: +612.3k §7over leaving", Verdict.of(GUIDE, NICK, id("PERI"), corpses("Lapis", "Umber")).text());
 		assertEquals("§aMine: +1.3M §7over leaving", Verdict.of(GUIDE, NICK, id("PERI"), corpses("Lapis", "Lapis", "Tungsten")).text());
-		// ruby 4 lapis is still -1.4M
-		assertEquals("§cSkip: -1.4M §7over leaving", Verdict.of(GUIDE, NICK, id("RUBY"), corpses("Lapis", "Lapis", "Lapis", "Lapis")).text());
+		// ruby 4 lapis is still -1.1M
+		assertEquals("§cSkip: -1.1M §7over leaving", Verdict.of(GUIDE, NICK, id("RUBY"), corpses("Lapis", "Lapis", "Lapis", "Lapis")).text());
 	}
 
 	@Test
@@ -41,7 +41,7 @@ class VerdictTest {
 		// guides campfire cell, 2 lapis
 		ShaftModel.Shaft two = GUIDE.row("PERI").lapis().get(2);
 		assertEquals(two.campfire(), Verdict.campfire(GUIDE, NICK, id("PERI"), corpses("Lapis", "Lapis"), 0), 1e-6);
-		assertEquals(-1_981_791.4, two.campfire(), 0.5);
+		assertEquals(-1_975_081.3, two.campfire(), 0.5);
 		// 2nd one adds less: 150 -> 200 cold
 		double perCold = ColdModel.exposure(755) / 100;
 		double second = ColdModel.secondsUntil(200, perCold) - ColdModel.secondsUntil(150, perCold);

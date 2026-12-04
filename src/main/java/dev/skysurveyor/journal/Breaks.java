@@ -1,5 +1,7 @@
 package dev.skysurveyor.journal;
 
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
@@ -29,14 +31,29 @@ public final class Breaks {
 		this.listener = listener;
 	}
 
-	// of breaks ended between from and until
+	// of breaks ended between from and until. pauses count whole
+	// a pause sits inside a break, so overlap counts once
 	public static long counted(List<BreakEntry> breaks, long from, long until) {
-		long total = 0;
+		List<long[]> spans = new ArrayList<>();
 		for (BreakEntry entry : breaks) {
 			if (entry.to() > until) continue;
-			total += Math.max(0, entry.to() - Math.max(entry.from(), from) - BREAK_MILLIS);
+			long start = Math.max(entry.from(), from) + (entry.paused() ? 0 : BREAK_MILLIS);
+			if (entry.to() > start) spans.add(new long[] {start, entry.to()});
+		}
+		spans.sort(Comparator.comparingLong(span -> span[0]));
+		long total = 0;
+		long end = Long.MIN_VALUE;
+		for (long[] span : spans) {
+			long start = Math.max(span[0], end);
+			if (span[1] > start) total += span[1] - start;
+			end = Math.max(end, span[1]);
 		}
 		return total;
+	}
+
+	// pauses only, for session time
+	public static long paused(List<BreakEntry> breaks, long from, long until) {
+		return counted(breaks.stream().filter(BreakEntry::paused).toList(), from, until);
 	}
 
 	public void onBlockHit(long now) {

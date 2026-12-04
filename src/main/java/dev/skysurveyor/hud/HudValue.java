@@ -70,7 +70,11 @@ public enum HudValue {
 	MOD_VERSION("mod_version", "Surveyor version", Group.GAME, Kind.TEXT, "Surveyor "),
 	MINECRAFT_VERSION("minecraft_version", "Minecraft version", Group.GAME, Kind.TEXT, "Minecraft "),
 	// type + layout, f.e. Jade 1
-	SHAFT_NAME("shaft_name", "Shaft name", Group.SHAFT, Kind.TEXT, "Shaft: ");
+	SHAFT_NAME("shaft_name", "Shaft name", Group.SHAFT, Kind.TEXT, "Shaft: "),
+	// calculators yellow up to, for colour rules. no add line
+	CLOSE_CALL("close_call", "Yellow up to", Group.GUIDE, Kind.COINS, "Yellow up to: "),
+	// empty row. older layouts use a blank fps line
+	GAP("gap", "Gap", Group.OTHER, Kind.TEXT, "");
 
 	// picker headings, display only. SHAFT = followsShaft
 	public enum Group {
@@ -101,7 +105,7 @@ public enum HudValue {
 		SHAFT("This shaft", "The shaft you're in. Outside a shaft, the last one"),
 		SESSION("Session", "This session. It ends after " + Journal.SESSION_GAP_MILLIS / 60_000
 				+ " min without mining in the Dwarven Mines or shafting"),
-		PER_HOUR("Per hour", "This session's amount per hour, breaks over " + Breaks.BREAK_MILLIS / 60_000 + " min left out"),
+		PER_HOUR("Per hour", "This session's amount per hour, breaks over " + Breaks.BREAK_MILLIS / 60_000 + " min and paused time left out"),
 		ALL_TIME("All-time", "Everything in your journal");
 
 		private final String displayName;
@@ -188,9 +192,9 @@ public enum HudValue {
 		// Add line order, docs/hud-rethink.md
 		static final List<HudValue> LISTED = List.of(SPAWN_TIMER, AVERAGE_SPAWN, EFFICIENCY, SINCE_LAST_SHAFT, DRYSTREAK, PITY, SESSION_SHAFTS,
 				SHAFTS_PER_HOUR, SHAFTS_TODAY, SESSION_POWDER, SESSION_CORPSE_FINE, MINED_METAL, FOSSIL_ESSENCE, CORPSES_LOOTED, SHAFT_NAME, SHAFT_TYPE,
-				SHAFT_TIME, SHAFT_CORPSES, SHAFT_COLD, SHAFT_CAMPFIRES, FREEZE_IN, SHAFT_GAIN, CAMPFIRE_GAIN, KEY_CORPSES, COINS, COINS_PER_SHAFT, OUTSIDE_COINS, DROPS, PRISTINE_POTATO, FILET_O_FORTUNE,
+				SHAFT_TIME, SHAFT_CORPSES, SHAFT_COLD, SHAFT_CAMPFIRES, FREEZE_IN, SHAFT_GAIN, CAMPFIRE_GAIN, KEY_CORPSES, CLOSE_CALL, COINS, COINS_PER_SHAFT, OUTSIDE_COINS, DROPS, PRISTINE_POTATO, FILET_O_FORTUNE,
 				COLD_RESISTANCE, FIESTA_FLASK, SESSION_TIME,
-				PERSONAL_BEST, FPS, PING, TPS, CLOCK, MOD_VERSION, MINECRAFT_VERSION);
+				PERSONAL_BEST, FPS, PING, TPS, CLOCK, MOD_VERSION, MINECRAFT_VERSION, GAP);
 
 		private static List<String> shafts() {
 			ShaftNames names = ShaftNames.defaults();
@@ -542,7 +546,7 @@ public enum HudValue {
 					+ "Needs the Pity widget in your tab list, else it shows -.";
 			case SINCE_LAST_SHAFT -> "Time since you left your last shaft. - while you're in one.";
 			case CORPSES_LOOTED -> "Corpses you looted of one type, like Lapis.";
-			case SESSION_TIME -> "How long this session has been going.";
+			case SESSION_TIME -> "How long this session has been going, paused time left out.";
 			case SHAFTS_TODAY -> "Shafts you finished today.";
 			case EFFICIENCY -> "Blocks you broke against the blocks nonstop mining at your speed would break. In a shaft from "
 					+ "your first gem block, in the tunnels since you left the last shaft. Starts over after 2 min without mining. "
@@ -562,7 +566,7 @@ public enum HudValue {
 			case SHAFT_GAIN -> "What mining this shaft makes over leaving, by its gem and Lapis corpses, like the Calculator tab. "
 					+ "- outside a gem shaft and until your mining is tracked.";
 			case FREEZE_IN -> "Time until you freeze in this shaft, from how fast your Cold builds here. Starts from your earlier "
-					+ "freezes and moves when a campfire warms you. - outside a shaft.";
+					+ "shafts and moves when a campfire warms you. - outside a shaft.";
 			case COINS -> "Net coins from shafts: everything they gave, minus keys and campfires, at your price settings. "
 					+ "Session, per hour and all-time also count what you mine outside shafts. Coins this shaft are "
 					+ "live while you're inside.";
@@ -578,6 +582,8 @@ public enum HudValue {
 			case CLOCK -> "Your computer's time.";
 			case MOD_VERSION -> "The Surveyor version you're running.";
 			case MINECRAFT_VERSION -> "The Minecraft version you're running.";
+			case CLOSE_CALL -> "The Calculator's Yellow up to, from Settings. For colour rules, like {shaft_gain} < {close_call} &e.";
+			case GAP -> "An empty row.";
 		};
 	}
 
@@ -591,7 +597,7 @@ public enum HudValue {
 	}
 
 	public boolean inAddLine() {
-		return family() == this;
+		return family() == this && this != CLOSE_CALL && this != GAP;
 	}
 
 	// in Range order, today after session. none = no periods
@@ -667,7 +673,7 @@ public enum HudValue {
 
 	// drops draws rows, {drops} stays as typed
 	public boolean isTag() {
-		return !multiRow();
+		return !multiRow() && this != GAP;
 	}
 
 	// draws its own rows, no label or tag

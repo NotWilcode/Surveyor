@@ -31,9 +31,9 @@ public final class PastShafts {
 	// shown + in the median. display choice
 	public static final int NEWEST = 12;
 
-	// every shaft, any order. lines = the newest NEWEST mined ones, newest first. state null = fiesta unknown, every shaft
+	// every shaft, any order. lines = the newest NEWEST mined ones, newest first. fiesta unknown = every shaft
 	// the numbers come from the newest of these, so the median sits near 0. the spread is the news
-	static Check check(List<JournalEntry> entries, Function<JournalEntry, ShaftValue> values, ShaftModel.Guide guide, Fiesta.State state,
+	static Check check(List<JournalEntry> entries, Function<JournalEntry, ShaftValue> values, ShaftModel.Guide guide, YourNumbers numbers,
 			GameData data) {
 		if (guide == null) return Check.NONE;
 		List<JournalEntry> newestFirst = new ArrayList<>(entries);
@@ -41,10 +41,7 @@ public final class PastShafts {
 		List<Line> lines = new ArrayList<>();
 		for (JournalEntry entry : newestFirst) {
 			if (lines.size() >= NEWEST) break;
-			// saved b4 fiesta was tracked = in, part flask fits no state (like Learner.perState)
-			Fiesta.State mine = Learner.stateOf(entry);
-			boolean otherState = state != null && (mine != null ? mine != state : entry.fiesta() != null);
-			if (!Learner.mined(entry, data) || otherState) continue;
+			if (!Learner.mined(entry, data) || !Learner.behindState(entry, numbers, NumberId.GEMS_PER_BLOCK)) continue;
 			// the row has no campfire, its minutes would look like a win
 			if (entry.campfiresAt() != null && !entry.campfiresAt().isEmpty()) continue;
 			ShaftModel.Row row = guide.row(entry.shaftType(), entry.variant());

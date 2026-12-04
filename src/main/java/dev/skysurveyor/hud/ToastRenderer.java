@@ -34,7 +34,7 @@ public final class ToastRenderer {
 
 	public static Size size(Font font, ToastText text, Style style) {
 		int labelWidth = labelWidth(font, text);
-		int textWidth = Math.max(font.width(title(text, style)), labelWidth + LABEL_GAP + valueWidth(font, text));
+		int textWidth = Math.max(font.width(text.title()), labelWidth + LABEL_GAP + valueWidth(font, text));
 		int rows = text.rows().size();
 		if (style == Style.VANILLA) return new Size(Math.max(VANILLA_MIN_WIDTH, 2 * VANILLA_X + textWidth), 20 + rows * 12, labelWidth, FrameRim.NONE);
 		FrameRim.Rim rim = rim(style);
@@ -81,7 +81,7 @@ public final class ToastRenderer {
 		int x = vanilla ? VANILLA_X : PADDING + rim.left();
 		int y = vanilla ? 7 : PADDING + rim.top();
 		// vanilla toasts draw text w/o shadow
-		graphics.text(font, title(text, style), x, y, white, !vanilla);
+		graphics.text(font, text.title(), x, y, white, !vanilla);
 		int valueX = x + size.labelWidth() + LABEL_GAP;
 		int rowY = vanilla ? 18 : PADDING + rim.top() + HUD_LINE;
 		for (ToastText.Row row : text.rows()) {
@@ -93,18 +93,6 @@ public final class ToastRenderer {
 
 	private static FrameRim.Rim rim(Style style) {
 		return style == Style.FRAME ? FrameRim.get() : FrameRim.NONE;
-	}
-
-	// per frame, so no regex
-	static String title(ToastText text, Style style) {
-		String title = text.title();
-		if (style == Style.VANILLA) return title;
-		// hud box titles are bold. gem colour first, a colour resets bold
-		if (title.length() >= 2 && title.charAt(0) == '§' && "0123456789abcdef".indexOf(title.charAt(1)) >= 0) {
-			title = title.substring(0, 2) + "§l" + title.substring(2);
-		}
-		int gap = title.indexOf("  ");
-		return gap < 0 ? title : title.substring(0, gap) + "§r" + title.substring(gap);
 	}
 
 	private static int labelWidth(Font font, ToastText text) {

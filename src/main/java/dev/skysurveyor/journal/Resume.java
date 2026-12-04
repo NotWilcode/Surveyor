@@ -19,11 +19,12 @@ public final class Resume {
 		long last = lastActivity(session.id(), entries, mining, paused);
 		if (last < 0) return;
 		journal.resumeActivity(session.id(), last);
-		breaks.resume(session.id(), last);
+		// a pause keeps the session, not the last mining. the gap b4 it stays a break
+		breaks.resume(session.id(), lastActivity(session.id(), entries, mining, paused.stream().filter(b -> !b.paused()).toList()));
 	}
 
 	// -1 = none. saved in order, so last line per file
-	// breaks end in mining, so a later break moves it too
+	// breaks end in mining, so a later break moves it too. pauses end anywhere
 	static long lastActivity(long sessionId, List<JournalEntry> entries, List<MiningEntry> mining, List<BreakEntry> paused) {
 		long last = -1;
 		if (!entries.isEmpty() && entries.getLast().sessionId() == sessionId) last = entries.getLast().endedAt();

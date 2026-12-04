@@ -26,6 +26,8 @@ public final class Switch extends BaseUIComponent {
 	private final boolean labelled;
 	private final Consumer<Boolean> changed;
 	private boolean on;
+	// off = greyed, no clicks (setting not used rn)
+	private boolean active = true;
 
 	// labelled = On / Off left of the track
 	public Switch(boolean on, boolean labelled, Consumer<Boolean> changed) {
@@ -39,6 +41,11 @@ public final class Switch extends BaseUIComponent {
 
 	public boolean on() {
 		return on;
+	}
+
+	public void active(boolean value) {
+		active = value;
+		cursorStyle(value ? CursorStyle.HAND : CursorStyle.POINTER);
 	}
 
 	// no event, for a refresh from outside
@@ -66,6 +73,7 @@ public final class Switch extends BaseUIComponent {
 
 	// a click, also from its name beside it
 	public void toggle() {
+		if (!active) return;
 		on = !on;
 		UISounds.playButtonSound();
 		changed.accept(on);
@@ -73,7 +81,7 @@ public final class Switch extends BaseUIComponent {
 
 	@Override
 	public boolean onMouseDown(MouseButtonEvent click, boolean doubled) {
-		if (click.button() != 0) return super.onMouseDown(click, doubled);
+		if (click.button() != 0 || !active) return super.onMouseDown(click, doubled);
 		toggle();
 		super.onMouseDown(click, doubled);
 		return true;
@@ -95,5 +103,6 @@ public final class Switch extends BaseUIComponent {
 		graphics.fill(knobX, knobY + 1, knobX + 1, knobY + KNOB, 0x45FFFFFF);
 		graphics.fill(knobX, knobY + KNOB - 1, knobX + KNOB, knobY + KNOB, 0x70000000);
 		graphics.fill(knobX + KNOB - 1, knobY, knobX + KNOB, knobY + KNOB - 1, 0x70000000);
+		if (!active) graphics.fill(x, y, x + width, y + height, 0xA0141414);
 	}
 }

@@ -21,6 +21,11 @@ public final class TabListParser {
 	}
 
 	// null = widget not in the tab list
+	// widget only in the mines, not in shafts. empty tab = still loading
+	public static boolean pityMissing(List<String> lines, boolean inMiningArea, Pity pity) {
+		return !lines.isEmpty() && inMiningArea && pity == null;
+	}
+
 	public Pity pity(List<String> lines) {
 		for (String line : lines) {
 			Matcher m = patterns.match("tab.pity_mineshafts", TextPatterns.clean(line));

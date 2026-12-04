@@ -4,6 +4,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
+import dev.skysurveyor.calc.GameData;
+import dev.skysurveyor.calc.NumberId;
+import dev.skysurveyor.journal.Pauses;
+import dev.skysurveyor.settings.BadgeSettings.Placement;
 import dev.skysurveyor.settings.CalculatorSettings.KeyLoot;
 import dev.skysurveyor.settings.CalculatorSettings.MinedShafts;
 import dev.skysurveyor.settings.DevSettings.AutoRecord;
@@ -29,7 +33,7 @@ public final class SettingsList {
 	public record Section(String name, List<Setting> settings) {
 	}
 
-	// icon = textures/gui/<icon>.png. apart = under the line at the bottom
+	// icon = item sprite name. apart = under the line at the bottom
 	public record Category(String id, String name, String icon, String description, List<Section> sections, boolean apart) {
 		public Category(String id, String name, String icon, String description, List<Section> sections) {
 			this(id, name, icon, description, sections, false);
@@ -56,10 +60,6 @@ public final class SettingsList {
 			return settings().stream().allMatch(s -> s.isDefault(settings));
 		}
 
-		public int changed(Settings settings) {
-			return (int) settings().stream().filter(s -> !s.isDefault(settings)).count();
-		}
-
 		// what a category page lists: folded ones left out
 		public List<Setting> shown(Settings settings) {
 			return settings().stream().filter(s -> !s.folded(settings)).toList();
@@ -76,11 +76,25 @@ public final class SettingsList {
 	public static final String SHAFT = "shaft";
 	public static final String JOURNAL = "journal";
 	public static final String HUD = "hud";
+	public static final String BADGES = "badges";
 	public static final String DEV = "dev";
 	public static final String EDIT_HUD = "edit_hud";
-	public static final String COPY_DEBUG = "copy_debug";
+	public static final String MAKE_REPORT = "make_report";
 
 	// PriceRules: ironman skips these. old shafts still picks saved vs todays npc
+	// was "Your call" on the calculator page (review 12-03). typed map key stays
+	private static Number yellowUpTo(NumberId id, String name, String description, String line) {
+		return new Number(name, description, line, " coins", 0, YELLOW_MAX, s -> s.calculator().typedOr(id, start(id)),
+				(s, v) -> s.withCalculator(s.calculator().withSetting(id, v, start(id))));
+	}
+
+	private static double start(NumberId id) {
+		return GameData.defaults().start(id.key());
+	}
+
+	// so a typo cant blow the table up. display choice
+	private static final double YELLOW_MAX = 1e9;
+
 	private static final Unused IRONMAN = new Unused(s -> s.money().isIronman(), "Not used while Ironman is on");
 	private static final Unused NO_TOAST = new Unused(s -> !s.summary().show().toast(), "Not used while the toast is off", true);
 	private static final Unused NO_TITLE = new Unused(s -> !s.entryTitle().isShow(), "Not used while the entry title is off", true);
@@ -88,7 +102,7 @@ public final class SettingsList {
 	private static final Unused NO_AUTO = new Unused(s -> s.dev().autoRecord() == AutoRecord.OFF, null, true);
 
 	public static final List<Category> CATEGORIES = List.of(
-			new Category(MONEY, "Coins", "money_icon", "How your drops are counted as coins, in the journal and on the HUD.", List.of(
+			new Category(MONEY, "Coins", "gold_nugget", "How your drops are counted as coins, in the journal and on the HUD.", List.of(
 					new Section("Profile", List.of(
 							new Toggle("Ironman", "For Ironman profiles. Gems count as Fine, metal as Tungsten or Umber. Items with no NPC "
 									+ "price show no coins. Keys and campfires cost nothing. The Selling, Gems and Metal settings are not used.",
@@ -133,7 +147,7 @@ public final class SettingsList {
 											new Option<>(OldShafts.THAT_DAY, "That day's", "The prices saved when each shaft ended."),
 											new Option<>(OldShafts.TODAY, "Today's", "Every shaft at the latest prices.")),
 									s -> s.money().oldShafts(), (s, v) -> s.withMoney(s.money().withOldShafts(v))))))),
-			new Category(SHAFT, "In a shaft", "shaft_icon", "What Surveyor shows when you enter and leave a shaft.", List.of(
+			new Category(SHAFT, "In a shaft", "minecart", "What Surveyor shows when you enter and leave a shaft.", List.of(
 					new Section("Entering", List.of(
 							new Toggle("Entry title", "A title when you enter a shaft: its type, corpses, fossil and Mayhem buff, "
 									+ "each as soon as the game shows it.",
@@ -171,11 +185,17 @@ public final class SettingsList {
 							new Number("Toast time", "How long the card stays. Minecraft's Notification Time setting stretches it.",
 									"How long the card stays.", "s", SummarySettings.MIN_SECONDS, SummarySettings.MAX_SECONDS,
 									s -> s.summary().seconds(), (s, v) -> s.withSummary(s.summary().withSeconds(v)), NO_TOAST))))),
-			new Category(JOURNAL, "Journal", "journal_icon", "The journal screen and the Calculator tab.", List.of(
+			new Category(JOURNAL, "Journal", "writable_book", "The journal screen and the Calculator tab.", List.of(
 					new Section("Overview", List.of(
 							new Toggle("Group by day", "Sessions sit under a row per day with that day's totals.",
 									"Sessions sit under a row per day with that day's totals.", "One row per session.",
 									s -> s.journal().byDay(), (s, v) -> s.withJournal(s.journal().withByDay(v))))),
+					new Section("Session", List.of(
+							new Toggle("Pause at Base Camp spawn", "Session time and per hour numbers stop while you stand on the "
+									+ "Base Camp spawn for " + Pauses.SPAWN_DELAY_MILLIS / 1000 + " seconds, and the session stays open. "
+									+ "/sv pause pauses anywhere.",
+									"Paused after " + Pauses.SPAWN_DELAY_MILLIS / 1000 + " s on the Base Camp spawn.", "Only /sv pause pauses.",
+									s -> s.journal().pauseAtSpawn(), (s, v) -> s.withJournal(s.journal().withPauseAtSpawn(v))))),
 					new Section("Calculator (WIP)", List.of(
 							new Choice<>("Key corpse loot", "What an Umber or Tungsten corpse's loot is worth on the Calculator tab and the HUD.", List.of(
 									new Option<>(KeyLoot.WIKI, "Wiki table", "The wiki's loot table at your prices."),
@@ -187,30 +207,51 @@ public final class SettingsList {
 									new Option<>(MinedShafts.NEWEST_5, "Newest 5", "Your newest 5 mined shafts. New gear shows after about 3."),
 									new Option<>(MinedShafts.NEWEST_10, "Newest 10", "Steadier. New gear shows after about 6."),
 									new Option<>(MinedShafts.RANGE, "The range", "The sessions picked on the Calculator tab, like your spawn numbers.")),
-									s -> s.calculator().minedShafts(), (s, v) -> s.withCalculator(s.calculator().withMinedShafts(v))))))),
-			new Category(HUD, "HUD", "move_icon", "The boxes on your screen while you play.", List.of(
+									s -> s.calculator().minedShafts(), (s, v) -> s.withCalculator(s.calculator().withMinedShafts(v))),
+							yellowUpTo(NumberId.CLOSE_CALL, "Yellow up to", "A shaft that makes 0 up to this over leaving shows yellow on the "
+									+ "Calculator tab, the entry title and the HUD: worth a little, mine it or skip it. More shows green.",
+									"Yellow from 0 to this, green above."),
+							yellowUpTo(NumberId.KEY_CLOSE_CALL, "Yellow up to, on keys", "The same for the key corpse columns: a key "
+									+ "corpse that makes 0 up to this shows yellow.", "Yellow from 0 to this, green above."))))),
+			new Category(HUD, "HUD", "armor_stand", "The boxes on your screen while you play.", List.of(
 					new Section("Boxes", List.of(
 							new Action(EDIT_HUD, "Edit HUD", "The HUD has its own editor. The movable toast is placed there too. /sv hud opens it.",
 									"Move boxes, pick their lines and colours, add presets.", "Open the editor"))))),
-			new Category(DEV, "Bug reports", "dev_icon", "For reporting a bug and for testing. You can leave these alone.", List.of(
+			new Category(BADGES, "Badges", "spyglass", "Icons next to the names of Surveyor's developer, contributors and respected "
+					+ "miners. Only players with Surveyor see them.", List.of(
+							new Section("Badges", List.of(
+									new Choice<>("Badge place", "Where the badge goes in chat, the tab list, nametags and menus. Badges are always on.",
+											List.of(
+													new Option<>(Placement.FRONT, "At the front",
+															"In front of the whole chat line and tab list entry, in front of the rank and name in menus "
+																	+ "and on nametags."),
+													new Option<>(Placement.BEFORE_NAME, "Before the name", "Between the rank and the name."),
+													new Option<>(Placement.AFTER, "After everything",
+															"After the name and Hypixel's symbols: before the colon in chat, at the end of the "
+																	+ "tab list entry and nametag.")),
+											s -> s.badges().placement(), (s, v) -> s.withBadges(s.badges().withPlacement(v))))))),
+			new Category(DEV, "Bug reports", "spider_eye", "For reporting a bug and for testing. You can leave these alone.", List.of(
 					new Section("Report a bug", List.of(
-							new Action(COPY_DEBUG, "Copy debug info", "Copies versions, your mods, changed settings, errors and data file sizes, "
-									+ "to paste into a GitHub issue. No names, chat or coordinates.",
-									"To paste into a GitHub issue. No names, chat or coordinates.", "Copy"))),
+							new Action(MAKE_REPORT, "Make a report", "Shows what we need to find a bug or explain a number: a session's "
+									+ "shafts and coins, the calculator, the HUD, your settings, errors and mods. You see all of it before "
+									+ "it's copied, then paste it in a Discord DM to @forenick or your GitHub issue. Names are masked, "
+									+ "nothing is sent.",
+									"You see everything before it's copied. Names are masked, nothing is sent.", "Make a report"))),
 					new Section("Recording", List.of(
-							new Choice<>("Auto-record", "Records what the game shows you to a file in skysurveyor/recordings. "
-									+ "A recording shows what went wrong. Turning it on adds a key to Controls that marks a moment "
-									+ "in the recording, from the next start.", List.of(
+							new Choice<>("Auto-record", "Records what the game shows you to a file in skysurveyor/recordings, for bug "
+									+ "reports. A recording shows what went wrong. Names are masked and it stays on your PC unless you "
+									+ "send it. While it's on, Controls has a key that marks a moment in the recording, from the next "
+									+ "start.", List.of(
 											new Option<>(AutoRecord.OFF, "Off", "Only /sv record start records."),
 											new Option<>(AutoRecord.MINING_AREAS, "Mining areas",
 													"Starts when you mine in the Dwarven Mines or a shaft, stops when your session ends.")),
 									s -> s.dev().autoRecord(), (s, v) -> s.withDev(s.dev().withAutoRecord(v))),
-							new Choice<>("Keep auto recordings", "Older auto recordings are deleted when the game starts. "
-									+ "Recordings you started yourself always stay.", List.of(
-											new Option<>(KeepRecordings.DAYS_7, "7 days", "About 1 MB per hour played."),
-											new Option<>(KeepRecordings.DAYS_30, "30 days", "About 1 MB per hour played."),
-											new Option<>(KeepRecordings.DAYS_90, "90 days", "About 1 MB per hour played."),
-											new Option<>(KeepRecordings.FOREVER, "Forever", "Never deleted.")),
+							new Choice<>("Keep auto recordings", "Older auto recordings are deleted when the game starts, and the "
+									+ "oldest go once they pass 50 MB together. Recordings you started yourself always stay.", List.of(
+											new Option<>(KeepRecordings.DAYS_7, "7 days", "About 1.5 MB per hour played, 50 MB at most."),
+											new Option<>(KeepRecordings.DAYS_30, "30 days", "About 1.5 MB per hour played, 50 MB at most."),
+											new Option<>(KeepRecordings.DAYS_90, "90 days", "About 1.5 MB per hour played, 50 MB at most."),
+											new Option<>(KeepRecordings.FOREVER, "Forever", "Never deleted, no size limit.")),
 									s -> s.dev().keepRecordings(), (s, v) -> s.withDev(s.dev().withKeepRecordings(v)), NO_AUTO),
 							new Toggle("Record screens", "Recordings also note what menus like Sell Sacks show. Your own inventory isn't recorded.",
 									"Menus like Sell Sacks are recorded too. Never your inventory.", "Menus aren't recorded.",
@@ -230,6 +271,16 @@ public final class SettingsList {
 
 	public enum Preview {
 		TOAST, TITLE, WAYPOINT
+	}
+
+	// listed ones only, pbs stay
+	public static Settings resetAll(Settings settings) {
+		for (Category category : CATEGORIES) settings = category.reset(settings);
+		return settings;
+	}
+
+	public static boolean allDefault(Settings settings) {
+		return CATEGORIES.stream().allMatch(c -> c.isDefault(settings));
 	}
 
 	// by name, test checks they exist. null = none

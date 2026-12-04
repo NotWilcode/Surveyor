@@ -35,7 +35,7 @@ public final class GuideHelp {
 						"What you make per hour when you leave every shaft that isn't green and spawn the next one.",
 						"Every cell is measured against it. Red doesn't mean a shaft pays badly, only that spawning pays you more."),
 				new Block("Your numbers", List.of(
-						new Line(null, "The list is worked out from your numbers. Show in the Your numbers bar opens them, the bar counts them by where they come from."),
+						new Line(null, "The list is worked out from your numbers, under it. Click a title to fold it."),
 						new Line(Source.TRACKED, "from your own shafts"),
 						new Line(Source.SET, "typed by you, used until you undo it"),
 						new Line(Source.START, "a general number, used until yours is tracked"),
@@ -51,8 +51,8 @@ public final class GuideHelp {
 						"A line on top of the list says what is still missing.",
 						"Every shaft after that makes them steadier."),
 				block("When a number looks wrong",
-						"Open Your numbers and hover it for what it is and how many shafts it comes from.",
-						"Click it and type your own. Right-click it to undo.",
+						"Hover it under the list for what it is and how many shafts it comes from.",
+						"Click it and type your own. Click its " + Mark.SET.colourName() + " mark to undo.",
 						"Past shafts compares what your mined shafts made with what the list said.",
 						// a median flips once the new ones are the bigger half
 						minedShafts > 0 ? "New gear shows after about " + (minedShafts / 2 + 1) + " mined shafts."

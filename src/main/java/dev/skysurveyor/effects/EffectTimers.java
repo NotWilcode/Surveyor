@@ -29,6 +29,9 @@ public final class EffectTimers {
 	private final Map<Consumable, Seen> seen = new EnumMap<>(Consumable.class);
 	private Held held;
 	private Integer footerCount;
+	private Integer widgetCount;
+	// hud's note waits, see WidgetNote
+	private boolean tabMissing;
 	private Long lastTick;
 	private int version;
 
@@ -98,14 +101,47 @@ public final class EffectTimers {
 
 	public void onFooter(long now, EffectText.Footer footer) {
 		if (footer == null) return;
-		footer.shown().forEach((consumable, time) -> {
-			Long started = startedAt.get(consumable);
-			if (started != null && now - started < FOOTER_IGNORE_MILLIS) return;
-			correct(consumable, time);
-		});
+		correctAll(footer.shown(), now);
 		Integer count = footer.count();
-		if (count != null && footerCount != null && count < footerCount) ended(footerCount - count, footer.shown().keySet());
+		// widget counts the same end, once is enough
+		if (count != null && footerCount != null && count < footerCount && widgetCount == null) ended(footerCount - count, footer.shown().keySet());
 		if (count != null) footerCount = count;
+	}
+
+	// every 10 ticks. widget null = not in tab
+	public void onTab(long now, boolean skyblock, boolean tabHasWidgets, EffectText.Widget widget) {
+		if (widget != null) {
+			correctAll(widget.shown(), now);
+			if (widgetCount != null && widget.count() < widgetCount) ended(widgetCount - widget.count(), widget.shown().keySet());
+		}
+		// widget is per area, a new one starts its own count
+		widgetCount = widget == null ? null : widget.count();
+		tabMissing = skyblock && tabHasWidgets && (widget == null || leftOut(now, widget));
+	}
+
+	// true = widget off or skips a timer, right now
+	public boolean tabMissing() {
+		return tabMissing;
+	}
+
+	// a running one the widget skips = effect amount too low
+	private boolean leftOut(long now, EffectText.Widget widget) {
+		for (Map.Entry<Consumable, Long> e : left.entrySet()) {
+			if (e.getValue() > 2 * ENDING_MILLIS && !fresh(e.getKey(), now) && !widget.shown().containsKey(e.getKey())) return true;
+		}
+		return false;
+	}
+
+	private void correctAll(Map<Consumable, EffectTime> shown, long now) {
+		shown.forEach((consumable, time) -> {
+			if (!fresh(consumable, now)) correct(consumable, time);
+		});
+	}
+
+	// tab lags the eat
+	private boolean fresh(Consumable consumable, long now) {
+		Long started = startedAt.get(consumable);
+		return started != null && now - started < FOOTER_IGNORE_MILLIS;
 	}
 
 	// /effects opened by the player

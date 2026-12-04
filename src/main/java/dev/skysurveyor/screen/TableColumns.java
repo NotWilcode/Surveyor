@@ -35,9 +35,10 @@ final class TableColumns {
 	// width 0 = measured
 	static final List<Column> SHAFTS = List.of(
 			new Column("number", "#", 14, false, 5), new Column("shaft", "Shaft", 44, false, 0),
-			new Column("time", "Entered", 0, false, 4), new Column("spawn", "Spawn", 66, false, 1),
-			new Column("inside", "Inside", 0, true, 3), new Column("corpses", "Corpses", 0, false, 0).asTight(),
-			new Column("powder", "Powder", 44, true, 2), new Column("mined", "Mined", 40, true, 0),
+			new Column("time", "Entered", 0, false, 3), new Column("spawn", "Spawn", 66, false, 1),
+			new Column("inside", "Inside", 0, true, 2), new Column("corpses", "Corpses", 0, false, 0).asTight(),
+			// 1,000 on most rows, goes before inside (nick 12-03)
+			new Column("powder", "Powder", 44, true, 4), new Column("mined", "Mined", 40, true, 0),
 			new Column("eff", "Eff.", 0, true, 6), new Column("coins", "Coins", 0, true, 0),
 			new Column("campfire", "Campfire", 0, false, 7));
 

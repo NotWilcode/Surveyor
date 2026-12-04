@@ -18,7 +18,7 @@ import dev.skysurveyor.mining.Efficiency;
 import dev.skysurveyor.util.Format;
 import dev.skysurveyor.util.Stats;
 
-// efficiency per shaft layout (calculator-design.md, research/17)
+// efficiency per shaft layout (calculator-design.md, research/17, research/20)
 public final class Layouts {
 	// from the 1st shaft, like the one efficiency (nick 11-26). 1 shaft is off by 2 to 2.5 pts (research/17 s1)
 	public static final int MIN_SHAFTS = 1;
@@ -34,7 +34,10 @@ public final class Layouts {
 	private static final String ROUTE = "route";
 	private static final Pattern ROUTE_KEY = Pattern.compile("^" + ROUTE + "_([A-Z]{4}(_\\w)?)$");
 	// left w/ cold to spare this often on a layout = its route ended (research/17 s9)
-	public static final int MIN_ROUTE_SHAFTS = 2;
+	// 3 since 0.28.0-alpha.45: 2 early leaves (bored) cut a route for good (review 12-03, nick)
+	public static final int MIN_ROUTE_SHAFTS = 3;
+	// a shaft left under this share of the routes count was cut short, not the route done. display choice (nick 12-03)
+	public static final double ROUTE_FLOOR = 0.7;
 	// warmer than this at the exit = didnt leave for the cold. display choice
 	static final int ROUTE_COLD = -90;
 	// typo guard, the longest route is 1,937
@@ -123,28 +126,88 @@ public final class Layouts {
 		return names.shaftName(layout.gem(), layout.variant());
 	}
 
-	// n = every other number, ticks + lost ticks in. mined = the shafts behind the mining numbers,
-	// everMined = every mined shaft oldest first, allTime = every shaft
-	// per group (a layout, crystals per bp): typed, tracked from MIN_SHAFTS on it, else ur level
-	// a typed Efficiency is the level + beats tracked layouts
-	static Map<String, LayoutNum> learn(YourNumbers n, List<JournalEntry> mined, List<JournalEntry> everMined, List<JournalEntry> allTime,
-			Map<String, Double> typed, GameData data) {
-		boolean typedLevel = n.num(NumberId.EFFICIENCY).source() == Source.SET;
-		// level = share of the time mining, so gems w/ other ticks compare
-		List<Double> levels = new ArrayList<>();
+	// the eff% sheets formula (research/20 step 3) at ur ticks + boost. null = no card
+	public static Double preset(YourNumbers n, GameData.Layout layout, GameData data) {
+		GameData.Gem gem = data.gem(layout.gem());
+		GameData.Card card = layout.card();
+		if (gem == null || card == null) return null;
+		double ticks = n.get(YourNumbers.ticksOf(gem.strength()));
+		double boostTicks = ShaftModel.boostTicks(n, gem.strength(), ticks, data);
+		double b = n.get(NumberId.BOOST);
+		double close = n.get(NumberId.STEP_CLOSE);
+		double move = n.get(NumberId.STEP_MOVES) * card.moves();
+		double made = b / (boostTicks + close * card.closeBoost() + move) + (1 - b) / (ticks + close * card.close() + move);
+		return made / (b / boostTicks + (1 - b) / ticks);
+	}
+
+	// layout id -> preset, once per build. null values = no card
+	private static Map<String, Double> presets(YourNumbers n, GameData data) {
+		Map<String, Double> out = new HashMap<>();
+		for (GameData.Layout layout : data.layouts()) out.put(layout.id(), preset(n, layout, data));
+		return out;
+	}
+
+	static Double presetMean(YourNumbers n, GameData data) {
+		return presetMean(presets(n, data), data);
+	}
+
+	// plain mean over the routes, crystals once (research/20), at each gems ticks. null = no cards
+	private static Double presetMean(Map<String, Double> presets, GameData data) {
+		Map<String, Double> perRoute = new LinkedHashMap<>();
+		for (GameData.Layout layout : data.layouts()) {
+			Double preset = presets.get(layout.id());
+			if (preset != null) perRoute.putIfAbsent(routeGroup(layout), preset);
+		}
+		return perRoute.isEmpty() ? null : perRoute.values().stream().mapToDouble(Double::doubleValue).average().orElseThrow();
+	}
+
+	// ur efficiency vs the routes: typed Efficiency / the mean route, else the middle of
+	// shaft / its layouts route over the mined shafts, else 1. null = no cards
+	// routes alone are 1 players step costs, same for every1 (nick 12-03, your-numbers-design.md 4.2)
+	private static Num level(YourNumbers n, List<JournalEntry> mined, Map<String, Double> presets, Double mean, GameData data) {
+		if (mean == null || mean <= 0) return null;
+		if (n.num(NumberId.EFFICIENCY).source() == Source.SET) return new Num(n.get(NumberId.EFFICIENCY) / mean, Source.SET, null, 0, null);
+		List<Double> found = new ArrayList<>();
 		for (JournalEntry entry : mined) {
 			Double efficiency = Efficiency.shown(entry.mining());
-			GameData.Gem gem = data.gem(entry.shaftType());
-			if (efficiency != null && Double.isFinite(efficiency) && gem != null) levels.add(efficiency * ShaftModel.toShare(n, gem.strength(), data));
+			GameData.Layout layout = data.layout(entry.shaftId());
+			Double preset = layout == null ? null : presets.get(layout.id());
+			if (efficiency != null && Double.isFinite(efficiency) && preset != null && preset > 0) found.add(efficiency / preset);
 		}
-		double level = typedLevel || levels.isEmpty() ? ShaftModel.timeMining(n, data) : Stats.median(levels);
+		if (found.isEmpty()) return new Num(1, Source.START, null, 0, null);
+		double level = Stats.median(found);
+		return new Num(level, Source.TRACKED, level, found.size(), "shafts");
+	}
+
+	// the route as it counts for u. null = no card, level null = as is
+	static Double scaled(Double preset, Num level) {
+		if (preset == null) return null;
+		// 100% = nonstop
+		return level == null ? preset : Math.min(1, preset * level.value());
+	}
+
+	// n shafts of LAST_SHAFTS are urs, the rest the preset (nick 12-03)
+	static double blend(double tracked, int basis, double preset) {
+		return Learner.mix(tracked, basis, LAST_SHAFTS, preset);
+	}
+
+	// n = every other number, ticks in. mined = the shafts behind the mining numbers,
+	// everMined = every mined shaft oldest first, allTime = every shaft
+	// per group (a layout, crystals per bp): typed, tracked from MIN_SHAFTS on it mixed w/ the preset
+	// till LAST_SHAFTS, else the preset, else ur Efficiency. the preset = the route x ur level
+	// a typed Efficiency is the level (its the mean route) + beats tracked layouts
+	static YourNumbers learn(YourNumbers n, List<JournalEntry> mined, List<JournalEntry> everMined, List<JournalEntry> allTime,
+			Map<String, Double> typed, GameData data) {
+		boolean typedLevel = n.num(NumberId.EFFICIENCY).source() == Source.SET;
 		Map<String, List<Double>> own = new HashMap<>();
 		Map<String, List<Double>> routes = new HashMap<>();
 		for (JournalEntry entry : everMined) {
 			Double efficiency = Efficiency.shown(entry.mining());
 			GameData.Layout layout = data.layout(entry.shaftId());
 			if (layout == null) continue;
-			if (routeDone(entry)) routes.computeIfAbsent(routeGroup(layout), id -> new ArrayList<>()).add((double) entry.mining().blocks());
+			if (routeDone(entry) && !(layout.route() > 0 && entry.mining().blocks() < ROUTE_FLOOR * layout.route())) {
+				routes.computeIfAbsent(routeGroup(layout), id -> new ArrayList<>()).add((double) entry.mining().blocks());
+			}
 			if (efficiency != null && Double.isFinite(efficiency)) own.computeIfAbsent(layout.group(), id -> new ArrayList<>()).add(efficiency);
 		}
 		own.replaceAll((group, list) -> last(list));
@@ -159,6 +222,8 @@ public final class Layouts {
 			perGem.merge(layout.gem(), 1, Integer::sum);
 		}
 
+		Map<String, Double> presets = presets(n, data);
+		Num level = level(n, mined, presets, presetMean(presets, data), data);
 		Map<String, LayoutNum> out = new LinkedHashMap<>();
 		for (GameData.Layout layout : data.layouts()) {
 			GameData.Gem gem = data.gem(layout.gem());
@@ -168,21 +233,25 @@ public final class Layouts {
 			int basis = mine == null ? 0 : mine.size();
 			String unit = mine == null ? null : "shafts";
 			Double set = typed.get(typedKey(layout));
+			Double preset = presets.get(layout.id());
+			Double route = scaled(preset, level);
 			Num num;
 			if (set != null && NumberId.EFFICIENCY.valid(set)) {
 				num = new Num(set, Source.SET, tracked, basis, unit);
 			} else if (!typedLevel && basis >= MIN_SHAFTS) {
-				num = new Num(tracked, Source.TRACKED, tracked, basis, unit);
+				num = new Num(route == null ? tracked : blend(tracked, basis, route), Source.TRACKED, tracked, basis, unit);
+			} else if (route != null) {
+				num = new Num(route, Source.CALCULATED, tracked, basis, unit);
 			} else {
-				num = new Num(level / ShaftModel.toShare(n, gem.strength(), data), Source.CALCULATED, tracked, basis, unit);
+				num = new Num(n.get(NumberId.EFFICIENCY), Source.CALCULATED, tracked, basis, unit);
 			}
 			int ofGem = perGem.getOrDefault(layout.gem(), 0);
 			int here = seen.getOrDefault(layout.id(), 0);
 			// even till MIN_GEM_SHAFTS, variant odds unconfirmed
 			double weight = ofGem >= MIN_GEM_SHAFTS ? (double) here / ofGem : 1.0 / data.layoutsOf(layout.gem()).size();
-			out.put(layout.id(), new LayoutNum(num, route(layout, routes.get(routeGroup(layout)), typed), weight, here, ofGem));
+			out.put(layout.id(), new LayoutNum(num, route(layout, routes.get(routeGroup(layout)), typed), weight, here, ofGem, preset));
 		}
-		return out;
+		return n.withLayouts(out, level);
 	}
 
 	private static List<Double> last(List<Double> oldestFirst) {
@@ -197,7 +266,7 @@ public final class Layouts {
 		Double set = typed.get(routeKey(layout));
 		if (set != null && validRoute(set)) return new Num(set, Source.SET, tracked, basis, unit);
 		if (basis >= MIN_ROUTE_SHAFTS) return new Num(tracked, Source.TRACKED, tracked, basis, unit);
-		// 0 in calculator.txt = no simulated count to trust (crystals), no limit till his own
+		// 0 in calculator.txt = no simulated count, no limit till his own
 		return new Num(layout.route(), layout.route() > 0 ? Source.CALCULATED : Source.START, tracked, basis, unit);
 	}
 }

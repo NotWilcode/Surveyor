@@ -103,7 +103,7 @@ public record Verdict(State state, double gain) {
 		return guide.freeze() - setup(guide, numbers);
 	}
 
-	private static int lapis(List<Corpse> corpses) {
+	public static int lapis(List<Corpse> corpses) {
 		return (int) Math.min(ShaftModel.MAX_LAPIS, corpses.stream().filter(c -> c.type().equals(CorpseType.LAPIS.label())).count());
 	}
 

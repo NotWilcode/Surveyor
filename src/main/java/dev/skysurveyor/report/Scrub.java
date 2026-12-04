@@ -1,0 +1,61 @@
+package dev.skysurveyor.report;
+
+import java.util.regex.Pattern;
+
+import com.google.gson.Gson;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+
+import dev.skysurveyor.recorder.NameMask;
+
+// every string in a report goes through here. names -> You/PlayerN, no uuids, no home folder name
+public final class Scrub {
+	private static final Pattern UUID = Pattern.compile("(?i)(?<![0-9a-f])(?:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|[0-9a-f]{32})(?![0-9a-f])");
+	// /home/x/, /Users/x/, C:\Users\x\ (also w/ / and escaped \\)
+	private static final Pattern HOME = Pattern.compile("(?i)(/home/|/Users/|[A-Z]:(?:\\\\\\\\|\\\\|/)Users(?:\\\\\\\\|\\\\|/))[^/\\\\\"\\s]+");
+	private static final Gson GSON = ReportParts.GSON;
+
+	private final NameMask names;
+
+	public Scrub(NameMask names) {
+		this.names = names;
+	}
+
+	public String line(String text) {
+		if (text == null) return null;
+		return plain(names.apply(text));
+	}
+
+	// a player named like a json key cant break the json
+	private static String plain(String text) {
+		String out = UUID.matcher(text).replaceAll("[uuid]");
+		return HOME.matcher(out).replaceAll("$1<name>");
+	}
+
+	// keys stay, only string values masked. not json = scrubbed as text
+	public String json(String json) {
+		JsonElement element;
+		try {
+			element = JsonParser.parseString(json);
+		} catch (RuntimeException e) {
+			return line(json);
+		}
+		if (element.isJsonObject()) {
+			JsonObject object = element.getAsJsonObject();
+			names.apply(object);
+			return plain(GSON.toJson(object));
+		}
+		return line(json);
+	}
+
+	// one json object per line
+	public String jsonLines(String lines) {
+		StringBuilder out = new StringBuilder();
+		for (String line : lines.split("\n")) {
+			if (line.isBlank()) continue;
+			out.append(json(line)).append('\n');
+		}
+		return out.toString();
+	}
+}

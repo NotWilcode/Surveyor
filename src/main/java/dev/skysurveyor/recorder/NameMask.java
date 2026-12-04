@@ -24,6 +24,7 @@ public final class NameMask {
 	// valid mc names. hypixels fake tab entries (!A-a) + odd npc names fall out
 	private static final Pattern NAME = Pattern.compile("[A-Za-z0-9_]{3,16}");
 	private static final Pattern TOKEN = Pattern.compile("[A-Za-z0-9_]+");
+	private static final Pattern OWN_MASK = Pattern.compile("You|Player\\d+");
 	// line structure, not game text. a player named "mark" would break replay
 	private static final Set<String> STRUCTURE = Set.of("type", "auto", "category", "version", "event", "sound", "source", "color", "item",
 			"block");
@@ -80,8 +81,9 @@ public final class NameMask {
 		else rejected.add(name);
 	}
 
+	// our own masks arent names, else a masked recording in a report zip gets masked again (Player23 -> Player117)
 	private boolean usable(String name) {
-		return NAME.matcher(name).matches() && !vocabulary.contains(name.toLowerCase(Locale.ROOT));
+		return NAME.matcher(name).matches() && !vocabulary.contains(name.toLowerCase(Locale.ROOT)) && !OWN_MASK.matcher(name).matches();
 	}
 
 	public String apply(String text) {

@@ -29,7 +29,8 @@ public final class MarkKey {
 			Path options = gameDir.resolve("options.txt");
 			if (Files.isRegularFile(options) && bound(Files.readAllLines(options, StandardCharsets.UTF_8))) return true;
 			Path config = dataFolder.resolve("config.json");
-			return Files.isRegularFile(config) && records(Files.readString(config, StandardCharsets.UTF_8));
+			// no config yet = new install = the default, on
+			return !Files.isRegularFile(config) || records(Files.readString(config, StandardCharsets.UTF_8));
 		} catch (IOException | RuntimeException e) {
 			return true;
 		}
@@ -42,14 +43,14 @@ public final class MarkKey {
 		return false;
 	}
 
-	// dev.autoRecord, missing = off. broken json throws = show it
+	// dev.autoRecord, missing = the default (on since reports). broken json throws = show it
 	static boolean records(String config) {
 		JsonElement json = JsonParser.parseString(config);
-		if (!json.isJsonObject()) return false;
+		if (!json.isJsonObject()) return true;
 		JsonElement dev = json.getAsJsonObject().get("dev");
-		if (dev == null || !dev.isJsonObject()) return false;
+		if (dev == null || !dev.isJsonObject()) return true;
 		JsonObject section = dev.getAsJsonObject();
 		JsonElement auto = section.get("autoRecord");
-		return auto != null && auto.isJsonPrimitive() && !auto.getAsString().equals("off");
+		return auto == null || !auto.isJsonPrimitive() || !auto.getAsString().equals("off");
 	}
 }

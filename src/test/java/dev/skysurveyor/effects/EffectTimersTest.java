@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Test;
 import dev.skysurveyor.detection.TextPatterns;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -144,6 +145,60 @@ class EffectTimersTest {
 		assertNull(timers.left(Consumable.PRISTINE_POTATO));
 		// ours runs fast, 1:30 can still be minutes in game. close enough
 		assertEquals(90_000L, timers.left(Consumable.FILET_O_FORTUNE));
+	}
+
+	// tab widget, rec 11-29 (effect amount 3)
+	private static final List<String> TAB = List.of("§r               §3§lInfo", "§9§lCommissions:", "§r §fUmber Collector: §aDONE", "",
+			"§a§lActive Effects: §f(38)", "§r §dCookie Buff§f: 4d", "§r §eCentury Cakes§f: 20h (20/20)", "§r §cGod Potion§f: 19h",
+			"§r §fChilled Pristine Potato I§f: 18m", "§r §fFilet O' Fortune I§f: 18m", "§r §bCold Resistance IV§f: 23m",
+			"§r §dCelestial Mason Jar I§f: 40h", "", "", "§r               §3§lInfo", "§9§lForges:", "§r 1) §6 Perfect Onyx Gemstone§7: §b19h");
+	private static final List<String> TAB_NO_EFFECTS = List.of("§r               §3§lInfo", "§9§lCommissions:",
+			"§r §fUmber Collector: §aDONE", "", "§9§lForges:", "§r 1) §6 Perfect Onyx Gemstone§7: §b19h");
+
+	@Test
+	void tabWidgetCorrects() {
+		EffectText.Widget widget = text.widget(TAB);
+		assertEquals(38, widget.count());
+		assertEquals(Map.of(Consumable.PRISTINE_POTATO, new EffectTime(18 * 60_000, 60_000), Consumable.FILET_O_FORTUNE,
+				new EffectTime(18 * 60_000, 60_000), Consumable.COLD_RESISTANCE, new EffectTime(23 * 60_000, 60_000)), widget.shown());
+		assertNull(text.widget(TAB_NO_EFFECTS));
+		assertTrue(text.hasWidgets(TAB) && text.hasWidgets(TAB_NO_EFFECTS));
+		assertFalse(text.hasWidgets(List.of("§bPlayer1", "§bPlayer2")));
+		timers.onTab(0, true, true, widget);
+		assertEquals(18 * 60_000 + 30_000, timers.left(Consumable.PRISTINE_POTATO));
+		assertEquals(23 * 60_000 + 30_000, timers.left(Consumable.COLD_RESISTANCE));
+		assertFalse(timers.tabMissing());
+	}
+
+	@Test
+	void tabMissingWithoutTheWidget() {
+		timers.onTab(0, true, true, null);
+		assertTrue(timers.tabMissing(), "the hud's note waits, not this");
+		timers.onTab(5500, false, true, null);
+		assertFalse(timers.tabMissing(), "off skyblock");
+		timers.onTab(6000, true, false, null);
+		assertFalse(timers.tabMissing(), "tab not loaded");
+		timers.onTab(21_000, true, true, text.widget(TAB));
+		assertFalse(timers.tabMissing());
+	}
+
+	@Test
+	void tabMissingWhenTheWidgetSkipsATimer() {
+		timers.restore(Map.of("fiesta_flask", 20 * 60_000L));
+		timers.onTab(0, true, true, text.widget(TAB));
+		assertTrue(timers.tabMissing(), "flask left out, effect amount too low");
+	}
+
+	@Test
+	void freshEatIsNotLeftOut() {
+		timers.onHeld(0, 3, POTATO, 6, () -> POTATO_LORE, false);
+		timers.onHeld(500, 3, POTATO, 5, () -> POTATO_LORE, true);
+		List<String> noPotato = TAB.stream().filter(l -> !l.contains("Potato")).toList();
+		timers.onTab(1000, true, true, text.widget(noPotato));
+		assertFalse(timers.tabMissing(), "fresh");
+		timers.onTab(5400, true, true, text.widget(noPotato));
+		assertFalse(timers.tabMissing(), "still fresh");
+		assertEquals(HOUR, timers.left(Consumable.PRISTINE_POTATO));
 	}
 
 	@Test

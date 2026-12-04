@@ -52,7 +52,7 @@ class HudDropsTest {
 		Line drops = drops(Range.SESSION);
 		HudData data = empty().drops(Range.SESSION, list(7, 2));
 		List<HudRow> rows = HudBoxText.rows(box(drops), data, false);
-		assertEquals("§e§lProfit", rows.getFirst().text());
+		assertEquals("§eProfit", rows.getFirst().text());
 		assertFalse(rows.getFirst().columns());
 		List<HudRow> list = rows.subList(1, rows.size());
 		assertEquals(7, list.size(), "5 + more + keys");

@@ -5,8 +5,10 @@ import com.google.gson.annotations.SerializedName;
 // "dev" in config.json, names never rename (docs/dev-tools-design.md)
 public record DevSettings(AutoRecord autoRecord, KeepRecordings keepRecordings, Boolean recordScreens, Boolean anonymize,
 		Boolean debugOverlay) {
-	// nick 11-21: auto record off. 30 days + anonymize = claudes picks
-	public static final DevSettings DEFAULTS = new DevSettings(AutoRecord.OFF, KeepRecordings.DAYS_30, true, true, false);
+	// on for every1 since reports, 7 days + 50 MB cap (nick 12-03, reports-design). anonymize = claudes pick
+	public static final DevSettings DEFAULTS = new DevSettings(AutoRecord.MINING_AREAS, KeepRecordings.DAYS_7, true, true, false);
+	// display choice, auto recordings only. forever = no cap
+	public static final long MAX_AUTO_BYTES = 50L * 1024 * 1024;
 
 	public enum AutoRecord {
 		@SerializedName("off")

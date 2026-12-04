@@ -74,7 +74,7 @@ public class JsonLinesFile<T> {
 			try {
 				Files.createDirectories(file.getParent());
 				// cut off write, dont glue onto it
-				String text = endsMidLine() ? "\n" + line : line;
+				String text = endsMidLine(file) ? "\n" + line : line;
 				Files.writeString(file, text, StandardCharsets.UTF_8, StandardOpenOption.CREATE, StandardOpenOption.APPEND);
 			} catch (IOException e) {
 				LOGGER.error("Could not write to {}", file, e);
@@ -120,7 +120,8 @@ public class JsonLinesFile<T> {
 	}
 
 	// cant tell = true, blank lines skipped on read
-	private boolean endsMidLine() {
+	// a crash mid write left half a line
+	public static boolean endsMidLine(Path file) {
 		if (!Files.exists(file)) return false;
 		try (SeekableByteChannel channel = Files.newByteChannel(file, StandardOpenOption.READ)) {
 			long size = channel.size();

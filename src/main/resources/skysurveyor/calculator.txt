@@ -31,46 +31,48 @@ block white_stained_glass = OPAL
 block red_stained_glass = RUBY
 
 # gem layouts, each tracks its own efficiency. crystals = 1 map (jasper + ruby minus 182 blocks, research/17),
-# so they group per breaking power. no map factors since alpha.19: simulated on nicks recs, unconfirmed (research/17 s9)
-# value = own gem blocks till the route players use is done (research/17 s9, 11-26). simulated miner on those routes,
-# NOT a game number. citrine 1 checked: 784, nick broke 780 + 770
-# crystals 0 = no limit till ur own is tracked: the simulated 804 was 21 to 27% short of nicks route (1,018 to 1,107),
-# his crystal rows came out a quarter low (nick 11-27)
-layout JASP_1 = 1864
-layout JASP_C = 0
-layout ONYX_1 = 1261
-layout ONYX_2 = 1069
-layout ONYX_C = 0
-layout PERI_1 = 1479
-layout PERI_2 = 1394
-layout PERI_C = 0
-layout CITR_1 = 784
-layout CITR_2 = 556
-layout CITR_C = 0
-layout AQUA_1 = 1657
-layout AQUA_2 = 1107
-layout AQUA_C = 0
-layout TOPA_1 = 1937
-layout AMBE_1 = 1072
-layout SAPP_1 = 1256
-layout AMET_1 = 1186
-layout JADE_1 = 1628
-layout OPAL_1 = 1579
-layout OPAL_C = 0
-layout RUBY_1 = 1848
-layout RUBY_2 = 1559
-layout RUBY_C = 0
+# so they group per breaking power
+# layout X = route, close, close in boost, moves (research/20, the eff% sheet 12-01). all simulated, NOT game numbers
+# route = own gem blocks till koenigs public route is done (sapphire: the old one). crystals share 1 route
+# close / moves = lost ticks per own block on the first 660 s of the route at a maxed setups ticks w/ nicks step costs,
+# x the step cost numbers. crystals per bp bc the card is per ticks
+layout JASP_1 = 1645, 1.956, 1.717, 1.55
+layout JASP_C = 1250, 1.923, 1.7, 1.813
+layout ONYX_1 = 1404, 1.941, 1.7, 1.839
+layout ONYX_2 = 1553, 1.968, 1.727, 1.572
+layout ONYX_C = 1250, 1.923, 1.7, 1.813
+layout PERI_1 = 1584, 1.944, 1.705, 1.709
+layout PERI_2 = 1396, 2.07, 1.804, 1.513
+layout PERI_C = 1250, 1.923, 1.7, 1.813
+layout CITR_1 = 1346, 1.95, 1.718, 1.792
+layout CITR_2 = 1038, 1.936, 1.702, 1.8
+layout CITR_C = 1250, 1.923, 1.7, 1.813
+layout AQUA_1 = 1400, 1.937, 1.688, 1.69
+layout AQUA_2 = 1492, 2.145, 1.887, 1.75
+layout AQUA_C = 1250, 1.923, 1.7, 1.813
+layout TOPA_1 = 1792, 2.016, 1.736, 1.079
+layout AMBE_1 = 1150, 1.989, 1.736, 1.523
+layout SAPP_1 = 1196, 2.026, 1.753, 1.311
+layout AMET_1 = 1122, 2.019, 1.759, 2.128
+layout JADE_1 = 1904, 1.967, 1.698, 1.067
+layout OPAL_1 = 1668, 1.956, 1.721, 1.473
+layout OPAL_C = 1250, 1.926, 1.701, 1.852
+layout RUBY_1 = 1914, 1.966, 1.696, 1.279
+layout RUBY_2 = 1340, 1.967, 1.712, 1.646
+layout RUBY_C = 1250, 1.925, 1.7, 1.858
 
 # ticks = strength x 30 / mining speed, rounded half up, min 4 (CW Mining_Speed, research/11 s8)
 tick_factor = 30
 min_ticks = 4
 # 17 shaft types, weight 100 each (CW Glacite_Mineshafts). littlefoot's weight unconfirmed
 shaft_types = 17
+type_weight = 100
+# +650 for the type of the last block mined (CW Glacite_Mineshafts, research/12 line 46)
+# unconfirmed, fits his 12 of 39 peridot portals + 8 of 27 hand mined (research/14 line 111)
+last_block_weight = 650
 # always 2 corpses, 50% for a 3rd, perks add one, max 4 (CW Frozen_Corpses, research/11 s10)
 corpses_base = 2
 third_corpse = 0.5
-# each tier is 80 of the one below (research/05)
-per_tier = 80
 # coles perk x1.25 mining fortune, flask 0.25 more (CW Mining_Fiesta, Fiesta_Flask, research/11 s12-14)
 # gemstone fortune not multiplied, unconfirmed
 fiesta_fortune = 1.25
@@ -82,10 +84,13 @@ flask_glossy = 2
 # starting values, not game numbers: used till ur own shafts give one
 start.spawn = 100
 start.not_mining = 30
-# leaving a mined shaft till mining in the tunnels again. nicks median 82 s over 8, 60 to 80 w/o 2 breaks
-start.back_mined = 70
+# leaving a mined shaft till mining in the tunnels again. was 70, 40 is safer (nick 12-03), his own middle 46 to 56 s
+start.back_mined = 40
 start.coins_per_spawn = 500000
 start.efficiency = 0.65
+# x nicks measured step costs, the eff% sheets defaults (nick 12-01). 1 = his costs as measured
+start.step_close = 0.875
+start.step_moves = 0.985
 start.setup = 80
 start.boost = 0.22
 start.lapis_loot = 160000
@@ -93,8 +98,6 @@ start.other = 70000
 # a mining speed of 10,000 at the block: jasper 12, topaz 11, bp7 9, ruby 8
 start.speed = 10000
 start.boost_ticks = 4
-# aiming + ping per block, research/11 s17 (2.1 to 2.9 on recs 1, 5, 6)
-start.lost_ticks = 2
 start.spread = 0.10
 # 4 base drops x (1 + 2,300 fortune / 100)
 start.gems_per_block = 96
@@ -107,10 +110,10 @@ start.freeze = 760
 start.extra_corpse = 0.25
 # 50 / 25 / 25 (CW Frozen_Corpses)
 start.lapis_share = 0.5
-# even odds, 1 in 17
+# even odds, 1 in 17. only while no spawn gem is known, else the last block rule (32%)
 start.spawn_gem = 0.0588
-# display choice
-start.close_call = 1000000
+# display choice, the public sheet's (v8, 12-03)
+start.close_call = 500000
 # display choice, a key is a smaller sum than a shaft. ~10% of a key corpse (research/16: 2.99M loot)
 start.key_close_call = 300000
 # replaced by the wiki table at ur prices once prices are in

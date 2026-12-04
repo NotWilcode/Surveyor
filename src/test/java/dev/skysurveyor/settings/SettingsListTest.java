@@ -34,11 +34,11 @@ class SettingsListTest {
 		}
 	}
 
-	// new category w/o its png = page crashes on open
+	// typo = missing texture purple
 	@Test
 	void everyCategoryHasAnIcon() {
 		for (Category c : SettingsList.CATEGORIES) {
-			assertNotNull(SettingsListTest.class.getResource("/assets/skysurveyor/textures/gui/" + c.icon() + ".png"), c.name());
+			assertNotNull(SettingsListTest.class.getResource("/assets/minecraft/textures/item/" + c.icon() + ".png"), c.name());
 		}
 	}
 
@@ -152,12 +152,12 @@ class SettingsListTest {
 	// ids are what code keys on, names can change
 	@Test
 	void categoryIdsAndOrder() {
-		assertEquals(List.of("money", "shaft", "journal", "hud", "dev"), SettingsList.CATEGORIES.stream().map(Category::id).toList());
-		assertEquals(List.of("Coins", "In a shaft", "Journal", "HUD", "Bug reports"),
+		assertEquals(List.of("money", "shaft", "journal", "hud", "badges", "dev"), SettingsList.CATEGORIES.stream().map(Category::id).toList());
+		assertEquals(List.of("Coins", "In a shaft", "Journal", "HUD", "Badges", "Bug reports"),
 				SettingsList.CATEGORIES.stream().map(Category::name).toList());
 		// only bug reports sits under the line
 		assertEquals(List.of("dev"), SettingsList.CATEGORIES.stream().filter(Category::apart).map(Category::id).toList());
-		assertEquals("Copy debug info", category(SettingsList.DEV).settings().getFirst().name());
+		assertEquals("Make a report", category(SettingsList.DEV).settings().getFirst().name());
 	}
 
 	@Test
@@ -204,11 +204,11 @@ class SettingsListTest {
 			assertEquals(List.of("Entry title", "Title time", "Mine or skip", "Fossil waypoints", "Shaft summary"),
 					shown(SettingsList.SHAFT, noToast), show.name());
 		}
-		Settings auto = Settings.DEFAULTS.withDev(Settings.DEFAULTS.dev().withAutoRecord(DevSettings.AutoRecord.MINING_AREAS));
-		assertFalse(shown(SettingsList.DEV, Settings.DEFAULTS).contains("Keep auto recordings"));
-		assertTrue(shown(SettingsList.DEV, auto).contains("Keep auto recordings"));
+		Settings off = Settings.DEFAULTS.withDev(Settings.DEFAULTS.dev().withAutoRecord(DevSettings.AutoRecord.OFF));
+		assertFalse(shown(SettingsList.DEV, off).contains("Keep auto recordings"));
+		assertTrue(shown(SettingsList.DEV, Settings.DEFAULTS).contains("Keep auto recordings"));
 		// fold only, its old files still get deleted, so no dim
-		assertNull(named("Keep auto recordings").unused(Settings.DEFAULTS));
+		assertNull(named("Keep auto recordings").unused(off));
 		// coins never fold, ironman only dims
 		Settings ironman = Settings.DEFAULTS.withMoney(MoneySettings.DEFAULTS.withIronman(true));
 		assertEquals(money().settings().size(), money().shown(ironman).size());
@@ -236,12 +236,5 @@ class SettingsListTest {
 		assertEquals(List.of("Shaft summary", "Toast style", "Toast position", "Toast time"), names(category(SettingsList.SHAFT).matching("toast")));
 		assertEquals(List.of("Keep auto recordings"), names(category(SettingsList.DEV).matching("keep auto")));
 		assertEquals(List.of("Edit HUD"), names(category(SettingsList.HUD).matching("editor")));
-	}
-
-	@Test
-	void changedCounts() {
-		Settings two = Settings.DEFAULTS.withSummary(SummarySettings.DEFAULTS.withShow(SummarySettings.Show.BOTH).withStyle(SummarySettings.Style.FRAME));
-		assertEquals(2, category(SettingsList.SHAFT).changed(two));
-		assertEquals(0, money().changed(two));
 	}
 }

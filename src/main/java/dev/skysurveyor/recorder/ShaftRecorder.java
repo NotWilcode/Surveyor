@@ -2,7 +2,6 @@ package dev.skysurveyor.recorder;
 
 import java.nio.file.Path;
 import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -10,6 +9,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.function.BiConsumer;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
@@ -61,7 +61,6 @@ import dev.skysurveyor.util.TextUtil;
 public final class ShaftRecorder {
 	static final Logger LOGGER = LoggerFactory.getLogger("Surveyor Recorder");
 
-	private static final DateTimeFormatter FILE_NAME = DateTimeFormatter.ofPattern("yyyy-MM-dd_HH-mm-ss");
 	public static final String EXTENSION = ".jsonl.gz";
 	private static final double ENTITY_SCAN_RADIUS = 48;
 	// keeps player chat out of recordings
@@ -76,6 +75,10 @@ public final class ShaftRecorder {
 	private String lastName;
 	private int sameName;
 	private final Set<String> marked = new HashSet<>();
+	// client thread, moving avg over ~100 ticks
+	private double tickNanos;
+	private BiConsumer<Long, String> markListener = (at, note) -> {
+	};
 	private final NameMask names = NameMask.defaults();
 	private boolean anonymize;
 	private boolean extra;
@@ -108,7 +111,7 @@ public final class ShaftRecorder {
 	// file opens on the recorder thread, failure shows up in onTick
 	public Path start(Minecraft client, Long session, boolean extra) {
 		stop();
-		String name = LocalDateTime.now().format(FILE_NAME);
+		String name = LocalDateTime.now().format(RecordingFiles.NAME_TIME);
 		// 2 starts in 1 sec, so the name in chat is real. writer still skips taken names
 		sameName = name.equals(lastName) ? sameName + 1 : 1;
 		lastName = name;
@@ -234,6 +237,12 @@ public final class ShaftRecorder {
 		JsonObject event = event("mark");
 		event.addProperty("note", note);
 		write(event);
+		markListener.accept(System.currentTimeMillis(), note);
+	}
+
+	// players own marks, for the event log. client thread
+	public void onMark(BiConsumer<Long, String> listener) {
+		markListener = listener;
 	}
 
 	// at = key press time
@@ -246,6 +255,7 @@ public final class ShaftRecorder {
 		event.addProperty("auto", "key");
 		event.addProperty("category", category);
 		write(event);
+		markListener.accept(at, category + (note == null || note.isBlank() ? "" : ": " + note));
 		return true;
 	}
 
@@ -331,6 +341,18 @@ public final class ShaftRecorder {
 	}
 
 	public void onTick(Minecraft client) {
+		long started = System.nanoTime();
+		tickBody(client);
+		// only ticks it recorded, the cost of auto-record for every1
+		if (writer != null) tickNanos = tickNanos == 0 ? System.nanoTime() - started : tickNanos * 0.99 + (System.nanoTime() - started) * 0.01;
+	}
+
+	// avg time a recorded tick takes on the client thread, 0 = none yet
+	public double tickMillis() {
+		return tickNanos / 1_000_000;
+	}
+
+	private void tickBody(Minecraft client) {
 		// counts while off too, same ticks as LiveTracker
 		tick++;
 		if (writer != null && writer.failure() != null) {

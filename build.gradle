@@ -39,6 +39,8 @@ processResources {
 	filesMatching("fabric.mod.json") {
 		expand "version": version
 	}
+	// one file: the repo root copy is also what the mod fetches from main
+	from('badges.json') { into 'skysurveyor' }
 }
 
 tasks.withType(JavaCompile).configureEach {
@@ -61,6 +63,14 @@ jar {
 
 // dev tool, in test so not in the jar
 // ./gradlew replay --args="<recording> [--raw] [--cold] [--marks]", none = newest in ../Recordings
+tasks.register('report', JavaExec) {
+	group = 'dev'
+	description = 'Reads a pasted Surveyor report and works its numbers out again'
+	classpath = sourceSets.test.runtimeClasspath
+	mainClass = 'dev.skysurveyor.tools.Report'
+	workingDir = projectDir
+}
+
 tasks.register('replay', JavaExec) {
 	group = 'dev'
 	description = 'Prints a recording as a timeline and checks it against what the game saw live'
@@ -90,20 +100,35 @@ tasks.register('cleanGameTestRun', Delete) {
 }
 // -Pfresh: no journal, shoots the guide like a new install
 def freshShots = project.hasProperty('fresh')
+// -Pbadges: only the badge shots
+def badgeShots = project.hasProperty('badges')
+// -Preport=<dir from ./gradlew report --unpack>: their data at their window size + gui scale
+// gradleProperty bc findProperty finds the report task
+def reportDir = providers.gradleProperty('report').orNull
+def reportShots = new Properties()
+if (reportDir) file("$reportDir/shots.properties").withInputStream { reportShots.load(it) }
 // real journal + hud from old-saves, else empty screens
 tasks.register('seedGameTestData', Copy) {
-	if (!freshShots) {
+	if (reportDir) {
+		from(reportDir) { exclude 'recordings/**', 'shots.properties', 'events*.jsonl' }
+	} else if (!freshShots) {
 		from('src/test/resources/old-saves/0.26.0-alpha.20') { exclude 'expected-*', 'hud.json' }
 		from('src/test/resources/old-saves/0.26.0-alpha.25') { include 'hud.json' }
 	}
 	// nicks bazaar prices 11-24, gems + campfire only, for the guide tab
-	from('src/gametest/resources/seed') { include 'prices.json' }
+	if (!reportDir) from('src/gametest/resources/seed') { include 'prices.json' }
 	into gameTestData
 	dependsOn 'cleanGameTestRun'
 }
 tasks.named('runClientGameTest') {
 	dependsOn 'seedGameTestData'
 	if (freshShots) jvmArgs '-Dskysurveyor.fresh=true'
+	if (badgeShots) jvmArgs '-Dskysurveyor.badges=true'
+	if (reportDir) {
+		jvmArgs "-Dskysurveyor.report=${reportShots.getProperty('width', '1920')}x${reportShots.getProperty('height', '1080')}"
+		jvmArgs "-Dskysurveyor.report.scale=${reportShots.getProperty('scale', '2')}"
+		if (reportShots.getProperty('session')) jvmArgs "-Dskysurveyor.report.session=${reportShots.getProperty('session')}"
+	}
 }
 
 // build fails until spotlessApply

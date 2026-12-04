@@ -5,6 +5,7 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
+import java.util.regex.Matcher;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -32,7 +33,19 @@ public final class ItemIds {
 
 	public String id(String name) {
 		String id = bundled.apply(name);
+		if (id == null) id = book(name);
 		return id != null ? id : fetched.get(name);
+	}
+
+	private static final String[] ROMAN = {"I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"};
+
+	// corpse loot says "Enchanted Book (Ice Cold I)", bz id ENCHANTMENT_ICE_COLD_1
+	static String book(String name) {
+		Matcher m = TextPatterns.defaults().match("loot.book", name);
+		if (m == null) return null;
+		int level = java.util.Arrays.asList(ROMAN).indexOf(m.group("level")) + 1;
+		if (level == 0) return null;
+		return "ENCHANTMENT_" + m.group("enchant").toUpperCase(java.util.Locale.ROOT).replaceAll("[^A-Z0-9]+", "_") + "_" + level;
 	}
 
 	// v2/resources/skyblock/items. 2+ ids = dropped, never price the wrong one

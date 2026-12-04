@@ -15,6 +15,8 @@ shaft.id               ^(?<type>[A-Z]{4})_(?<variant>\w)$
 tab.mineshaft_area     ^Area: Mineshaft$
 # glacite tunnels count too
 tab.mining_area        ^Area: Dwarven Mines$
+# any area, the Checks only ask if the line is there
+tab.area               ^Area: (?<area>.+)$
 
 exit.bye               ^BYE! You got a \+(?<powder>[\d,]+) Glacite Powder bonus for leaving a Mineshaft before you died!$
 exit.warp              ^Warping\.\.\.$
@@ -36,6 +38,8 @@ tab.pity_mineshafts    ^ Glacite Mineshafts: (?<now>[\d,]+)/(?<max>[\d,]+)$
 # election widget, f.e. " Minister: Cole" (rec 5). nick has it on his island + hub, not in the mines
 tab.mayor              ^ Mayor: (?<name>.+)$
 tab.minister           ^ Minister: (?<name>.+)$
+# widgets copied as is into a report's Gear, f.e. "Pet:" + " [Lvl 92] Tarantula" (rec 12-04)
+tab.gear_widget        ^(?<name>Pet|Stats):$
 # mining fiesta: its candidate, the perk name in hypixels election data (research/11 s14),
 # and the drops only it gives (CW Glossy_Gemstone, Refined_Mineral. sacks hover, recs 2, 5, 6)
 fiesta.candidate       ^Cole$
@@ -51,6 +55,8 @@ loot.end               ^▬+$
 loot.key_saved         ^LUCKY! Your Resourceful perk saved your key from being consumed!$
 # corpse powder, not a real item
 loot.powder            ^Glacite Powder$
+# corpse loot book, bz id ENCHANTMENT_ICE_COLD_1 ("Enchanted Book (Ice Cold I)")
+loot.book              ^Enchanted Book \((?<enchant>.+) (?<level>[IVX]+)\)$
 
 scoreboard.cold        ^Cold: (?<cold>-?\d+)❄$
 campfire.placed        ^You placed a Portable Campfire!$
@@ -93,6 +99,33 @@ sacks.other            ^  (?<sign>[+-])(?<count>[\d,]+) other items\.$
 chat.private           ^(?:From|To) \S
 chat.private           ^(?:Guild|Officer|Party|Co-op|Friend) > \S
 chat.private           ^\[\d+\] [^:]+:\s
+# badge spots, docs/badges-design.md: front = (?<front>) or line start, before name = start of <name>,
+# after = (?<at>) or right after <name>. picked in settings, front by default (nick 11-29)
+# all chat w/ level, emblem, rank (rec 11-08:
+# "[338] α [MVP+] Prinses: fiesta flask", no rank "[20] Name: ..."), ironman ♲ after the name
+badge.chat             ^\[\d+\] (?:[^\w\s\[\]:]+ )?(?:\[[A-Z]+\+*\] )?(?<name>\w{1,16})(?: [^\w\s:]+)?(?<at>):\s
+# party, guild, officer, co-op, from + to all unconfirmed, never recorded (recorder skips them). guild rank stays last
+badge.chat             ^(?:Party|Guild|Officer|Co-op) > (?:\[[A-Z]+\+*\] )?(?<name>\w{1,16})(?: \[[^\]]+\])?:\s
+badge.chat             ^(?:From|To) (?:\[[A-Z]+\+*\] )?(?<name>\w{1,16}):\s
+# tab list, level then name then hypixels symbols (recs 11-08 to 11-29: "[338] Prinses ⸕", "[393] Name ᛝ♲"), badge at the end.
+# no level = npc or a fresh entry ("Goblin ", "Ice Walker"), never badged
+badge.tab              ^\[\d+\] (?<name>\w{1,16})(?: .*?)??(?<at>)\s*$
+# island members (rec 12-04: "Loomi64", "Christi (Offline 12d)") have no level, so only right under the Island header.
+# a bare name elsewhere is a real players raw entry ("§0Name"), never badged
+badge.island           ^\s*Island$
+badge.member           ^(?<name>\w{1,16})(?: \(Offline [^)]*\))?(?<at>)\s*$
+# friends list, one message w/ a line per friend, only under its header (rec 12-04: "Loomi64 is in SkyBlock - Garden",
+# "Name is currently offline"). no rank tag in the rec, page 2+ arrows unconfirmed
+badge.friends          ^-+\n\s*(?:<< ?)?Friends \(Page \d+ of \d+\)
+badge.friend           ^(?:\[[A-Z]+\+*\] )?(?<name>\w{1,16})(?<at>) is (?:in |currently )
+# menu lore (recs 11-08 to 11-29): auction seller w/ or w/o rank, bazaar order lines, trade menu.
+# lore front = in front of rank + name, not the whole line. lore says "by" a lot ("Find items for sale by players"), so bazaar only w/ its own leads
+badge.lore             ^Seller: (?<front>)(?:\[[A-Z]+\+*\] )?(?<name>\w{1,16})$
+badge.lore             ^ (?:(?:for|at|worth) .+ )?by (?<front>)(?:\[[A-Z]+\+*\] )?(?<name>\w{1,16})$
+badge.lore             ^Trading with (?<front>)(?:\[[A-Z]+\+*\] )?(?<name>\w{1,16})\.$
+# party finder members (rec 11-29): hypixels " Name: Tank (38)", devonian rewrites it to "[T] Name [38 | 42] ..."
+badge.lore             ^ (?<front>)(?<name>\w{1,16}): [A-Za-z]+ \(\d+\)$
+badge.lore             ^\[[A-Z]\] (?<front>)(?<name>\w{1,16}) \[\d+ \| \d+\]
 # anonymize "[MVP+] Name" anywhere, also players not in this lobby. vip/mvp from recs, rest staff ranks
 recorder.ranked        \[(?:VIP|MVP|YOUTUBE|ADMIN|GM|MOD|HELPER|OWNER)\+*] (?<name>[A-Za-z0-9_]{3,16})(?![A-Za-z0-9_])
 
@@ -120,6 +153,12 @@ effect.line                 ^(?<effect>.+?) (?<level>[IVX]+) (?<time>(?:\d+[dhms
 effect.footer_start         ^Active Effects$
 # "You have 6 non-god effects." w/ a god potion, w/o one unconfirmed
 effect.footer_count         ^You have (?<count>\d+) (?:non-god |active )?effects?[.!]
+# tab effects widget, not there by default, added in /tab (rec 11-29). count = all incl god pot ones
+# " Chilled Pristine Potato I: 18m", " Cookie Buff: 4d". minutes rounded down
+effect.widget_start         ^Active Effects: \((?<count>\d+)\)$
+effect.widget_line          ^ (?<effect>.+?)(?: (?<level>[IVX]+))?: (?<time>(?:\d+[dhms] ?)+)$
+# column header, so the tab has skyblock widgets at all
+effect.tab_info             ^\s+Info$
 # /effects screen, unconfirmed, never opened in a rec
 # narrow on purpose, debug chat watch skips anything a pattern matches
 effect.screen               ^(?:Active |Potion )?Effects\b

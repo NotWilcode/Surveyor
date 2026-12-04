@@ -31,6 +31,7 @@ final class JournalTable {
 	static final int COLUMN_GAP = 6;
 	static final int SPAWN_BAR = 26;
 	private static final Color GREEN = Color.ofArgb(0xCC55FF55);
+	private static final Color GREY = Color.ofArgb(0xCC777777);
 	// null = played order, not saved
 	private static String shaftSort;
 	private static boolean shaftSortFlipped;
@@ -110,8 +111,9 @@ final class JournalTable {
 			case "date", "start" -> List.of("When the session started");
 			case "length" -> List.of("From its start to your last shaft or mining", "Breaks included");
 			case "shafts" -> List.of("Shafts you finished");
-			case "spawn" -> shafts ? List.of("Mining time until the shaft spawned", "Bar: against the slowest in this session")
-					: List.of("Mining time per shaft you spawned", "Only mining in the Dwarven Mines counts", "Bar: against the slowest listed");
+			case "spawn" -> shafts ? List.of("Mining time until the shaft spawned", "Bar: against the slowest in this session",
+					"Green when faster than your all-time avg") : List.of("Mining time per shaft you spawned", "Only mining in the Dwarven Mines counts",
+							"Bar: against the slowest listed", "Green when faster than your all-time avg");
 			case "rate" -> List.of("Shafts per hour, breaks left out", underRate);
 			case "powder" -> List.of("Glacite Powder from shafts", "Corpse loot plus the bonus for leaving");
 			case "lapis" -> List.of("Lapis corpses looted");
@@ -186,8 +188,8 @@ final class JournalTable {
 		return label;
 	}
 
-	// slowest = full bar
-	static FlowLayout barCell(Column column, Long millis, long slowest) {
+	// slowest = full bar. green = faster than ur all-time avg, grey slower (nick 12-03)
+	static FlowLayout barCell(Column column, Long millis, long slowest, Long average) {
 		FlowLayout cell = UIContainers.horizontalFlow(Sizing.fixed(column.total()), Sizing.content());
 		cell.verticalAlignment(VerticalAlignment.CENTER);
 		cell.gap(3);
@@ -201,7 +203,7 @@ final class JournalTable {
 		int barMax = SPAWN_BAR + column.extra();
 		BoxComponent bar = UIComponents.box(Sizing.fixed(Math.max(1, (int) (barMax * millis / Math.max(1, slowest)))), Sizing.fixed(3));
 		bar.fill(true);
-		bar.color(GREEN);
+		bar.color(average == null || millis < average ? GREEN : GREY);
 		cell.child(bar);
 		return cell;
 	}

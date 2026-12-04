@@ -24,7 +24,7 @@ public final class LiveTracker {
 	private final List<Consumer<ShaftEvent>> listeners = new ArrayList<>();
 	private final List<Runnable> worldChanges = new ArrayList<>();
 	private final List<Consumer<String>> chatListeners = new ArrayList<>();
-	private final List<Consumer<List<String>>> tabListeners = new ArrayList<>();
+	private final List<Consumer<Poll>> pollListeners = new ArrayList<>();
 	private ClientLevel lastLevel;
 	private int tick;
 
@@ -37,9 +37,13 @@ public final class LiveTracker {
 		chatListeners.add(listener);
 	}
 
-	// same lines the tracker got, client thread
-	public void addTabListener(Consumer<List<String>> listener) {
-		tabListeners.add(listener);
+	// one look every 10 ticks, same lines the tracker got. scoreboard empty = couldnt read it
+	public record Poll(long at, List<String> scoreboard, List<String> tab) {
+	}
+
+	// after the tracker, client thread
+	public void addPollListener(Consumer<Poll> listener) {
+		pollListeners.add(listener);
 	}
 
 	// after the tracker, so shaft left comes first
@@ -87,11 +91,12 @@ public final class LiveTracker {
 		}
 		if (client.level == null || tick % 10 != 0) return;
 		ClientLevel level = client.level;
-		Guard.run("scoreboard", () -> tracker.onScoreboard(now, GameText.scoreboardLines(level.getScoreboard())));
+		List<String> board = Guard.get("scoreboard", () -> GameText.scoreboardLines(level.getScoreboard()), () -> null);
+		if (board != null) Guard.run("scoreboard", () -> tracker.onScoreboard(now, board));
 		List<String> tab = Guard.get("tab list", () -> GameText.tabListLines(client), () -> null);
 		if (tab == null) return;
 		Guard.run("tab list", () -> tracker.onTabList(now, tab));
-		Guard.each("tab list listener", tabListeners, tab);
+		Guard.each("poll listener", pollListeners, new Poll(now, board == null ? List.of() : board, tab));
 	}
 
 	private void worldChange(long now) {

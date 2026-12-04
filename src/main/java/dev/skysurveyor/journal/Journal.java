@@ -75,6 +75,11 @@ public final class Journal {
 	}
 
 	// f.e. mining outside shafts
+	// paused counts as activity, session stays open
+	public void keepAlive(long now) {
+		if (activeSession(now) != null) lastActivity = now;
+	}
+
 	public void resumeActivity(long sessionId, long at) {
 		if (session != null && session.id() == sessionId && at > lastActivity) lastActivity = at;
 	}

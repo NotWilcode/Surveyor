@@ -107,9 +107,9 @@ public final class ShaftTracker {
 	}
 
 	public void onTabList(long now, List<String> lines) {
-		if (tabList.inMineshaft(lines)) candidate(now).confirmed = true;
-		// empty while loading, says nothing
+		// empty while loading, says nothing. first, tab listeners read it
 		if (!lines.isEmpty()) inMiningArea = tabList.inMiningArea(lines);
+		if (tabList.inMineshaft(lines)) candidate(now).confirmed = true;
 		// widget missing first few secs, empty = not shown
 		List<Corpse> newCorpses = tabList.corpses(lines);
 		if (!newCorpses.isEmpty() && !newCorpses.equals(corpses)) {

@@ -2,14 +2,16 @@ name: Bug report
 description: Something's wrong, missing or counted wrong
 labels: [bug]
 body:
-  - type: input
-    id: version
+  - type: markdown
     attributes:
-      label: Surveyor version
-      description: In the mod list, or the jar name
-      placeholder: "0.21.0"
-    validations:
-      required: true
+      value: |
+        In game, type `/sv report` (or Settings, Bug reports, Make a report), pick what it's about and press Copy report. Then paste it below. It has your version, settings and the numbers you saw, with names masked.
+  - type: textarea
+    id: report
+    attributes:
+      label: Surveyor report
+      description: Paste what Copy report copied. Leave it as it is, the data lines at the end are for us.
+      placeholder: "```\nSurveyor report 7F3K, schema 1\n..."
   - type: textarea
     id: what
     attributes:
@@ -21,15 +23,16 @@ body:
     id: screenshots
     attributes:
       label: Screenshots
-      description: Drag them in here. For wrong numbers, the journal or the tooltip with the number helps most.
-  - type: textarea
-    id: mods
+      description: Drag them in here. For wrong numbers, the journal or the tooltip with the number helps most. If we ask for the report's zip, Open folder on the report screen shows it, drag it in here too.
+  - type: input
+    id: version
     attributes:
-      label: Other mods
-      description: Your other mods, especially SkyHanni, Skyblocker, chat or font mods
+      label: Surveyor version
+      description: Only if you couldn't make a report. In the mod list, or the jar name
+      placeholder: "0.28.0"
   - type: textarea
     id: log
     attributes:
       label: Crash or log
-      description: For crashes, paste the crash report or `logs/latest.log` (or a link to it)
+      description: Only if you couldn't make a report. After a crash, the next start's report has the crash report in its zip. Else paste the crash report or `logs/latest.log` (or a link to it)
       render: text

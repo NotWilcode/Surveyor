@@ -3,6 +3,7 @@ package dev.skysurveyor.hud;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Predicate;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -33,6 +34,7 @@ public final class HudBoxText {
 	// label already says /h. \b for w/helmet
 	private static final Pattern SAYS_RATE = Pattern.compile("(?i)(/\\s*h(r|our)?\\b|per hour|hourly)");
 	private static final String PER_HOUR = "/h";
+	static final String PAUSED = " §7(paused)";
 	// items per source, display choice
 	private static final int SUB_ITEMS = 2;
 
@@ -57,8 +59,12 @@ public final class HudBoxText {
 			String title = tags(box.title, data, example, color, style).strip();
 			if (!title.isEmpty()) rows.add(HudRow.text("§" + color + style + title));
 		}
+		List<WidgetNote> notes = new ArrayList<>();
+		for (WidgetNote note : WidgetNote.values()) {
+			if (!example && data.notes().contains(note) && shows(box, note::covers)) notes.add(note);
+		}
 		for (Line line : box.lines) {
-			if (!line.shown) continue;
+			if (!line.shown || hiddenBy(notes, line)) continue;
 			if (line.hudValue() != null && line.hudValue().multiRow()) {
 				rows.addAll(dropRows(line, data, example, !rows.isEmpty()));
 				continue;
@@ -66,7 +72,20 @@ public final class HudBoxText {
 			HudRow row = row(box, line, data, example);
 			if (row != null) rows.add(row);
 		}
+		for (WidgetNote note : notes) {
+			for (String text : note.text()) rows.add(HudRow.text(text));
+		}
 		return rows;
+	}
+
+	private static boolean hiddenBy(List<WidgetNote> notes, Line line) {
+		HudValue value = line.hudValue();
+		if (value == null || line.advancedMode()) return false;
+		return notes.stream().anyMatch(note -> note.hidesLine() && note.covers(value));
+	}
+
+	private static boolean shows(Box box, Predicate<HudValue> value) {
+		return box.lines.stream().anyMatch(line -> line.shown && line.hudValue() != null && value.test(line.hudValue()));
 	}
 
 	// no data = the text line, so - still shows
@@ -217,12 +236,14 @@ public final class HudBoxText {
 		HudValue hudValue = line.hudValue();
 		if (hudValue == null) return null;
 		if (hudValue.multiRow()) return "§7" + dropsName(line);
+		// same as the old blank fps line
+		if (hudValue == HudValue.GAP) return "§" + box.labelColor + (box.labelBold ? "§l" : "");
 		// off = no line, a box w/ none takes no room (nick, 2026-11-22)
 		if (hudValue.consumable() != null && !example && data.get(hudValue, null) == null) return null;
 		if (line.advancedMode()) {
 			HudExpr.Values values = values(data, example);
 			Map<String, String> colors = HudRules.colors(HudRules.parse(line.advancedRules()), values);
-			return free(box, line, line.advancedText(box), colors, data, example);
+			return free(box, line, line.advancedText(box), colors, data, example) + paused(line, data, example);
 		}
 		String label = "§" + (line.labelColor != null ? line.labelColor : box.labelColor) + (box.labelBold ? "§l" : "");
 		String color = line.valueColor != null ? line.valueColor : box.valueColor;
@@ -231,7 +252,14 @@ public final class HudBoxText {
 		String prefix = range == Range.SHAFT && !data.inShaft() ? lastShaft(line.prefix) : line.prefix;
 		String text = line.dash() && !data.inShaft() && hudValue.followsShaft(range) ? HudFormat.MISSING
 				: oncePerHour(line.prefix, text(hudValue, range, line.target(), line.format, data, example));
-		return label + prefix + "§" + color + styles + paint(text, color, styles);
+		return label + prefix + "§" + color + styles + paint(text, color, styles) + paused(line, data, example);
+	}
+
+	// "" = not paused or not a line that stops
+	static String paused(Line line, HudData data, boolean example) {
+		if (example || !data.paused()) return "";
+		HudValue value = line.hudValue();
+		return value == HudValue.SESSION_TIME || rate(value, line.range()) ? PAUSED : "";
 	}
 
 	static HudExpr.Values values(HudData data, boolean example) {

@@ -52,6 +52,10 @@ public final class LiveSettings {
 		return ConfigFile.json(settings);
 	}
 
+	public static Settings fromJson(JsonObject json) {
+		return ConfigFile.parse(json);
+	}
+
 	// null = saved fine
 	public String saveError() {
 		return config == null ? null : config.saveError();

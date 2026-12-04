@@ -75,6 +75,40 @@ public final class EffectText {
 		return inside ? new Footer(count, shown) : null;
 	}
 
+	// count = all effects, god pot ones too
+	public record Widget(int count, Map<Consumable, EffectTime> shown) {
+	}
+
+	// null = no effects widget in tab
+	public Widget widget(List<String> tabLines) {
+		Integer count = null;
+		Map<Consumable, EffectTime> shown = new EnumMap<>(Consumable.class);
+		for (String raw : tabLines) {
+			String line = TextPatterns.clean(raw);
+			if (count == null) {
+				Matcher start = patterns.match("effect.widget_start", line.strip());
+				if (start != null) count = Integer.parseInt(start.group("count"));
+				continue;
+			}
+			// its lines start w/ a space, blank or next header ends it
+			if (line.isBlank() || !line.startsWith(" ")) break;
+			Matcher m = patterns.match("effect.widget_line", line);
+			if (m == null) continue;
+			Consumable consumable = Consumable.ofEffect(patterns, m.group("effect"));
+			EffectTime time = EffectTime.parse(m.group("time"));
+			if (consumable != null && time != null) shown.put(consumable, time);
+		}
+		return count == null ? null : new Widget(count, shown);
+	}
+
+	// false = tab not loaded yet or not skyblocks
+	public boolean hasWidgets(List<String> tabLines) {
+		for (String line : tabLines) {
+			if (patterns.matches("effect.tab_info", TextPatterns.clean(line))) return true;
+		}
+		return false;
+	}
+
 	public boolean isScreen(String legacyTitle) {
 		return legacyTitle != null && patterns.matches("effect.screen", TextPatterns.clean(legacyTitle));
 	}

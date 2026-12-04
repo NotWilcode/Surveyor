@@ -7,55 +7,70 @@ import dev.skysurveyor.util.Format;
 
 // keys saved in config.json, never rename
 public enum NumberId {
-	SPAWN("spawn", "Average spawn", Segment.PLAY, Kind.SECONDS, "Mining time per shaft you spawn, like the HUD's Average spawn"),
-	NOT_MINING("not_mining", "Time per skip", Segment.PLAY, Kind.SECONDS,
+	SPAWN("spawn", "Average spawn", Segment.PLAY, Kind.SECONDS, Sample.RANGE, Place.PAGE, "Mining time per shaft you spawn. The middle of your spawn times, so a slow session doesn't steer it. The HUD shows the average"),
+	NOT_MINING("not_mining", "Time per skip", Segment.PLAY, Kind.SECONDS, Sample.RANGE, Place.PAGE,
 			"What a skipped shaft costs on top of the spawn: going in, looking around and back to your spot"),
-	BACK_MINED("back_mined", "Back after mining", Segment.PLAY, Kind.SECONDS,
+	BACK_MINED("back_mined", "Back after mining", Segment.PLAY, Kind.SECONDS, Sample.RANGE, Place.PAGE,
 			"Time from leaving a shaft you mined until you mine in the tunnels again"),
-	COINS_PER_SPAWN("coins_per_spawn", "Coins per spawn", Segment.PLAY, Kind.COINS, "Coins you mine in the tunnels while spawning a shaft"),
-	EFFICIENCY("efficiency", "Efficiency", Segment.PLAY, Kind.PERCENT,
+	COINS_PER_SPAWN("coins_per_spawn", "Coins per spawn", Segment.PLAY, Kind.COINS, Sample.RANGE, Place.PAGE, "Coins you mine in the tunnels while spawning a shaft"),
+	EFFICIENCY("efficiency", "Efficiency", Segment.PLAY, Kind.PERCENT, Sample.MINED, Place.PAGE,
 			"Blocks you break against nonstop mining, from your first gem block. The HUD's Efficiency"),
-	SETUP("setup", "Setup", Segment.PLAY, Kind.SECONDS, "Time in a shaft before your first gem block: corpses, mobs, getting ready"),
-	BOOST("boost", "Boost time", Segment.PLAY, Kind.PERCENT, "Share of your mining time in Mining Speed Boost"),
-	LAPIS_LOOT("lapis_loot", "Lapis corpse loot", Segment.PLAY, Kind.COINS, "What a Lapis corpse's loot sells for, Pristine not counted"),
-	OTHER("other", "Other drops a minute", Segment.PLAY, Kind.COINS,
+	STEP_CLOSE("step_close", "Step cost, close blocks", Segment.PLAY, Kind.FACTOR, Sample.TYPED_ONLY, Place.PAGE_WHEN_SET,
+			"Time from one gem block to the next one close by, against one player's measured time. Lower is faster. Sets the "
+					+ "efficiency of layouts you haven't mined enough yet"),
+	STEP_MOVES("step_moves", "Step cost, moves", Segment.PLAY, Kind.FACTOR, Sample.TYPED_ONLY, Place.PAGE_WHEN_SET,
+			"The same for moves, a step of over 6 blocks. Lower is faster"),
+	SETUP("setup", "Setup", Segment.PLAY, Kind.SECONDS, Sample.MINED, Place.PAGE, "Time in a shaft before your first gem block: corpses, mobs, getting ready"),
+	BOOST("boost", "Boost time", Segment.PLAY, Kind.PERCENT, Sample.MINED, Place.PAGE, "Share of your mining time in Mining Speed Boost"),
+	LAPIS_LOOT("lapis_loot", "Lapis corpse loot", Segment.PLAY, Kind.COINS, Sample.EVERY_SHAFT, Place.PAGE, "What a Lapis corpse's loot sells for, Pristine not counted"),
+	OTHER("other", "Other drops a minute", Segment.PLAY, Kind.COINS, Sample.MINED, Place.PAGE,
 			"Coins a minute in a shaft from everything but gems: Glossy Gemstones, Suspicious Scrap, Fossil Essence, mob drops, ores"),
-	TICKS_4000("ticks_4000", "Ticks on Jasper and BP9 gems", Segment.GEAR, Kind.TICKS,
+	TICKS_4000("ticks_4000", "Ticks on Jasper and BP9 gems", Segment.GEAR, Kind.TICKS, Sample.MINED, Place.PAGE,
 			"Ticks a Jasper, Onyx, Peridot, Citrine or Aquamarine block takes you, out of Mining Speed Boost"),
-	TICKS_3500("ticks_3500", "Ticks on Topaz", Segment.GEAR, Kind.TICKS, "Ticks a Topaz block takes you, out of Mining Speed Boost"),
-	TICKS_3000("ticks_3000", "Ticks on BP7 gems", Segment.GEAR, Kind.TICKS,
+	TICKS_3500("ticks_3500", "Ticks on Topaz", Segment.GEAR, Kind.TICKS, Sample.MINED, Place.PAGE, "Ticks a Topaz block takes you, out of Mining Speed Boost"),
+	TICKS_3000("ticks_3000", "Ticks on BP7 gems", Segment.GEAR, Kind.TICKS, Sample.MINED, Place.PAGE,
 			"Ticks an Amber, Sapphire, Amethyst, Jade or Opal block takes you, out of Mining Speed Boost"),
-	TICKS_2500("ticks_2500", "Ticks on Ruby", Segment.GEAR, Kind.TICKS, "Ticks a Ruby block takes you, out of Mining Speed Boost"),
-	BOOST_TICKS("boost_ticks", "Ticks in boost", Segment.GEAR, Kind.TICKS, "Ticks a Jasper or BP9 gem block takes you in Mining Speed Boost"),
-	LOST_TICKS("lost_ticks", "Ticks lost per block", Segment.GEAR, Kind.DECIMAL,
-			"Ticks between one block breaking and the next starting: aiming, moving, ping. Tracked from your blocks in and out of Mining Speed Boost"),
-	SPREAD("spread", "Gemstone Spread", Segment.GEAR, Kind.PERCENT, "Extra blocks Gemstone Spread breaks, as a share of your own"),
-	GEMS_PER_BLOCK("gems_per_block", "Gems per block", Segment.GEAR, Kind.ROUGH,
+	TICKS_2500("ticks_2500", "Ticks on Ruby", Segment.GEAR, Kind.TICKS, Sample.MINED, Place.PAGE, "Ticks a Ruby block takes you, out of Mining Speed Boost"),
+	BOOST_TICKS("boost_ticks", "Ticks in boost", Segment.GEAR, Kind.TICKS, Sample.MINED, Place.PAGE, "Ticks a Jasper or BP9 gem block takes you in Mining Speed Boost"),
+	// renamed 12-03, not the stat of that name
+	SPREAD("spread", "Spread blocks", Segment.GEAR, Kind.PERCENT, Sample.MINED, Place.PAGE,
+			"Extra blocks Gemstone Spread breaks for you, as a share of your own. Not the stat: it depends on the veins too"),
+	GEMS_PER_BLOCK("gems_per_block", "Gems per block", Segment.GEAR, Kind.ROUGH, Sample.MINED, Place.PAGE,
 			"Rough gems a block drops for you, before Pristine. Goes up with Mining Fortune and the Mining Fiesta"),
-	FLAWED("flawed", "Flawed share", Segment.GEAR, Kind.PERCENT, "Share of your gems that drop Flawed, with no corpse looted"),
-	FREEZE("freeze", "Freeze after", Segment.SHAFTS, Kind.SECONDS, "Time in a shaft until you freeze, no campfire"),
-	CAMPFIRE("campfire", "Campfire adds", Segment.SHAFTS, Kind.SECONDS, "Time one campfire adds, from your freeze time. A 2nd adds less"),
-	SPAWN_GEM("spawn_gem", "Shafts of your spawn gem", Segment.SHAFTS, Kind.PERCENT, "How many of your shafts are the gem you mine to spawn them"),
-	EXTRA_CORPSE("extra_corpse", "Extra corpse", Segment.SHAFTS, Kind.PERCENT, "Share of your shafts with an extra corpse"),
-	LAPIS_SHARE("lapis_share", "Lapis share", Segment.SHAFTS, Kind.PERCENT, "Share of your corpses that are Lapis"),
-	KEY_LOOT("key_loot", "Key corpse loot", Segment.SHAFTS, Kind.COINS,
+	// share of gems that drop flawed = pristine (review 12-03)
+	FLAWED("flawed", "Pristine", Segment.GEAR, Kind.PERCENT, Sample.MINED, Place.PAGE,
+			"Your Pristine in a shaft before any corpse is looted: the share of your gems that drop Flawed. Each looted corpse adds 1"),
+	FREEZE("freeze", "Freeze after", Segment.SHAFTS, Kind.SECONDS, Sample.MINED, Place.PAGE, "Time in a shaft until you freeze, no campfire"),
+	CAMPFIRE("campfire", "Campfire adds", Segment.SHAFTS, Kind.SECONDS, Sample.MINED, Place.HOVER, "Time one campfire adds, from your freeze time. A 2nd adds less"),
+	SPAWN_GEM("spawn_gem", "Shafts of your spawn gem", Segment.SHAFTS, Kind.PERCENT, Sample.RANGE, Place.PAGE, "How many of your shafts are the gem you mine to spawn them"),
+	EXTRA_CORPSE("extra_corpse", "Extra corpse chance", Segment.SHAFTS, Kind.PERCENT, Sample.EVERY_SHAFT, Place.PAGE, "Share of your shafts with an extra corpse"),
+	LAPIS_SHARE("lapis_share", "Lapis share", Segment.SHAFTS, Kind.PERCENT, Sample.EVERY_SHAFT, Place.PAGE_WHEN_SET, "Share of your corpses that are Lapis"),
+	KEY_LOOT("key_loot", "Key corpse loot", Segment.SHAFTS, Kind.COINS, Sample.RANGE, Place.PAGE,
 			"What an Umber or Tungsten corpse's loot is worth on average, Pristine not counted. Change it in Settings, Journal"),
-	EXTRA_ROLL("extra_roll", "Extra loot roll", Segment.SHAFTS, Kind.PERCENT,
+	EXTRA_ROLL("extra_roll", "Extra loot roll", Segment.SHAFTS, Kind.PERCENT, Sample.EVERY_SHAFT, Place.PAGE,
 			"Share of your corpses with a +1 bonus drop: Gifts from the Departed and corpse milestones"),
-	CLOSE_CALL("close_call", "Your call", Segment.SHAFTS, Kind.COINS,
+	// in settings since 0.28.0-alpha.41, the key stays
+	CLOSE_CALL("close_call", "Yellow up to", Segment.SHAFTS, Kind.COINS, Sample.TYPED_ONLY, Place.SETTINGS,
 			"A gain from 0 up to this shows yellow: worth a little, mine it or skip it. The HUD's Shaft gain and Campfire gain "
-					+ "colours are set in Edit HUD"),
-	KEY_CLOSE_CALL("key_close_call", "Your call on keys", Segment.SHAFTS, Kind.COINS, "A key corpse gain from 0 up to this shows yellow");
+					+ "use it through {close_call} in their colour rules"),
+	KEY_CLOSE_CALL("key_close_call", "Yellow up to, on keys", Segment.SHAFTS, Kind.COINS, Sample.TYPED_ONLY, Place.SETTINGS, "A key corpse gain from 0 up to this shows yellow");
 
 	public enum Segment {
-		PLAY("How you play"),
-		GEAR("Your gear"),
-		SHAFTS("Your shafts");
+		// fold id saved in config.json, never rename
+		PLAY("play", "How you play"),
+		GEAR("gear", "Your gear"),
+		SHAFTS("shafts", "Your shafts");
 
+		private final String foldId;
 		private final String displayName;
 
-		Segment(String displayName) {
+		Segment(String foldId, String displayName) {
+			this.foldId = foldId;
 			this.displayName = displayName;
+		}
+
+		public String foldId() {
+			return foldId;
 		}
 
 		public String displayName() {
@@ -68,21 +83,49 @@ public enum NumberId {
 		PERCENT,
 		COINS,
 		TICKS,
-		DECIMAL,
-		ROUGH
+		ROUGH,
+		// x a measured number, 0.875
+		FACTOR
+	}
+
+	// where the tracked value comes from
+	public enum Sample {
+		// the range at the top
+		RANGE,
+		// newest mined shafts (Input.minedShafts), else the range. campfire = freeze's
+		MINED,
+		// all time, whatever the range
+		EVERY_SHAFT,
+		// never tracked
+		TYPED_ONLY
+	}
+
+	// where it shows
+	public enum Place {
+		PAGE,
+		// step costs, lapis share: only while typed so u can undo (nick 12-03)
+		PAGE_WHEN_SET,
+		// campfire, in freeze after's hover
+		HOVER,
+		// yellow up to, settings journal
+		SETTINGS
 	}
 
 	private final String key;
 	private final String displayName;
 	private final Segment segment;
 	private final Kind kind;
+	private final Sample sample;
+	private final Place place;
 	private final String description;
 
-	NumberId(String key, String displayName, Segment segment, Kind kind, String description) {
+	NumberId(String key, String displayName, Segment segment, Kind kind, Sample sample, Place place, String description) {
 		this.key = key;
 		this.displayName = displayName;
 		this.segment = segment;
 		this.kind = kind;
+		this.sample = sample;
+		this.place = place;
 		this.description = description;
 	}
 
@@ -106,6 +149,19 @@ public enum NumberId {
 		return description;
 	}
 
+	public Sample sample() {
+		return sample;
+	}
+
+	public Place place() {
+		return place;
+	}
+
+	// a row on the calculator page
+	public boolean onPage(boolean typed) {
+		return place == Place.PAGE || place == Place.PAGE_WHEN_SET && typed;
+	}
+
 	// campfire follows the freeze time
 	public boolean typeable() {
 		return this != CAMPFIRE;
@@ -124,9 +180,15 @@ public enum NumberId {
 			case PERCENT -> Format.percent(value);
 			case COINS -> Coins.format(value);
 			case TICKS -> Math.abs(value - Math.round(value)) < 0.05 ? Long.toString(Math.round(value)) : Format.decimal(value);
-			case DECIMAL -> Format.decimal(value);
 			case ROUGH -> Long.toString(Math.round(value));
+			case FACTOR -> factor(value);
 		};
+	}
+
+	// 0.875, 0.98, 1
+	private static String factor(double value) {
+		String text = String.format(Locale.ROOT, "%.3f", value);
+		return text.replaceAll("0+$", "").replaceAll("\\.$", "");
 	}
 
 	// 104 -> "1m 44s", 12:50 for the freeze
@@ -136,6 +198,18 @@ public enum NumberId {
 		return Format.duration(whole * 1000);
 	}
 
+	// what parse takes, for the hover on a box it couldnt read
+	public String hint() {
+		return switch (kind) {
+			case SECONDS -> this == FREEZE ? "12:40 or 12m 40s, 1 to 120 minutes" : "1:44, 104 or 1m 44s";
+			case PERCENT -> this == SPREAD ? "16% or 16, up to 200%" : "64% or 64, up to 100%";
+			case COINS -> "1.4M, 500k or 1500";
+			case TICKS -> "a tick count from 1 to 200";
+			case ROUGH -> "a whole number up to 1000, like 109";
+			case FACTOR -> "a factor from 0.05 to 10, like 0.875";
+		};
+	}
+
 	// null = not a number this takes. "1:44", "104", "64%", "1.4M", "500k"
 	public Double parse(String text) {
 		String t = commas(text.strip().toLowerCase(Locale.ROOT).replace(" ", ""));
@@ -143,14 +217,20 @@ public enum NumberId {
 		try {
 			Double value = switch (kind) {
 				case SECONDS -> parseSeconds(t);
-				case PERCENT -> Double.parseDouble(t.endsWith("%") ? t.substring(0, t.length() - 1) : t) / 100;
+				case PERCENT -> plain(t.endsWith("%") ? t.substring(0, t.length() - 1) : t) / 100;
 				case COINS -> parseCoins(t);
-				case TICKS, DECIMAL, ROUGH -> Double.parseDouble(t.startsWith("x") ? t.substring(1) : t);
+				case TICKS, ROUGH, FACTOR -> plain(t.startsWith("x") ? t.substring(1) : t);
 			};
 			return value == null || !valid(value) ? null : value;
 		} catch (NumberFormatException e) {
 			return null;
 		}
+	}
+
+	// parseDouble takes 1d, 1e1, 0x1p1, so digits only
+	private static double plain(String t) {
+		if (!t.matches("\\d+(\\.\\d*)?|\\.\\d+")) throw new NumberFormatException(t);
+		return Double.parseDouble(t);
 	}
 
 	// "1,500" = 1500, "1,5" = 1.5. null = can't tell
@@ -174,8 +254,9 @@ public enum NumberId {
 			case SECONDS -> this == FREEZE ? value >= 60 && value <= 7200 : value <= 7200;
 			// so a typo cant blow the table up. display choice
 			case COINS -> value <= 1e12;
-			case DECIMAL -> value <= 100;
 			case ROUGH -> value <= 1000;
+			// display choice
+			case FACTOR -> value >= 0.05 && value <= 10;
 		};
 	}
 
@@ -183,21 +264,21 @@ public enum NumberId {
 		if (t.contains(":")) {
 			String[] parts = t.split(":");
 			if (parts.length != 2) return null;
-			return Double.parseDouble(parts[0]) * 60 + Double.parseDouble(parts[1]);
+			return plain(parts[0]) * 60 + plain(parts[1]);
 		}
 		if (t.contains("m") || t.endsWith("s")) {
 			double total = 0;
 			String rest = t;
 			int m = rest.indexOf('m');
 			if (m >= 0) {
-				total += Double.parseDouble(rest.substring(0, m)) * 60;
+				total += plain(rest.substring(0, m)) * 60;
 				rest = rest.substring(m + 1);
 			}
 			if (rest.endsWith("s")) rest = rest.substring(0, rest.length() - 1);
-			if (!rest.isEmpty()) total += Double.parseDouble(rest);
+			if (!rest.isEmpty()) total += plain(rest);
 			return total;
 		}
-		return Double.parseDouble(t);
+		return plain(t);
 	}
 
 	private static Double parseCoins(String t) {
@@ -206,6 +287,6 @@ public enum NumberId {
 		else if (t.endsWith("m")) factor = 1e6;
 		else if (t.endsWith("k")) factor = 1e3;
 		String number = factor == 1 ? t : t.substring(0, t.length() - 1);
-		return Double.parseDouble(number) * factor;
+		return plain(number) * factor;
 	}
 }

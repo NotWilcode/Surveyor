@@ -35,8 +35,7 @@ public record PriceRules(ShaftValue.Prices prices, MoneySettings settings, ItemI
 	}
 
 	public Double gemPerFine(String gem) {
-		// flawless has no npc price
-		if (settings.isIronman() || settings.gemTier() == GemTier.FINE) return sell(gemId("FINE", gem));
+		if (settings.gemTierUsed() == GemTier.FINE) return sell(gemId("FINE", gem));
 		Double flawless = sell(gemId("FLAWLESS", gem));
 		return flawless == null ? null : flawless / GemYield.RECIPE;
 	}

@@ -49,7 +49,8 @@ class EditorLayersTest {
 	void clickPicksTheOneOnTop() {
 		List<Box> boxes = HudLayout.defaults().boxes;
 		Map<String, Bounds> at = Map.of("session", new Bounds(0, 0, 50, 40), "spawn", new Bounds(0, 54, 60, 30), "shaft",
-				new Bounds(0, 54, 90, 80), "money", new Bounds(0, 140, 90, 60));
+				new Bounds(0, 54, 90, 80), "money", new Bounds(0, 140, 90, 60), "pity",
+				new Bounds(0, 300, 50, 10), "consumables", new Bounds(300, 300, 50, 40));
 		for (boolean inShaft : new boolean[] {false, true}) {
 			List<Box> order = EditorLayers.order(boxes, b -> b.visible(!inShaft, inShaft));
 			Box hit = EditorLayers.hit(order, b -> at.get(b.id).contains(10, 60));

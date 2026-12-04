@@ -22,8 +22,9 @@ public record GuideProgress(int spawns, boolean spawnsIn, int mined, boolean min
 		// same pick as Learner.learn
 		int mined = (int) (in.minedShafts() > 0 ? allTime : range).stream().filter(entry -> Learner.mined(entry, data)).count();
 		int shafts = (int) allTime.stream().filter(Learner::corpseShaft).count();
+		// mixed odds are tracked from 1 shaft, the line keeps its 10 (your-numbers-design.md 4.5)
 		boolean odds = shafts >= Learner.MIN_SHAFTS
-				|| numbers.num(NumberId.EXTRA_CORPSE).source() != Source.START && numbers.num(NumberId.LAPIS_SHARE).source() != Source.START;
+				|| numbers.num(NumberId.EXTRA_CORPSE).source() == Source.SET && numbers.num(NumberId.LAPIS_SHARE).source() == Source.SET;
 		return new GuideProgress(Learner.spawns(in.sessions()), numbers.num(NumberId.SPAWN).source() != Source.START, mined, numbers.ownPace(),
 				shafts, odds);
 	}
@@ -57,7 +58,7 @@ public record GuideProgress(int spawns, boolean spawnsIn, int mined, boolean min
 
 	private static String state(boolean in, boolean tracked, String count) {
 		if (!in) return "§f" + count;
-		return tracked ? "§aTracked" : "§eSet by you";
+		return tracked ? Mark.TRACKED.line() : Mark.SET.line();
 	}
 
 	private String spawnCount() {

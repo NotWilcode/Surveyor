@@ -18,6 +18,8 @@ final class KeptScroll extends ScrollContainer<FlowLayout> {
 	private int revealTop = -1;
 	private int revealBottom;
 	private int revealContext;
+	// -1 = none
+	private int pinTop = -1;
 	private boolean laidOut;
 
 	KeptScroll(Sizing horizontalSizing, Sizing verticalSizing, FlowLayout child) {
@@ -59,16 +61,28 @@ final class KeptScroll extends ScrollContainer<FlowLayout> {
 		if (laidOut) applyReveal();
 	}
 
+	// childs pixels to the top, now or once laid out
+	void scrollToChild(int top) {
+		pinTop = top;
+		if (laidOut) applyPin();
+	}
+
 	@Override
 	public void layout(Size space) {
 		super.layout(space);
 		laidOut = true;
 		if (revealTop >= 0) applyReveal();
+		if (pinTop >= 0) applyPin();
+	}
+
+	private void applyPin() {
+		offset(Math.clamp(pinTop, 0, maxScroll));
 	}
 
 	@Override
 	public void draw(OwoUIGraphics graphics, int mouseX, int mouseY, float partialTicks, float delta) {
 		revealTop = -1;
+		pinTop = -1;
 		super.draw(graphics, mouseX, mouseY, partialTicks, delta);
 	}
 

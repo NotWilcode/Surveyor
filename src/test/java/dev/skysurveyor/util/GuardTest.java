@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class GuardTest {
 	private final List<String> reports = new ArrayList<>();
-	private final Guard guard = new Guard((what, count, error) -> reports.add(what + " " + count + " " + error.getMessage()));
+	private final Guard guard = new Guard((failure, error) -> reports.add(failure.what() + " " + failure.count() + " " + error.getMessage()));
 
 	@Test
 	void runsAndReportsNothingWhenNothingThrows() {

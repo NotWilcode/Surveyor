@@ -1,5 +1,6 @@
 package dev.skysurveyor.settings;
 
+import java.util.List;
 import java.util.Map;
 
 import com.google.gson.JsonObject;
@@ -12,6 +13,9 @@ import dev.skysurveyor.calc.Layouts;
 import dev.skysurveyor.calc.NumberId;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class CalculatorSettingsTest {
 	// nicks config.json as 0.27.0-alpha.2 wrote it, before numbers were kept per fiesta state
@@ -34,6 +38,68 @@ class CalculatorSettingsTest {
 		// the old crystal key moved to its bp group
 		assertEquals(0.66, settings.typed().get("efficiency_CRYS_9"));
 		assertEquals(7, settings.typed().size());
+	}
+
+	// alpha.14 file has none, null = tracked + not written
+	@Test
+	void spawnGemSavesAndLoads() {
+		JsonObject config = JsonParser.parseString(OldSaves.read(OldSaves.ROOT.resolve("0.28.0-alpha.14/config.json"))).getAsJsonObject();
+		assertNull(CalculatorSettings.read(config.get("calculator")).spawnGem());
+		assertFalse(ConfigFile.GSON.toJsonTree(CalculatorSettings.DEFAULTS).getAsJsonObject().has("spawnGem"));
+		CalculatorSettings jade = CalculatorSettings.DEFAULTS.withSpawnGem("JADE");
+		JsonObject json = ConfigFile.GSON.toJsonTree(jade).getAsJsonObject();
+		assertEquals("JADE", json.get("spawnGem").getAsString());
+		assertEquals(jade, CalculatorSettings.read(json));
+		assertNull(jade.withTyped("spawn", 90.0).withoutTyped().spawnGem(), "reset all drops the pick");
+	}
+
+	// ticks lost per block left in 0.28.0-alpha.34, a typed one stays in the file unread
+	// nicks config.json as 0.28.0-alpha.39 wrote it, before folds were saved
+	@Test
+	void foldsSaveAndOldFilesOpenEverything() {
+		JsonObject config = JsonParser.parseString(OldSaves.read(OldSaves.ROOT.resolve("0.28.0-alpha.39/config.json"))).getAsJsonObject();
+		CalculatorSettings old = CalculatorSettings.read(config.get("calculator"));
+		assertNull(old.folded());
+		assertFalse(old.isFolded("play"));
+		assertFalse(ConfigFile.GSON.toJsonTree(old).getAsJsonObject().has("folded"), "nothing folded = no key");
+		CalculatorSettings folded = old.withFolded("routes", true);
+		JsonObject json = ConfigFile.GSON.toJsonTree(folded).getAsJsonObject();
+		assertEquals("routes", json.getAsJsonArray("folded").get(0).getAsString());
+		assertEquals(folded, CalculatorSettings.read(json));
+		assertEquals(folded.folded(), folded.withTyped("spawn", 90.0).withoutTyped().folded(), "reset all keeps folds");
+		assertFalse(ConfigFile.GSON.toJsonTree(folded.withFolded("routes", false)).getAsJsonObject().has("folded"));
+	}
+
+	// titles till 0.28.0-alpha.51, ids since alpha.52. unknown kept, odd skipped, a title + its id = once
+	@Test
+	void foldedTitlesComeBackAsIds() {
+		JsonObject json = JsonParser.parseString("{\"folded\": [\"How you play\", \"Your gear\", \"Your shafts\", \"Efficiency per layout\","
+				+ " \"Route blocks per layout\", \"Past shafts\", \"Later panel\", 3, null, [], \"past\", \"gear\"]}").getAsJsonObject();
+		CalculatorSettings read = CalculatorSettings.read(json);
+		assertEquals(List.of("play", "gear", "shafts", "layouts", "routes", "past", "Later panel"), read.folded());
+		for (NumberId.Segment segment : NumberId.Segment.values()) assertTrue(read.isFolded(segment.foldId()), segment.name());
+		assertFalse(read.isFolded("Past shafts"));
+		JsonObject saved = ConfigFile.GSON.toJsonTree(read.withFolded("past", false)).getAsJsonObject();
+		assertEquals("[\"play\",\"gear\",\"shafts\",\"layouts\",\"routes\",\"Later panel\"]", saved.get("folded").toString());
+	}
+
+	// yellow up to lives in settings since 0.28.0-alpha.41, the calculator's reset all leaves it
+	@Test
+	void resetAllKeepsYellowUpTo() {
+		CalculatorSettings typed = CalculatorSettings.DEFAULTS.withTyped("close_call", 800_000.0).withTyped("spawn", 90.0);
+		assertEquals(Map.of("close_call", 800_000.0), typed.withoutTyped().typed());
+		assertEquals(500_000.0, CalculatorSettings.DEFAULTS.typedOr(NumberId.CLOSE_CALL, 500_000));
+		assertEquals(Map.of(), typed.withSetting(NumberId.CLOSE_CALL, 500_000, 500_000).withoutTyped().typed(), "start = key gone");
+	}
+
+	@Test
+	void aTypedLostTicksSurvivesUnread() {
+		CalculatorSettings settings = CalculatorSettings.read(JsonParser.parseString("{\"typed\":{\"spawn\":92,\"lost_ticks\":2.5}}"));
+		assertNull(Fiesta.idOf("lost_ticks"));
+		assertEquals(Map.of("spawn", 92.0, "lost_ticks", 2.5), settings.typed());
+		JsonObject json = ConfigFile.GSON.toJsonTree(settings.withTyped("spawn", 90.0)).getAsJsonObject();
+		assertEquals(2.5, json.getAsJsonObject("typed").get("lost_ticks").getAsDouble());
+		assertEquals(Map.of("spawn", 90.0, "lost_ticks", 2.5), CalculatorSettings.read(json).typed());
 	}
 
 	@Test

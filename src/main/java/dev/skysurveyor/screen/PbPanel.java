@@ -85,9 +85,6 @@ final class PbPanel {
 	// reset asks twice, one build long
 	private boolean resetArmed;
 	private Draft draft;
-	// "value" or "shaft", null = none open
-	private String dropdown;
-	private UIComponent dropdownAnchor;
 	private TextBoxComponent nameField;
 	private TextBoxComponent homeField;
 	private LabelComponent previewLabel;
@@ -124,16 +121,13 @@ final class PbPanel {
 
 	// not under ur hands
 	boolean busy() {
-		return draft != null || dropdown != null || drag >= 0;
+		return draft != null || drag >= 0;
 	}
 
 	// false = nothing open
 	boolean stepBack() {
-		if (draft != null && dropdown != null) {
-			dropdown = null;
-		} else if (draft != null) {
+		if (draft != null) {
 			draft = null;
-			dropdown = null;
 		} else if (editing) {
 			editing = false;
 			drag = -1;
@@ -145,7 +139,7 @@ final class PbPanel {
 
 	void closeBuilder() {
 		draft = null;
-		dropdown = null;
+		screen.dropdown.close();
 	}
 
 	// before every screen build
@@ -338,8 +332,7 @@ final class PbPanel {
 		dim.positioning(Positioning.absolute(-JournalScreen.PADDING, -JournalScreen.PADDING));
 		dim.surface(Surface.flat(0x99000000));
 		dim.mouseDown().subscribe((event, doubleClick) -> {
-			if (dropdown != null) dropdown = null;
-			else draft = null;
+			draft = null;
 			rebuild();
 			return true;
 		});
@@ -351,15 +344,11 @@ final class PbPanel {
 		card.padding(Insets.of(6));
 		card.gap(3);
 		card.positioning(Positioning.relative(50, 35));
-		card.mouseDown().subscribe((event, doubleClick) -> {
-			if (dropdown == null) return true;
-			dropdown = null;
-			rebuild();
-			return true;
-		});
+		// clicks on the card stay on it
+		card.mouseDown().subscribe((event, doubleClick) -> true);
 		card.child(label("§f" + (draft.original == null ? "New personal best" : "Edit personal best")));
 
-		ButtonComponent value = choice(draft.stat.label() + " §7▾", false, b -> openDropdown("value", b));
+		ButtonComponent value = choice(draft.stat.label() + Dropdown.ARROW, false, b -> openDropdown("value", b));
 		value.horizontalSizing(Sizing.expand());
 		card.child(builderRow("Value", value));
 		if (!streak) {
@@ -374,7 +363,7 @@ final class PbPanel {
 			card.child(builderRow("Best is", choice("Highest", !lowest, b -> setBest(false)), choice("Lowest", lowest, b -> setBest(true))));
 		}
 		String shaftText = draft.shaft == null ? "Any" : names.name(draft.shaft);
-		ButtonComponent shaft = choice(shaftText + " §7▾", false, b -> openDropdown("shaft", b));
+		ButtonComponent shaft = choice(shaftText + Dropdown.ARROW, false, b -> openDropdown("shaft", b));
 		shaft.horizontalSizing(Sizing.expand());
 		card.child(builderRow("Shaft", shaft));
 
@@ -408,13 +397,11 @@ final class PbPanel {
 		buttons.margins(Insets.top(3));
 		buttons.child(choice("Cancel", false, b -> {
 			draft = null;
-			dropdown = null;
 			rebuild();
 		}));
 		buttons.child(choice("Done", false, b -> savePb()));
 		card.child(buttons);
 		root.child(card);
-		if (dropdown != null && dropdownAnchor != null) root.child(dropdownList());
 	}
 
 	private FlowLayout builderRow(String key, UIComponent... children) {
@@ -453,7 +440,7 @@ final class PbPanel {
 		draft.best = null;
 		if (stat == Stat.DRYSTREAK && draft.shaft == null) draft.shaft = PersonalBests.DEFAULT_DRY;
 		keepTypedName();
-		dropdown = null;
+		screen.dropdown.close();
 		rebuild();
 	}
 
@@ -469,14 +456,12 @@ final class PbPanel {
 
 	private void openDropdown(String which, UIComponent anchor) {
 		keepTypedName();
-		dropdown = which.equals(dropdown) ? null : which;
-		dropdownAnchor = anchor;
-		rebuild();
+		screen.dropdown.toggle(which, anchor, () -> dropdownList(which, Dropdown.Anchor.of(anchor)));
 	}
 
-	private FlowLayout dropdownList() {
+	private FlowLayout dropdownList(String which, Dropdown.Anchor anchor) {
 		FlowLayout items = UIContainers.verticalFlow(Sizing.fill(100), Sizing.content());
-		if (dropdown.equals("value")) {
+		if (which.equals("value")) {
 			for (Per per : Per.values()) {
 				LabelComponent heading = label("§7" + per.displayName());
 				heading.margins(Insets.of(items.children().isEmpty() ? 0 : 3, 1, 1, 0));
@@ -489,36 +474,30 @@ final class PbPanel {
 			names.codes().stream().sorted(Comparator.comparing(names::name))
 					.forEach(code -> items.child(dropdownItem(names.name(code), code.equals(draft.shaft), () -> setShaft(code))));
 		}
-		int listWidth = Math.max(dropdownAnchor.width(), DROPDOWN_MIN);
-		int top = dropdownAnchor.y() + dropdownAnchor.height();
-		int room = screen.height - JournalScreen.PADDING - top;
+		int listWidth = Math.max(anchor.width(), DROPDOWN_MIN);
+		int pad = JournalScreen.PADDING;
 		// owo cant content-size a vertical scroll, idk why
 		int needed = items.children().stream().mapToInt(c -> c instanceof HoverFlow ? DROPDOWN_ITEM : DROPDOWN_HEADING).sum();
-		KeptScroll scroll = screen.scroll(Sizing.fixed(listWidth), Sizing.fixed(Math.max(40, Math.min(needed, room - 4))), items);
-		FlowLayout panel = UIContainers.verticalFlow(Sizing.content(), Sizing.content());
-		panel.surface(JournalScreen.OVERLAY);
-		panel.padding(Insets.of(2));
-		panel.child(scroll);
-		panel.positioning(Positioning.absolute(dropdownAnchor.x() - JournalScreen.PADDING, top - JournalScreen.PADDING));
+		int below = screen.height - pad - (anchor.y() + anchor.height());
+		int above = anchor.y() - pad;
+		// up when it doesnt fit below and theres more room up, like the others
+		boolean up = needed + 4 > below && above > below;
+		int listHeight = Math.max(40, Math.min(needed, (up ? above : below) - 4));
+		int top = up ? anchor.y() - listHeight - 4 : anchor.y() + anchor.height();
+		KeptScroll scroll = screen.scroll(Sizing.fixed(listWidth), Sizing.fixed(listHeight), items);
+		FlowLayout panel = Dropdown.panel(scroll);
+		panel.positioning(Positioning.absolute(anchor.x() - pad, top - pad));
 		return panel;
 	}
 
 	private FlowLayout dropdownItem(String text, boolean on, Runnable action) {
-		FlowLayout item = new HoverFlow(Sizing.fill(100), Sizing.fixed(DROPDOWN_ITEM), HoverFlow.SMALL);
-		item.padding(Insets.horizontal(4));
-		item.verticalAlignment(VerticalAlignment.CENTER);
-		item.child(label((on ? "§e" : "§f") + text));
-		item.mouseDown().subscribe((event, doubleClick) -> {
-			action.run();
-			return true;
-		});
-		return item;
+		return Dropdown.item(Sizing.fill(100), DROPDOWN_ITEM, Dropdown.itemText(text, on, false), action);
 	}
 
 	private void setShaft(String code) {
 		draft.shaft = code;
 		keepTypedName();
-		dropdown = null;
+		screen.dropdown.close();
 		rebuild();
 	}
 
@@ -545,7 +524,6 @@ final class PbPanel {
 		else list.set(index, def);
 		save(list);
 		draft = null;
-		dropdown = null;
 		rebuild();
 	}
 

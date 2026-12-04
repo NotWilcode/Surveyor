@@ -27,9 +27,9 @@ import net.minecraft.world.item.component.ItemLore;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import dev.skysurveyor.detection.LiveTracker;
 import dev.skysurveyor.detection.TextPatterns;
 import dev.skysurveyor.mixin.PlayerTabOverlayAccessor;
-import dev.skysurveyor.util.GameText;
 import dev.skysurveyor.util.Guard;
 import dev.skysurveyor.util.SafeWrite;
 import dev.skysurveyor.util.TextUtil;
@@ -102,6 +102,11 @@ public final class LiveEffects {
 		return timers.left(consumable);
 	}
 
+	// effects widget missing from tab
+	public boolean tabMissing() {
+		return timers.tabMissing();
+	}
+
 	// right-click, PASS always
 	public void onUse() {
 		lastUse = System.currentTimeMillis();
@@ -111,14 +116,22 @@ public final class LiveEffects {
 		timers.onChat(System.currentTimeMillis(), legacy);
 	}
 
+	// LiveTracker's look, every 10 ticks
+	public void onPoll(LiveTracker.Poll poll) {
+		List<String> board = poll.scoreboard();
+		onSkyblock = !board.isEmpty() && text.skyblock(board.getFirst());
+		timers.onTab(poll.at(), onSkyblock, text.hasWidgets(poll.tab()), text.widget(poll.tab()));
+	}
+
+	// scoreboard said SKYBLOCK at the last look
+	public boolean onSkyblock() {
+		return onSkyblock;
+	}
+
 	public void onTick(Minecraft client) {
 		long now = System.currentTimeMillis();
 		tick++;
 		if (client.level == null) onSkyblock = false;
-		else if (tick % 10 == 0) {
-			List<String> board = GameText.scoreboardLines(client.level.getScoreboard());
-			onSkyblock = !board.isEmpty() && text.skyblock(board.getFirst());
-		}
 		timers.tick(now, onSkyblock);
 		LocalPlayer player = client.player;
 		if (player != null) {

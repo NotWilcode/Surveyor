@@ -33,17 +33,19 @@ class MarkKeyTest {
 	void recordersGetTheKey() {
 		assertTrue(MarkKey.records("{\"dev\": {\"autoRecord\": \"mining_areas\", \"debugOverlay\": false}}"));
 		assertFalse(MarkKey.records("{\"dev\": {\"autoRecord\": \"off\"}}"));
-		assertFalse(MarkKey.records("{\"dev\": {\"debugOverlay\": true}}"), "missing = off");
-		assertFalse(MarkKey.records("{\"money\": {}}"));
-		assertFalse(MarkKey.records("{\"dev\": 5}"));
-		assertFalse(MarkKey.records("[]"));
+		// missing = the default, on since reports (0.28.0)
+		assertTrue(MarkKey.records("{\"dev\": {\"debugOverlay\": true}}"), "missing = on");
+		assertTrue(MarkKey.records("{\"money\": {}}"));
+		assertTrue(MarkKey.records("{\"dev\": 5}"));
+		assertTrue(MarkKey.records("[]"));
 		assertThrows(RuntimeException.class, () -> MarkKey.records("{\"dev\": {\"autoRecord\": "));
 	}
 
 	@Test
-	void newInstallHasNoMarkKey(@TempDir Path game) throws Exception {
+	void newInstallHasTheMarkKey(@TempDir Path game) throws Exception {
 		Path data = game.resolve("skysurveyor");
-		assertFalse(MarkKey.inControls(game, data), "no files yet");
+		// auto-record is on by default now
+		assertTrue(MarkKey.inControls(game, data), "no files yet");
 		Files.writeString(game.resolve("options.txt"), "version:4790\nkey_key.skysurveyor.mark:key.keyboard.unknown\n");
 		Files.createDirectories(data);
 		Files.writeString(data.resolve("config.json"), "{\"dev\": {\"autoRecord\": \"off\"}}");

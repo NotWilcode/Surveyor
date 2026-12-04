@@ -25,8 +25,10 @@ record ConfigSection<T>(String key, Function<Settings, T> get, BiFunction<Settin
 			Settings::withWaypoints, WaypointSettings::repaired);
 	static final ConfigSection<CalculatorSettings> CALCULATOR = new ConfigSection<>("calculator", Settings::calculator,
 			Settings::withCalculator, CalculatorSettings::read, true);
+	static final ConfigSection<BadgeSettings> BADGES = gson("badges", BadgeSettings.class, Settings::badges, Settings::withBadges,
+			BadgeSettings::repaired);
 	// key + load order, new ones last
-	static final List<ConfigSection<?>> ALL = List.of(MONEY, JOURNAL, SUMMARY, PERSONAL_BESTS, DEV, ENTRY_TITLE, WAYPOINTS, CALCULATOR);
+	static final List<ConfigSection<?>> ALL = List.of(MONEY, JOURNAL, SUMMARY, PERSONAL_BESTS, DEV, ENTRY_TITLE, WAYPOINTS, CALCULATOR, BADGES);
 
 	private static <T> ConfigSection<T> gson(String key, Class<T> type, Function<Settings, T> get, BiFunction<Settings, T, Settings> with,
 			UnaryOperator<T> repaired) {

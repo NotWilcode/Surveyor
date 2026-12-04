@@ -150,6 +150,7 @@ Coming from the older private mod ShaftJournal? Remove the old jar. Your data an
 | `/sv hud` | HUD editor |
 | `/sv session new` | starts a new session |
 | `/sv pause` | pauses your session |
+| `/sv report` | makes a bug report |
 
 The journal can also get a hotkey in Controls, under Surveyor.
 
@@ -168,8 +169,17 @@ nametags and menus. Where it goes is in Settings, Badges.
 ### Your data
 Saved in `.minecraft/skysurveyor/`. Updates keep your old data. BUT, it is never a bad idea to keep a local backup.
 
+Surveyor keeps a week of recordings of your mining (50 MB at most) for bug reports. Names are masked and nothing
+leaves your PC unless you send it. You can turn it off in Settings, Bug reports.
+
 ### Bugs and ideas
-Open an [issue](../../issues/new/choose). For bugs, add your Surveyor version and a screenshot.
+For a bug, make a report in game: `/sv report`, or Settings, Bug reports, Make a report. Pick what it's about, add a
+line if you like and press Copy report. Paste it in a [bug report](../../issues/new/choose) or a Discord DM to
+@forenick. You see everything before it's copied, and names are masked.
+
+Settings, Bug reports also checks the usual setup problems for you (tab list widgets, Sacks messages, prices).
+
+Ideas go in a [feature idea](../../issues/new/choose).
 
 ### License
 [LGPL-3.0](LICENSE). Item IDs come from [NotEnoughUpdates-REPO](https://github.com/NotEnoughUpdates/NotEnoughUpdates-REPO)
@@ -177,3 +187,5 @@ Open an [issue](../../issues/new/choose). For bugs, add your Surveyor version an
 
 ### Credits
 Made by [forenick](https://github.com/forenick).
+
+It's coded with a lot of help from AI (Claude); I decide what goes in and test every build in-game.

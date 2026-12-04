@@ -1,5 +1,6 @@
 package dev.skysurveyor.screen;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.DoubleFunction;
@@ -116,7 +117,11 @@ final class BarChart {
 			});
 			plot.child(box);
 		}
-		List<ClientTooltipComponent> averageTips = TooltipLines.of(look.averageTip());
+		// legend went into the hover (review 12-03)
+		List<String> averageLines = new ArrayList<>();
+		averageLines.add(look.legend());
+		averageLines.addAll(look.averageTip());
+		List<ClientTooltipComponent> averageTips = TooltipLines.of(averageLines);
 		Double average = look.average();
 		if (average != null) {
 			int averageY = scale.y(Math.clamp(average, scale.bottom(), scale.top()), base, plotHeight);
@@ -151,11 +156,6 @@ final class BarChart {
 			}
 		}
 		wrapper.child(dates);
-		if (average != null) {
-			LabelComponent legendLabel = label(look.legend());
-			if (!averageTips.isEmpty()) legendLabel.tooltip(averageTips);
-			wrapper.child(legendLabel);
-		}
 		return wrapper;
 	}
 

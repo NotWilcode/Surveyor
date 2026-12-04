@@ -37,7 +37,8 @@ class TableColumnsTest {
 	@Test
 	void dropsInNicksOrder() {
 		List<String> dropped = new ArrayList<>();
-		List<String> expected = List.of("campfire", "eff", "number", "time", "inside", "powder", "spawn");
+		// powder before entered + inside since 0.28.0-alpha.36
+		List<String> expected = List.of("campfire", "eff", "number", "powder", "time", "inside", "spawn");
 		for (int step = 1; step <= expected.size(); step++) {
 			List<String> shown = keys(TableColumns.fit(EVEN, needed(EVEN) - step * (10 + GAP), GAP));
 			dropped.clear();

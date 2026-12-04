@@ -33,7 +33,7 @@ final class EditorGuide {
 			+ "period, format and colours. Drag its grip to move it, untick it to hide it.\n"
 			+ "§fPeriods §7This shaft is the shaft you're in, or the last one. Session ends after "
 			+ Journal.SESSION_GAP_MILLIS / 60_000 + " min without mining or shafting. Per hour leaves out breaks over "
-			+ Breaks.BREAK_MILLIS / 60_000 + " min. All-time is your whole journal.\n"
+			+ Breaks.BREAK_MILLIS / 60_000 + " min and paused time. All-time is your whole journal.\n"
 			+ "§fShow in §7Each box shows in shafts, in the Mines, elsewhere, or any mix. Boxes that don't show where you "
 			+ "stand are dimmed and sit under the ones that do.\n"
 			+ "§fMore §7A line can show a bar or chart (Show), have its own colours, or be typed by hand with maths and "
