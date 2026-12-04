@@ -3,18 +3,24 @@
 [SemVer](https://semver.org). Betas are `X.Y.Z-beta.N` (GitHub pre-releases).
 
 ## 0.28.1 (2026-12-04)
-- Fixed materials from your stash, picked up or sent to your sacks, counting as shaft drops or mining outside shafts.
-- Fixed stash items compacted after a transfer lowering Coins outside shafts.
+
+### Features
+- HUD editor: search in Add a line, and adding a line keeps you in the list so you can add more.
+- HUD: per hour lines show (break) while you're on a break.
+
+### Changes
 - Shaft drops only count Sacks messages from while you were mining. Corpse loot and rare drops count as before.
-- Fixed the same item showing twice in the HUD drops list.
 - Recordings are now called game logs: Auto-log setting, /sv log start and stop (/sv record still works), saved in skysurveyor/logs.
 - Calculator: the spawn gem picker shows the gem in its colour and only lists gems you can spawn shafts with.
 - Edit HUD is a button at the top of Settings, next to search, instead of its own category.
-- HUD editor: search in Add a line, and adding a line keeps you in the list so you can add more.
-- Fixed the HUD editor's help only showing after the mouse left the ? button.
-- HUD: per hour lines show (break) while you're on a break.
 - Settings: a setting's choices sit indented under its explanation.
 - Settings preview for Mine or skip highlights the line it adds.
+
+### Fixes
+- Fixed materials from your stash, picked up or sent to your sacks, counting as shaft drops or mining outside shafts.
+- Fixed stash items compacted after a transfer lowering Coins outside shafts.
+- Fixed the same item showing twice in the HUD drops list.
+- Fixed the HUD editor's help only showing after the mouse left the ? button.
 - Small settings text fixes.
 
 ## 0.28.0 (2026-12-04)
