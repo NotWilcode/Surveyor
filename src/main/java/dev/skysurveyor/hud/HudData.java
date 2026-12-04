@@ -53,6 +53,8 @@ public final class HudData {
 	private boolean inShaft;
 	// session time + rates on hold
 	private boolean paused;
+	// past BREAK_MILLIS w/o mining
+	private boolean onBreak;
 	private Set<WidgetNote> notes = Set.of();
 	// null = none
 	private Character shaftColor;
@@ -78,6 +80,15 @@ public final class HudData {
 
 	public boolean paused() {
 		return paused;
+	}
+
+	public boolean onBreak() {
+		return onBreak;
+	}
+
+	public HudData onBreak(boolean value) {
+		onBreak = value;
+		return this;
 	}
 
 	public HudData paused(boolean value) {

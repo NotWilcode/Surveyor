@@ -59,7 +59,7 @@ public final class QuickMarkScreen extends BaseOwoScreen<FlowLayout> implements 
 		panel.gap(5);
 		panel.child(label("§fMark this moment"));
 		if (!Surveyor.RECORDER.isRecording()) {
-			panel.child(ScreenParts.wrapped("§7Not recording. Start with /sv record start or turn on Auto-record in Settings."));
+			panel.child(ScreenParts.wrapped("§7No game log running. Start one with /sv log start or turn on Auto-log in Settings."));
 			panel.child(button("Done", b -> onClose()));
 			root.child(panel);
 			return;

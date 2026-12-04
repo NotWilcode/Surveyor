@@ -12,7 +12,15 @@ final class ValueListing {
 
 	// one row per value, shafts today + per hour are periods of shafts
 	static List<HudValue> addLine(HudValue.Group group) {
-		return HudValue.listed().stream().filter(value -> value.listGroup() == group && value.inAddLine()).toList();
+		return addLine(group, "");
+	}
+
+	// whole group when its name matches
+	static List<HudValue> addLine(HudValue.Group group, String search) {
+		String query = search.strip().toLowerCase(Locale.ROOT);
+		boolean wholeGroup = !query.isEmpty() && group.displayName().toLowerCase(Locale.ROOT).contains(query);
+		return HudValue.listed().stream()
+				.filter(value -> value.listGroup() == group && value.inAddLine() && (wholeGroup || matches(value, query))).toList();
 	}
 
 	// tags only, drops has none

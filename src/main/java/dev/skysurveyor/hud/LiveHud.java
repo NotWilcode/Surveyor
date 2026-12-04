@@ -360,6 +360,7 @@ public final class LiveHud {
 						session == null ? null : session.id(), breakMillis, shaft != null ? shaftCoins : null))
 				.extra(extra(session, shaft, now, changes, wantPbs, metalTier, breaks))
 				.paused(journal.paused())
+				.onBreak(journal.onBreak(now))
 				.pity(pity)
 				.efficiency(journal.efficiency(now))
 				.freezeIn(freezeIn(shaft, now))

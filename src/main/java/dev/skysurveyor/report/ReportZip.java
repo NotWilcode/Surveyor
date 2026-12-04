@@ -62,7 +62,7 @@ public final class ReportZip {
 			String crashText = crash == null ? null : read(crash);
 			if (crashText != null) put(out, "crash.txt", String.join("\n", crashText.lines().map(scrub::line).toList()) + "\n");
 			for (ReportRecordings.Recording recording : recordings) {
-				out.putNextEntry(new ZipEntry("recordings/" + recording.name()));
+				out.putNextEntry(new ZipEntry(DataFolder.LOGS + "/" + recording.name()));
 				ReportRecordings.copy(recording, out, scrub);
 				out.closeEntry();
 			}

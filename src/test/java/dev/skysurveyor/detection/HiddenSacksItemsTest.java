@@ -42,4 +42,17 @@ class HiddenSacksItemsTest {
 				List.of(), 40, 0), 606_194);
 		assertEquals(Map.of("Enchanted Glacite", 1L, "Flawed Peridot Gemstone", 20L), shaft.notMinedInSacks());
 	}
+
+	// counts made up: loot msg w/o mining doesnt count, so its loot isnt taken off the mined gems later
+	@Test
+	void lootInAMsgThatDoesntCountIsntTakenOff() {
+		Shaft shaft = new Shaft(0, true, -1);
+		shaft.mined(1_000);
+		shaft.apply(new SacksChanged(5, List.of(new ItemCount("Flawed Peridot Gemstone", 300)), List.of(), 0, 0), 3_000);
+		shaft.apply(new CorpseLooted(new CorpseLoot("Lapis", false, List.of(new ItemCount("Flawed Peridot Gemstone", 20)), 4_421)), 20_000);
+		shaft.apply(new SacksChanged(5, List.of(new ItemCount("Flawed Peridot Gemstone", 20)), List.of(), 0, 0), 25_000);
+		assertEquals(Map.of(), shaft.notMinedInSacks());
+		assertEquals(Map.of("Flawed Peridot Gemstone", 300L), shaft.sacksNet());
+		assertEquals(Map.of("Flawed Peridot Gemstone", 320L), shaft.sacksAdded());
+	}
 }

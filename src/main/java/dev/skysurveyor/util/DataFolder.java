@@ -11,8 +11,44 @@ public final class DataFolder {
 	public static final String NAME = "skysurveyor";
 	// newest first: shaftjournal 0.4.0 to 0.20.x, shafttools before that
 	static final List<String> OLD_NAMES = List.of("shaftjournal", "shafttools");
+	// game logs, "recordings" till 0.28.0
+	public static final String LOGS = "logs";
+	static final String OLD_LOGS = "recordings";
 
 	private DataFolder() {
+	}
+
+	// old one if the move failed, logs never split
+	public static Path logs(Path dataFolder) {
+		Path logs = dataFolder.resolve(LOGS);
+		Path old = dataFolder.resolve(OLD_LOGS);
+		return !Files.exists(logs) && Files.isDirectory(old) ? old : logs;
+	}
+
+	// never over a file in logs
+	public static boolean migrateLogs(Path dataFolder) throws IOException {
+		Path logs = dataFolder.resolve(LOGS);
+		Path old = dataFolder.resolve(OLD_LOGS);
+		if (!Files.isDirectory(old)) return false;
+		if (!Files.exists(logs)) {
+			Files.move(old, logs);
+			return true;
+		}
+		if (!Files.isDirectory(logs)) return false;
+		// an older jar wrote here again after the move
+		boolean moved = false;
+		try (Stream<Path> files = Files.list(old)) {
+			for (Path file : files.toList()) {
+				Path to = logs.resolve(file.getFileName());
+				if (Files.exists(to)) continue;
+				Files.move(file, to);
+				moved = true;
+			}
+		}
+		try (Stream<Path> left = Files.list(old)) {
+			if (left.findAny().isEmpty()) Files.delete(old);
+		}
+		return moved;
 	}
 
 	// old one if the move failed, data never splits

@@ -18,6 +18,7 @@ import dev.skysurveyor.detection.ShaftEvent.Pristine;
 import dev.skysurveyor.detection.ShaftEvent.SacksChanged;
 import dev.skysurveyor.detection.ShaftEvent.ShaftEntered;
 import dev.skysurveyor.detection.ShaftEvent.ShaftLeft;
+import dev.skysurveyor.detection.ShaftEvent.StashTransfer;
 import dev.skysurveyor.detection.ShaftEvent.Supercraft;
 import dev.skysurveyor.detection.TextPatterns;
 
@@ -38,6 +39,8 @@ public final class OutsideMining {
 	private final Compaction compaction = new Compaction();
 	// per gem rough + flawed, for the tails rough
 	private final Map<String, long[]> reported = new HashMap<>();
+	// stash -> sacks line, -1 = none
+	private long transferAt = -1;
 
 	public OutsideMining(TextPatterns patterns, BooleanSupplier inMiningArea, LongFunction<Journal.Session> session,
 			Consumer<MiningEntry> listener) {
@@ -70,6 +73,8 @@ public final class OutsideMining {
 			case Supercraft craft -> {
 				if (!clock.inShaft()) add(crafted, craft.result());
 			}
+			// in a shaft too, its msg can come after leaving
+			case StashTransfer transfer -> transferAt = now;
 			case SacksChanged sacks -> onSacks(sacks, now);
 			default -> {
 			}
@@ -106,11 +111,16 @@ public final class OutsideMining {
 		}
 		crafted.clear();
 		pristineSinceSacks.clear();
-		if (items.isEmpty() || !clock.minedSince(windowStart(sacks, now))) return;
+		// transfer in the window = stash items, even while mining (research/22)
+		long from = windowStart(sacks, now);
+		boolean transfer = transferAt >= 0 && transferAt >= from;
+		// stash left in the sacks, compacting it later isnt short (like Shaft)
+		if (transfer) compaction.free(Compaction.own(sacks, compacted));
+		if (items.isEmpty() || transfer || !clock.minedSince(from)) return;
 		// tail ratio from gross mix, like GemYield
 		Compaction.beforeCompacting(items, compacted).forEach(this::remember);
-		items = compaction.net(items, compacted);
-		if (!items.isEmpty()) emit(now, items, false);
+		Map<String, Long> net = compaction.net(items, compacted);
+		if (!net.isEmpty()) emit(now, net, false);
 	}
 
 	static long windowStart(SacksChanged sacks, long now) {

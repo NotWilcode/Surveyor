@@ -169,7 +169,7 @@ nametags and menus. Where it goes is in Settings, Badges.
 ### Your data
 Saved in `.minecraft/skysurveyor/`. Updates keep your old data. BUT, it is never a bad idea to keep a local backup.
 
-Surveyor keeps a week of recordings of your mining (50 MB at most) for bug reports. Names are masked and nothing
+Surveyor keeps a week of game logs of your mining (50 MB at most) for bug reports. Names are masked and nothing
 leaves your PC unless you send it. You can turn it off in Settings, Bug reports.
 
 ### Bugs and ideas

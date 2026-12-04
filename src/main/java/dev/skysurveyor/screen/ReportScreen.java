@@ -217,7 +217,7 @@ public final class ReportScreen extends BaseOwoScreen<FlowLayout> implements Mod
 		left.child(switchRow("Other mods", "Ids and versions", options.mods(), on -> change(options.withMods(on))));
 		left.child(switchRow("PC", "OS, Java, GPU, packs", options.pc(), on -> change(options.withPc(on))));
 		left.child(switchRow("Gear", "Tool, armor, pet, stats lines", options.gear(), on -> change(options.withGear(on))));
-		left.child(switchRow("Recording", "Zip only, shows your scoreboard", options.recording(), on -> change(options.withRecording(on))));
+		left.child(switchRow("Game log", "Zip only, shows your scoreboard", options.recording(), on -> change(options.withRecording(on))));
 		LabelComponent note = ScreenParts.wrapped("§8Names are masked. Nothing is sent, you paste it yourself.");
 		note.margins(Insets.top(6));
 		left.child(note);

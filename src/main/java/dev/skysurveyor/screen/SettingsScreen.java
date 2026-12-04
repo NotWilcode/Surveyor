@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.function.Function;
 
@@ -106,6 +107,8 @@ public final class SettingsScreen extends BaseOwoScreen<FlowLayout> implements M
 	private KeptScroll helpScroll;
 	private TextBoxComponent search;
 	private IconButton resetAll;
+	private static final int OPTION_INDENT = 6;
+	private static final int OPTION_RULE = 0xFF555555;
 	// asks twice in place like the calculator + edit hud (review 12-03). any other click lets go
 	private boolean resetArmed;
 	private final Dropdown.Open dropdown = new Dropdown.Open();
@@ -284,6 +287,14 @@ public final class SettingsScreen extends BaseOwoScreen<FlowLayout> implements M
 		resetAll.margins(Insets.right(6));
 		updateResetAll();
 		bar.child(resetAll);
+		// same spot as the journal's, not a category (player review 12-04)
+		IconButton editHud = IconButton.item(Component.literal("Edit HUD"), ItemSprite.ARMOR_STAND, b -> {
+			flushTyped();
+			minecraft.gui.setScreen(new EditHudScreen(this, Surveyor.HUD));
+		});
+		editHud.verticalSizing(Sizing.fixed(BUTTON));
+		editHud.margins(Insets.right(6));
+		bar.child(editHud);
 		bar.child(UIComponents.texture(SEARCH_ICON, 0, 0, 8, 8, 8, 8));
 		String typed = search == null ? "" : search.getValue();
 		search = UIComponents.textBox(Sizing.fixed(width <= 480 ? 100 : width <= 640 ? 130 : 160));
@@ -423,6 +434,11 @@ public final class SettingsScreen extends BaseOwoScreen<FlowLayout> implements M
 
 	private void fillSearch(List<UIComponent> list) {
 		boolean any = false;
+		// edit hud is the button up top now, not a setting
+		if ("edit hud /sv hud".contains(query.strip().toLowerCase(Locale.ROOT))) {
+			list.add(wrapped("§7Edit HUD is the button next to search. /sv hud opens it too."));
+			any = true;
+		}
 		for (Category c : SettingsList.CATEGORIES) {
 			Category hits = c.matching(query);
 			if (hits.sections().isEmpty()) continue;
@@ -645,23 +661,33 @@ public final class SettingsScreen extends BaseOwoScreen<FlowLayout> implements M
 			parts.add(def);
 		}
 		Preview preview = SettingsList.preview(setting);
-		if (preview != null) parts.addAll(SettingsPreviews.of(preview, settings, font, helpInner()));
+		if (preview != null) parts.addAll(SettingsPreviews.of(preview, settings, font, helpInner(), setting.name()));
 	}
 
+	// indented under a line, apart from the setting's own text (player review 12-04)
 	private <T> void options(List<UIComponent> parts, Choice<T> choice) {
 		T value = choice.get().apply(settings);
+		FlowLayout group = UIContainers.verticalFlow(Sizing.content(), Sizing.content());
+		group.margins(Insets.of(5, 1, 1, 0));
+		group.padding(Insets.left(OPTION_INDENT));
+		group.gap(3);
+		group.surface((graphics, c) -> graphics.fill(c.x(), c.y(), c.x() + 1, c.y() + c.height(), OPTION_RULE));
 		for (Option<T> option : choice.options()) {
-			FlowLayout block = UIContainers.verticalFlow(Sizing.fill(100), Sizing.content());
-			block.margins(Insets.top(2));
-			block.child(helpLine((option.value().equals(value) ? "§e" : "§f") + option.label()));
-			block.child(helpLine("§7" + option.tip()));
-			parts.add(block);
+			FlowLayout block = UIContainers.verticalFlow(Sizing.content(), Sizing.content());
+			block.child(helpLine((option.value().equals(value) ? "§e" : "§f") + option.label(), OPTION_INDENT));
+			block.child(helpLine("§7" + option.tip(), OPTION_INDENT));
+			group.child(block);
 		}
+		parts.add(group);
 	}
 
 	private LabelComponent helpLine(String text) {
+		return helpLine(text, 0);
+	}
+
+	private LabelComponent helpLine(String text, int indent) {
 		LabelComponent line = label(text);
-		line.horizontalSizing(Sizing.fixed(helpInner()));
+		line.horizontalSizing(Sizing.fixed(helpInner() - indent));
 		return line;
 	}
 
@@ -845,10 +871,6 @@ public final class SettingsScreen extends BaseOwoScreen<FlowLayout> implements M
 
 	private void runAction(Action action, Row row) {
 		switch (action.id()) {
-			case SettingsList.EDIT_HUD -> {
-				flushTyped();
-				minecraft.gui.setScreen(new EditHudScreen(this, Surveyor.HUD));
-			}
 			case SettingsList.MAKE_REPORT -> {
 				flushTyped();
 				minecraft.gui.setScreen(new ReportScreen(this));
@@ -960,7 +982,8 @@ public final class SettingsScreen extends BaseOwoScreen<FlowLayout> implements M
 		private List<FormattedCharSequence> rowTip() {
 			StringBuilder tip = new StringBuilder("§f" + setting.name() + "\n§7" + setting.description());
 			if (setting instanceof Choice<?> choice) {
-				for (Option<?> option : choice.options()) tip.append("\n§f").append(option.label()).append("§7: ").append(option.tip());
+				tip.append("\n");
+				for (Option<?> option : choice.options()) tip.append("\n §f").append(option.label()).append("§7: ").append(option.tip());
 			}
 			if (!(setting instanceof Action)) tip.append("\n§8Default: ").append(setting.defaultText());
 			return split(tip.toString());

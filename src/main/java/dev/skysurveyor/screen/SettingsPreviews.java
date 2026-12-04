@@ -56,11 +56,12 @@ final class SettingsPreviews {
 	private SettingsPreviews() {
 	}
 
-	static List<UIComponent> of(Preview preview, Settings settings, Font font, int width) {
+	// focus = the hovered setting, its part stays bright
+	static List<UIComponent> of(Preview preview, Settings settings, Font font, int width, String focus) {
 		List<UIComponent> out = new ArrayList<>();
 		switch (preview) {
 			case TOAST -> toast(out, settings.summary(), font, width);
-			case TITLE -> title(out, settings.entryTitle(), font, width);
+			case TITLE -> title(out, settings.entryTitle(), font, width, focus);
 			case WAYPOINT -> waypoint(out, settings.waypoints().isFossil(), settings.waypoints().colorRgb(), font);
 		}
 		return out;
@@ -109,13 +110,18 @@ final class SettingsPreviews {
 		if (!summary.show().toast() && !summary.show().chat()) caption(out, "Nothing shows. The journal still saves the shaft.", width);
 	}
 
-	private static void title(List<UIComponent> out, EntryTitleSettings shown, Font font, int width) {
+	private static void title(List<UIComponent> out, EntryTitleSettings shown, Font font, int width, String focus) {
 		if (!shown.isShow()) {
 			caption(out, "No title.", width);
 			return;
 		}
-		caption(out, "On screen for " + Setting.Number.format(shown.seconds()) + "s", width);
-		EntryTitle.Text text = EntryTitle.example(shown.isVerdict());
+		boolean time = "Title time".equals(focus);
+		boolean verdict = "Mine or skip".equals(focus);
+		caption(out, (time ? "§f" : "") + "On screen for " + Setting.Number.format(shown.seconds()) + "s", width);
+		if (verdict && !shown.isVerdict()) caption(out, "No Mine or skip line.", width);
+		EntryTitle.Text example = EntryTitle.example(shown.isVerdict());
+		// mine or skip = its line only (player review 12-04)
+		EntryTitle.Text text = verdict && shown.isVerdict() ? dimmedBut(example, example.lines().size() - 1) : example;
 		int pad = 6;
 		int height = Math.round(EntryTitleOverlay.height(font, text, TITLE_SIZE)) + 2 * pad;
 		float top = (font.lineHeight + 1) * 3 * TITLE_SIZE;
@@ -123,6 +129,16 @@ final class SettingsPreviews {
 			graphics.fill(x, y, x + width, y + height, TITLE_BACK);
 			EntryTitleOverlay.draw(graphics, font, text, x + width / 2f, y + pad + top, width - 2 * pad, TITLE_SIZE);
 		}));
+	}
+
+	// grey, but line keep stays as is
+	private static EntryTitle.Text dimmedBut(EntryTitle.Text text, int keep) {
+		List<String> lines = new ArrayList<>();
+		for (int i = 0; i < text.lines().size(); i++) {
+			String line = text.lines().get(i);
+			lines.add(i == keep ? line : "§8" + ScreenParts.strip(line));
+		}
+		return new EntryTitle.Text("§8" + ScreenParts.strip(text.title()), lines, text.alpha());
 	}
 
 	private static void waypoint(List<UIComponent> out, boolean on, int rgb, Font font) {

@@ -360,7 +360,7 @@ public final class ShaftRecorder {
 			failedAuto = autoSession;
 			writer.close();
 			writer = null;
-			client.gui.hud.getChat().addClientSystemMessage(Component.literal("§c[Surveyor] Could not write the recording: " + why));
+			client.gui.hud.getChat().addClientSystemMessage(Component.literal("§c[Surveyor] Could not write the game log: " + why));
 		}
 		if (writer == null) return;
 		if (client.level != lastLevel) {

@@ -23,6 +23,7 @@ import dev.skysurveyor.detection.ShaftEvent.Pristine;
 import dev.skysurveyor.detection.ShaftEvent.RareDrop;
 import dev.skysurveyor.detection.ShaftEvent.SacksChanged;
 import dev.skysurveyor.detection.ShaftEvent.ScrapFound;
+import dev.skysurveyor.detection.ShaftEvent.StashTransfer;
 import dev.skysurveyor.detection.ShaftEvent.Supercraft;
 import dev.skysurveyor.detection.ShaftEvent.WarpFailed;
 import dev.skysurveyor.detection.ShaftEvent.Warping;
@@ -110,6 +111,7 @@ public final class ChatParser {
 			return new Supercraft(new ItemCount(m.group("item"), TextPatterns.number(m.group("count"))));
 		}
 		if ((m = patterns.match("rare_drop", text)) != null) return new RareDrop(new ItemCount(m.group("item"), 1));
+		if (patterns.matches("stash.transfer", text)) return new StashTransfer();
 		return null;
 	}
 

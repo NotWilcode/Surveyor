@@ -7,7 +7,7 @@ import dev.skysurveyor.detection.ShaftEvent.PickaxeAbility;
 import dev.skysurveyor.detection.ShaftEvent.ShaftEntered;
 import dev.skysurveyor.detection.ShaftEvent.ShaftLeft;
 
-// mining = block hit or pickaxe ability, only defined here
+// mining = block hit or pickaxe ability, defined here (+ Shaft.counts, same rule)
 // one copy per user, LiveJournal feeds them in turn
 public final class MiningClock {
 	public enum Scope {

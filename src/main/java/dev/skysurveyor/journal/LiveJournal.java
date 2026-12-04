@@ -175,6 +175,10 @@ public final class LiveJournal {
 		return pauses.paused(System.currentTimeMillis());
 	}
 
+	public boolean onBreak(long now) {
+		return breaks.current(now) != null;
+	}
+
 	// local chat only, nothing sent. client thread
 	public void onTick(boolean inMines) {
 		if (firstRun.check(inMines, saved.complete, entries.size())) {

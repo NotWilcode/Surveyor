@@ -29,7 +29,7 @@ public final class DebugLines {
 		lines.add("§7Prices: §fBazaar " + ago(v.bazaarAge()) + ", BIN " + ago(v.binsAge()));
 		lines.add("§7Ping: §f" + (v.ping() == null ? "-" : v.ping() + " ms") + "§7  TPS: §f"
 				+ (v.tps() == null ? "-" : String.format(Locale.ROOT, "%.1f", v.tps())));
-		lines.add("§7Recording: §f" + v.recording());
+		lines.add("§7Game log: §f" + v.recording());
 		return lines;
 	}
 

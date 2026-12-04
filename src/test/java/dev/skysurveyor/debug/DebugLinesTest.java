@@ -12,7 +12,7 @@ class DebugLinesTest {
 		List<String> lines = DebugLines.of(new DebugLines.Values("0.26.0", false, null, null, null, null, null, null, null, 0, 0, null, null,
 				null, null, "off"));
 		assertEquals(List.of("§eSurveyor 0.26.0", "§7Area: §felsewhere", "§7Session: §fnone", "§7Spawn timer: §foff", "§7Last event: §fnone",
-				"§7Unmatched chat: §f0§7  Errors: §f0", "§7Prices: §fBazaar never, BIN never", "§7Ping: §f-§7  TPS: §f-", "§7Recording: §foff"),
+				"§7Unmatched chat: §f0§7  Errors: §f0", "§7Prices: §fBazaar never, BIN never", "§7Ping: §f-§7  TPS: §f-", "§7Game log: §foff"),
 				lines);
 	}
 

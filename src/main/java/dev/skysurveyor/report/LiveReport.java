@@ -191,7 +191,7 @@ public final class LiveReport {
 		ReportRecordings.Pick recordings = ReportRecordings.Pick.NONE;
 		if (gathered.options().recording() && gathered.from() != null) {
 			try {
-				recordings = ReportRecordings.pick(folder.resolve("recordings"), gathered.from(), gathered.to(), ZoneId.systemDefault());
+				recordings = ReportRecordings.pick(DataFolder.logs(folder), gathered.from(), gathered.to(), ZoneId.systemDefault());
 			} catch (IOException e) {
 				recordings = ReportRecordings.Pick.NONE;
 			}
@@ -199,7 +199,7 @@ public final class LiveReport {
 		// after Game, before Versions
 		int versions = sections.indexOf(sections.stream().filter(sec -> sec.title().equals("Versions")).findFirst().orElseThrow());
 		sections.add(versions, scrub(gathered.scrub(), new Section("Files", files.isEmpty() ? List.of("none") : files)));
-		sections.add(versions + 1, scrub(gathered.scrub(), ReportOptions.maybe(gathered.options().recording(), "Recordings", recordings.lines())));
+		sections.add(versions + 1, scrub(gathered.scrub(), ReportOptions.maybe(gathered.options().recording(), "Game logs", recordings.lines())));
 		List<Part> parts = new ArrayList<>(gathered.parts());
 		Calc in = gathered.calc();
 		Part calc = ReportParts.calc(in.setup(), in.shown(), in.entries(), in.mining(), in.breaks(),
@@ -317,7 +317,7 @@ public final class LiveReport {
 				Surveyor.flaskRunning() ? Surveyor.EFFECTS.left().get(Consumable.FIESTA_FLASK) : null, now));
 		lines.add("Language: " + client.options.languageCode);
 		lines.add("Pattern overrides: " + TextPatterns.overrides().size());
-		lines.add("Recording: " + LiveDebug.recording(Surveyor.RECORDER));
+		lines.add("Game log: " + LiveDebug.recording(Surveyor.RECORDER));
 		lines.add("Window: " + client.getWindow().getWidth() + "x" + client.getWindow().getHeight() + ", GUI scale " + client.getWindow().getGuiScale());
 		return lines;
 	}

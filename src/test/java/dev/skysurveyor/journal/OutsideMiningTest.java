@@ -18,6 +18,7 @@ import dev.skysurveyor.detection.ShaftEvent;
 import dev.skysurveyor.detection.ShaftEvent.PickaxeAbility;
 import dev.skysurveyor.detection.ShaftEvent.Pristine;
 import dev.skysurveyor.detection.ShaftEvent.SacksChanged;
+import dev.skysurveyor.detection.ShaftEvent.StashTransfer;
 import dev.skysurveyor.detection.ShaftEvent.Supercraft;
 import dev.skysurveyor.detection.ShaftTracker;
 import dev.skysurveyor.detection.TextPatterns;
@@ -48,6 +49,42 @@ class OutsideMiningTest {
 		assertEquals(Map.of("Glacite", 5196L, "Flawed Jade Gemstone", 810L, "Rough Jade Gemstone", 5370L), entry.items());
 		assertEquals(journal.activeSession(now).id(), entry.sessionId());
 		assertEquals(23_300, entry.at());
+	}
+
+	// counts made up: the line in a msgs window drops it, even while mining (research/22)
+	@Test
+	void stashTransferIsntMined() {
+		hit(0);
+		sacks(10_000, 10, item("Rough Jade Gemstone", 3_000));
+		hit(20_000);
+		event(25_000, new StashTransfer());
+		hit(30_000);
+		sacks(40_000, 30, item("Rough Jade Gemstone", 4_000), item("Fine Peridot Gemstone", 1_000), item("Flawed Peridot Gemstone", 300));
+		assertEquals(1, mining.size());
+		hit(60_000);
+		sacks(70_000, 30, item("Rough Jade Gemstone", 2_000));
+		assertEquals(Map.of("Rough Jade Gemstone", 2_000L), mining.getLast().items());
+	}
+
+	// transferred in the shaft, msg came after leaving
+	@Test
+	void stashTransferInAShaftMsgOutside() {
+		hit(0);
+		sacks(3_000, 3, item("Rough Jade Gemstone", 500));
+		ShaftTracker tracker = new ShaftTracker(TextPatterns.defaults(), event -> {
+			journal.onEvent(event, now);
+			outside.onEvent(event, now);
+		});
+		now = 5_000;
+		tracker.onWorldChange(now);
+		tracker.onScoreboard(now, List.of("§8§711/15/26 §8m10§8§u§8§88A TUNG_1", "§b §7 §bGlacite M§b§p§b§bineshafts"));
+		now = 20_000;
+		tracker.onChat(now, "You have successfully transferred your items from this stash to your sacks!", List.of());
+		now = 25_000;
+		tracker.onWorldChange(now);
+		hit(30_000);
+		sacks(40_000, 30, item("Rough Jade Gemstone", 4_000), item("Fine Peridot Gemstone", 1_000));
+		assertEquals(1, mining.size());
 	}
 
 	@Test
@@ -182,6 +219,21 @@ class OutsideMiningTest {
 		JsonLinesFile<MiningEntry> file = new JsonLinesFile<>(dir.resolve("mining.jsonl"), MiningEntry.class, e -> e.items() != null, Runnable::run);
 		file.append(priced);
 		assertEquals(List.of(priced), file.read());
+	}
+
+	// counts made up: stash rough compacted later isnt short, the next msg keeps its mining
+	@Test
+	void compactedStashItemsArentShort() {
+		hit(0);
+		event(5_000, new StashTransfer());
+		sacks(10_000, 10, item("Rough Jade Gemstone", 4_000));
+		assertEquals(0, mining.size());
+		hit(30_000);
+		event(40_000, new SacksChanged(30, List.of(item("Rough Jade Gemstone", 160), item("Flawed Jade Gemstone", 50)),
+				List.of(item("Rough Jade Gemstone", 4_000)), 0, 0));
+		hit(60_000);
+		sacks(70_000, 30, item("Rough Jade Gemstone", 2_000));
+		assertEquals(Map.of("Rough Jade Gemstone", 2_000L), mining.getLast().items());
 	}
 
 	// rec 6 at 0:01.8 + 0:37.4: compacted glacite off, 27 short in the 1st off the 2nd

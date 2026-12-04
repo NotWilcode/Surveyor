@@ -19,10 +19,12 @@ import dev.skysurveyor.detection.ShaftEvent.FossilEssence;
 import dev.skysurveyor.detection.ShaftEvent.FrozeToDeath;
 import dev.skysurveyor.detection.ShaftEvent.KeySaved;
 import dev.skysurveyor.detection.ShaftEvent.MayhemBuff;
+import dev.skysurveyor.detection.ShaftEvent.PickaxeAbility;
 import dev.skysurveyor.detection.ShaftEvent.Pristine;
 import dev.skysurveyor.detection.ShaftEvent.RareDrop;
 import dev.skysurveyor.detection.ShaftEvent.SacksChanged;
 import dev.skysurveyor.detection.ShaftEvent.ScrapFound;
+import dev.skysurveyor.detection.ShaftEvent.StashTransfer;
 import dev.skysurveyor.detection.ShaftEvent.Supercraft;
 import dev.skysurveyor.detection.ShaftEvent.WarpFailed;
 import dev.skysurveyor.detection.ShaftEvent.Warping;
@@ -64,17 +66,32 @@ public final class Shaft {
 	private final List<String> crystals = new ArrayList<>();
 	private int pristineProcs;
 	private final Map<String, Long> pristineItems = new LinkedHashMap<>();
+	// raw, every msg
 	private final Map<String, Long> sacksAdded = new LinkedHashMap<>();
 	private final Map<String, Long> sacksRemoved = new LinkedHashMap<>();
+	// only msgs that count, see counts()
+	private final Map<String, Long> countedAdded = new LinkedHashMap<>();
 	private final Map<String, Long> sacksCompacted = new LinkedHashMap<>();
+	// left in the sacks by msgs that didnt count (stash, loot)
+	private final Map<String, Long> uncounted = new LinkedHashMap<>();
 	private final Map<String, Long> craftedSinceSacks = new LinkedHashMap<>();
 	private long lastSacksAt = -1;
 	private final Map<String, Long> pristineSinceSacks = new LinkedHashMap<>();
+	// procs a msg that didnt count hid, estimated like the tail
+	private final Map<String, Long> pristineHidden = new LinkedHashMap<>();
 	// counted from chat, like corpse loot
 	private final Map<String, Long> rareDrops = new LinkedHashMap<>();
 	// corpse loot, rare drops + supercrafts wait for a sacks msg
 	private final Map<String, Long> notMinedPending = new LinkedHashMap<>();
 	private final Map<String, Long> notMinedInSacks = new LinkedHashMap<>();
+	// msg lags its window, same as outside mining
+	static final long SLACK_MILLIS = 2_000L;
+	// false = no block hit ever seen (old recs), mining rule off
+	private boolean hitsKnown;
+	// block hit or pickaxe ability in here, same as MiningClock. -1 = none
+	private long minedAt = -1;
+	// stash -> sacks line, -1 = none. carried over world changes
+	private long transferAt;
 	// display choice, unconfirmed. loot + msg same click i think
 	static final long KEY_SAVED_WINDOW = 3_000;
 	// bar only shows the last ones essence: essence = blocks x avg bar after a break
@@ -86,7 +103,28 @@ public final class Shaft {
 	private int version;
 
 	Shaft(long enteredAt) {
+		this(enteredAt, false, -1);
+	}
+
+	Shaft(long enteredAt, boolean hitsKnown, long transferAt) {
 		this.enteredAt = enteredAt;
+		this.hitsKnown = hitsKnown;
+		this.transferAt = transferAt;
+	}
+
+	// no version bump, ~10 a sec + changes nothing till the next msg
+	void mined(long now) {
+		hitsKnown = true;
+		minedAt = now;
+	}
+
+	// only msgs w/ mining in their window, else stash items count as drops (research/22)
+	// drops mob drops w/o mining too, ~10k a kill
+	private boolean counts(SacksChanged sacks, long now) {
+		long from = now - sacks.windowSeconds() * 1000L - SLACK_MILLIS;
+		// stash items, even while mining
+		if (transferAt >= 0 && transferAt >= from) return false;
+		return !hitsKnown || minedAt >= 0 && minedAt >= from;
 	}
 
 	void apply(ShaftEvent event, long now) {
@@ -129,6 +167,8 @@ public final class Shaft {
 				add(rareDrops, drop.item());
 				add(notMinedPending, drop.item());
 			}
+			case StashTransfer transfer -> transferAt = now;
+			case PickaxeAbility ability -> minedAt = now;
 			case CampfirePlaced placed -> campfiresPlaced.add(now);
 			case CampfireUsed used -> campfireColds.add(cold);
 			case ScrapFound scrap -> scrapFound++;
@@ -147,11 +187,21 @@ public final class Shaft {
 			case SacksChanged sacks -> {
 				sacks.added().forEach(item -> add(sacksAdded, item));
 				sacks.removed().forEach(item -> add(sacksRemoved, item));
-				Compaction.of(sacks, craftedSinceSacks).forEach((item, count) -> sacksCompacted.merge(item, count, Long::sum));
+				Map<String, Long> compacted = Compaction.of(sacks, craftedSinceSacks);
+				if (counts(sacks, now)) {
+					sacks.added().forEach(item -> add(countedAdded, item));
+					compacted.forEach((item, count) -> sacksCompacted.merge(item, count, Long::sum));
+					reported(sacks);
+				} else {
+					// its adds + its compaction both stay out, value stays right
+					Compaction.own(sacks, compacted).forEach((item, count) -> uncounted.merge(item, count, Long::sum));
+					// loot was in this msg, nothing to take off
+					notMinedPending.clear();
+					pristineSinceSacks.forEach((item, count) -> pristineHidden.merge(item, count, Long::sum));
+				}
 				craftedSinceSacks.clear();
 				lastSacksAt = now;
 				pristineSinceSacks.clear();
-				reported(sacks);
 			}
 			default -> {
 			}
@@ -330,6 +380,7 @@ public final class Shaft {
 	}
 
 	// last few secs before leaving never get reported. gross, compaction not off
+	// raw: every msg, also the ones that didnt count
 	public Map<String, Long> sacksAdded() {
 		return Collections.unmodifiableMap(sacksAdded);
 	}
@@ -338,26 +389,39 @@ public final class Shaft {
 		return Collections.unmodifiableMap(sacksRemoved);
 	}
 
-	// whole shaft, so one msgs shortfall is paid by the others
+	// whole shaft, so one msgs shortfall is paid by the others. counted msgs only
 	public Map<String, Long> sacksNet() {
-		return new Compaction().net(sacksAdded, sacksCompacted);
+		return compaction().net(countedAdded, sacksCompacted);
 	}
 
 	// compacted here but added before the shaft, OutsideMining pays it
 	public Map<String, Long> compactionOwed() {
-		Compaction compaction = new Compaction();
-		compaction.net(sacksAdded, sacksCompacted);
+		Compaction compaction = compaction();
+		compaction.net(countedAdded, sacksCompacted);
 		return compaction.owed();
+	}
+
+	private Compaction compaction() {
+		Compaction compaction = new Compaction();
+		compaction.free(uncounted);
+		return compaction;
 	}
 
 	// gross w/o what compaction made, tier mix as mined
 	public Map<String, Long> sacksBeforeCompacting() {
-		return Compaction.beforeCompacting(sacksAdded, sacksCompacted);
+		return Compaction.beforeCompacting(countedAdded, sacksCompacted);
 	}
 
-	// unreported tail start, everything if no sacks msg yet
+	// unreported tail start, everything if no sacks msg yet. + procs in msgs that didnt count
 	public Map<String, Long> pristineSinceSacks() {
-		return Collections.unmodifiableMap(pristineSinceSacks);
+		Map<String, Long> unreported = new LinkedHashMap<>(pristineHidden);
+		pristineSinceSacks.forEach((item, count) -> unreported.merge(item, count, Long::sum));
+		return Collections.unmodifiableMap(unreported);
+	}
+
+	// carried into the next world
+	long transferAt() {
+		return transferAt;
 	}
 
 	public Map<String, Long> rareDrops() {

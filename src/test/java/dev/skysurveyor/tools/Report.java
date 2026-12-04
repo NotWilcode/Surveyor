@@ -52,8 +52,11 @@ public final class Report {
 			System.out.println("== Unpacked to " + dir + " ==");
 			System.out.println(String.join(", ", wrote));
 			System.out.println("Screens: ./gradlew runClientGameTest -Preport=" + dir + " (on the hidden display at their window size)");
-			if (zip != null && wrote.stream().anyMatch(w -> w.startsWith("recordings/"))) {
-				System.out.println("Recordings: ./gradlew replay --args=\"" + dir.resolve("recordings") + "/<file> --marks\"");
+			// logs/ since 0.28.1, recordings/ before
+			for (String logs : List.of("logs", "recordings")) {
+				if (zip != null && wrote.stream().anyMatch(w -> w.startsWith(logs + "/"))) {
+					System.out.println("Game logs: ./gradlew replay --args=\"" + dir.resolve(logs) + "/<file> --marks\"");
+				}
 			}
 		}
 	}

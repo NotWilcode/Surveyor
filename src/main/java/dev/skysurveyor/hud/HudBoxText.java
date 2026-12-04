@@ -35,6 +35,7 @@ public final class HudBoxText {
 	private static final Pattern SAYS_RATE = Pattern.compile("(?i)(/\\s*h(r|our)?\\b|per hour|hourly)");
 	private static final String PER_HOUR = "/h";
 	static final String PAUSED = " §7(paused)";
+	static final String BREAK = " §7(break)";
 	// items per source, display choice
 	private static final int SUB_ITEMS = 2;
 
@@ -257,9 +258,11 @@ public final class HudBoxText {
 
 	// "" = not paused or not a line that stops
 	static String paused(Line line, HudData data, boolean example) {
-		if (example || !data.paused()) return "";
+		if (example) return "";
 		HudValue value = line.hudValue();
-		return value == HudValue.SESSION_TIME || rate(value, line.range()) ? PAUSED : "";
+		if (data.paused()) return value == HudValue.SESSION_TIME || rate(value, line.range()) ? PAUSED : "";
+		// rates skip breaks, session time doesnt (player review 12-04)
+		return data.onBreak() && rate(value, line.range()) ? BREAK : "";
 	}
 
 	static HudExpr.Values values(HudData data, boolean example) {

@@ -72,6 +72,11 @@ public final class LiveTracker {
 		Guard.each("chat listener", chatListeners, legacy);
 	}
 
+	// client thread
+	public void onBlockHit() {
+		tracker.onBlockHit(System.currentTimeMillis());
+	}
+
 	// BlockWatch, client thread
 	public void onBlockBreak(String block, List<String> gone) {
 		tracker.onBlockBreak(block, gone);

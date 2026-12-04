@@ -398,8 +398,8 @@ public final class MathSheet {
 		String faster = Format.percent(ColdModel.STEP_FASTER);
 		lines.add(Sum.info(Part.of("Seconds a cold"),
 				base + " × (1 + Cold Resistance ÷ 100) ÷ (1 + " + faster + " × steps of " + dur(ColdModel.STEP_SECONDS) + " inside)",
-				List.of(game(base, "Cold pace", "Recording 1, checked on 9 freezes"), Part.of(", "),
-						game(faster, "Cold speeds up", "Every " + plainNumber(ColdModel.STEP_SECONDS) + " s inside, recording 1")),
+				List.of(game(base, "Cold pace", "Game log 1, checked on 9 freezes"), Part.of(", "),
+						game(faster, "Cold speeds up", "Every " + plainNumber(ColdModel.STEP_SECONDS) + " s inside, game log 1")),
 				Part.of(""), 0));
 		lines.add(Sum.info(Part.of("Freeze at"), "", List.of(game(ColdModel.FREEZE_COLD + " cold", "Freeze", "The scoreboard shows 99, then you die")),
 				Part.of(""), 0));

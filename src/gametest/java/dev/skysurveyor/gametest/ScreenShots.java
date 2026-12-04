@@ -286,7 +286,7 @@ public class ScreenShots implements FabricClientGameTest {
 				context.setScreen(() -> new SettingsScreen(null));
 				context.waitTicks(10);
 				context.takeScreenshot("settings-scale" + scale);
-				for (String[] cat : new String[][]{{"In a shaft", "shaft"}, {"Journal", "journal"}, {"HUD", "hud"}, {"Bug reports", "dev"}}) {
+				for (String[] cat : new String[][]{{"In a shaft", "shaft"}, {"Journal", "journal"}, {"Badges", "badges"}, {"Bug reports", "dev"}}) {
 					clickLabel(context, cat[0]);
 					context.waitTicks(10);
 					context.takeScreenshot("settings-" + cat[1] + "-scale" + scale);
@@ -365,8 +365,13 @@ public class ScreenShots implements FabricClientGameTest {
 
 	// bug reports page: a check's help in the pane, then the fine ones opened
 	private static void checkShots(ClientGameTestContext context) {
-		hoverLabel(context, "Prices");
-		shot(context, "settings-checks-help-scale2");
+		// only a row of its own when not fine, fresh prices fold it in
+		if (context.computeOnClient(mc -> findLabel(root(mc), "Prices") != null)) {
+			hoverLabel(context, "Prices");
+			shot(context, "settings-checks-help-scale2");
+		} else {
+			skip("settings-checks-help (Prices is fine)");
+		}
 		// "4 fine, 4 can't tell yet  Calculator, ..."
 		for (int n = 1; n <= 12; n++) {
 			String fine = n + " fine…";
@@ -553,6 +558,7 @@ public class ScreenShots implements FabricClientGameTest {
 			if (scale == 2) {
 				clickButton(context, "Tracked ▾");
 				context.waitTicks(5);
+				context.takeScreenshot("guide-gem-list-scale" + scale);
 				click(context, inList("Peridot"), "Peridot");
 				context.waitTicks(20);
 				hoverLabel(context, "Shafts of your spawn gem");
@@ -831,6 +837,13 @@ public class ScreenShots implements FabricClientGameTest {
 	private static void settingsExtras(ClientGameTestContext context) {
 		context.setScreen(() -> new SettingsScreen(null));
 		context.waitTicks(10);
+		clickLabel(context, "In a shaft");
+		context.waitTicks(10);
+		hover(context, label("Mine or skip"), "Mine or skip row");
+		shot(context, "settings-help-verdict-scale2");
+		parkCursor(context);
+		clickLabel(context, "Coins");
+		context.waitTicks(10);
 		scrollIn(context, label("Ironman"), -60);
 		context.takeScreenshot("settings-money-bottom-scale2");
 		hover(context, label("Sell price"), "Sell price row");
@@ -923,15 +936,13 @@ public class ScreenShots implements FabricClientGameTest {
 
 		clickLabel(context, "Bug reports");
 		context.waitTicks(10);
-		pick(context, "Auto-record", "Mining areas");
+		pick(context, "Auto-log", "Mining areas");
 		context.waitTicks(10);
 		context.takeScreenshot("settings-dev-auto-scale2");
-		pick(context, "Auto-record", "Off");
+		pick(context, "Auto-log", "Off");
 		context.waitTicks(10);
 
-		clickLabel(context, "HUD");
-		context.waitTicks(10);
-		click(context, button("Open the editor"), "Open the editor");
+		click(context, button("Edit HUD"), "Edit HUD");
 		context.waitTicks(10);
 		context.takeScreenshot("settings-hud-editor-scale2");
 		click(context, button("Done"), "Edit HUD done");
@@ -1051,6 +1062,14 @@ public class ScreenShots implements FabricClientGameTest {
 		context.takeScreenshot("hud-add-line-scrolled-scale2");
 		scrollIn(context, label("Pick a value…"), -300);
 		context.takeScreenshot("hud-add-line-bottom-scale2");
+		// search is focused, an add stays in the picker
+		parkCursor(context);
+		context.getInput().typeChars("pity");
+		context.waitTicks(5);
+		context.takeScreenshot("hud-add-line-search-scale2");
+		click(context, label("Shaft pity"), "Shaft pity");
+		context.waitTicks(10);
+		context.takeScreenshot("hud-add-line-added-scale2");
 		context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
 		context.waitTicks(10);
 		context.takeScreenshot("hud-new-box-empty-scale2");

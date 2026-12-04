@@ -39,14 +39,14 @@ final class RecordingWriter implements AutoCloseable {
 
 	// no io here. name taken = _2, _3..
 	RecordingWriter(Path gameDir, String name, String extension) {
-		this.file = gameDir.resolve(DataFolder.NAME).resolve("recordings").resolve(name + extension);
+		this.file = gameDir.resolve(DataFolder.NAME).resolve(DataFolder.LOGS).resolve(name + extension);
 		executor.execute(() -> open(gameDir, name, extension));
 		executor.scheduleWithFixedDelay(this::flush, FLUSH_MILLIS, FLUSH_MILLIS, TimeUnit.MILLISECONDS);
 	}
 
 	private void open(Path gameDir, String name, String extension) {
 		try {
-			Path folder = DataFolder.in(gameDir).resolve("recordings");
+			Path folder = DataFolder.logs(DataFolder.in(gameDir));
 			Files.createDirectories(folder);
 			Path target = folder.resolve(name + extension);
 			for (int i = 2;; i++) {

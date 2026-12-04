@@ -14,6 +14,8 @@ gem AMET = Amethyst, 3000, 7
 gem JADE = Jade, 3000, 7
 gem OPAL = Opal, 3000, 7
 gem RUBY = Ruby, 2500, 6
+# only in shafts, so no spawn gem (research/12)
+not_in_tunnels = JASP, OPAL
 
 # gem glass + its pane, counted in worlds/Mineshaft World Saves.zip (29 layouts, 11-25),
 # nicks journal agrees on the 4 he mined

@@ -30,6 +30,8 @@ public final class GameData {
 	private static GameData defaults;
 
 	private final List<Gem> gems;
+	// gem codes
+	private final java.util.Set<String> notInTunnels;
 	private final Map<String, Double> values;
 	// vanilla block id -> gem code
 	private final Map<String, String> blocks;
@@ -39,8 +41,9 @@ public final class GameData {
 	// strongest first
 	private final List<Integer> strengths;
 
-	private GameData(List<Gem> gems, Map<String, Double> values, Map<String, String> blocks, List<Layout> layouts) {
+	private GameData(List<Gem> gems, java.util.Set<String> notInTunnels, Map<String, Double> values, Map<String, String> blocks, List<Layout> layouts) {
 		this.gems = List.copyOf(gems);
+		this.notInTunnels = java.util.Set.copyOf(notInTunnels);
 		this.values = Map.copyOf(values);
 		this.blocks = Map.copyOf(blocks);
 		this.layouts = List.copyOf(layouts);
@@ -61,6 +64,7 @@ public final class GameData {
 		Map<String, Double> values = new HashMap<>();
 		Map<String, String> blocks = new HashMap<>();
 		List<Layout> layouts = new ArrayList<>();
+		java.util.Set<String> notInTunnels = new java.util.HashSet<>();
 		for (String line : lines) {
 			int hash = line.indexOf('#');
 			String text = (hash >= 0 ? line.substring(0, hash) : line).strip();
@@ -72,6 +76,8 @@ public final class GameData {
 			if (key.startsWith("gem ")) {
 				String[] parts = value.split(",");
 				gems.add(new Gem(key.substring(4).strip(), parts[0].strip(), Integer.parseInt(parts[1].strip()), Integer.parseInt(parts[2].strip())));
+			} else if (key.equals("not_in_tunnels")) {
+				for (String code : value.split(",")) notInTunnels.add(code.strip());
 			} else if (key.startsWith("block ")) {
 				blocks.put(key.substring(6).strip(), value);
 			} else if (key.startsWith("layout ")) {
@@ -91,11 +97,16 @@ public final class GameData {
 				values.put(key, Double.parseDouble(value));
 			}
 		}
-		return new GameData(gems, values, blocks, layouts);
+		return new GameData(gems, notInTunnels, values, blocks, layouts);
 	}
 
 	public List<Gem> gems() {
 		return gems;
+	}
+
+	// gems u can mine to spawn a shaft
+	public List<Gem> spawnGems() {
+		return gems.stream().filter(g -> !notInTunnels.contains(g.code())).toList();
 	}
 
 	// null = not a gem shaft

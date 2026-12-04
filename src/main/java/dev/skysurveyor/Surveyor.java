@@ -164,7 +164,7 @@ public class Surveyor implements ClientModInitializer {
 			SETTINGS.start(folder, MONEY::run);
 			MONEY.start(folder, Objects.requireNonNullElse(modVersion(), "dev"));
 			// queued behind the config load
-			MONEY.run(() -> AUTO_RECORD.deleteOld(folder.resolve("recordings")));
+			MONEY.run(() -> AUTO_RECORD.deleteOld(DataFolder.logs(folder)));
 			MONEY.run(() -> pendingChat = PatternOverrides.load(folder));
 			MONEY.run(() -> Guard.run("crash pickup", () -> {
 				try {
@@ -287,6 +287,7 @@ public class Surveyor implements ClientModInitializer {
 		// own hits only, PASS = never changes the hit
 		AttackBlockCallback.EVENT.register((player, level, hand, pos, direction) -> {
 			if (level.isClientSide()) {
+				Guard.run("tracker block hit", TRACKER::onBlockHit);
 				Guard.run("block hit", JOURNAL::onBlockHit);
 				Guard.run("recorder block hit", () -> RECORDER.onBlockHit(pos));
 				Guard.run("block watch hit", () -> BLOCKS.onAttack(level, pos));
@@ -312,10 +313,9 @@ public class Surveyor implements ClientModInitializer {
 				.then(ClientCommands.literal("journal").executes(this::openJournal))
 				.then(ClientCommands.literal("settings").executes(this::openSettings))
 				.then(ClientCommands.literal("hud").executes(this::openHud))
-				.then(ClientCommands.literal("record")
-						.then(ClientCommands.literal("start").executes(context -> startRecording(context, false))
-								.then(ClientCommands.literal("extra").executes(context -> startRecording(context, true))))
-						.then(ClientCommands.literal("stop").executes(this::stopRecording)))
+				.then(gameLog("log"))
+				// old name, muscle memory
+				.then(gameLog("record"))
 				.then(ClientCommands.literal("debug")
 						.then(ClientCommands.literal("info").executes(this::openReport))
 						.then(ClientCommands.literal("log").executes(context -> open(() -> new EventLogScreen(EVENT_LOG))))
@@ -327,6 +327,13 @@ public class Surveyor implements ClientModInitializer {
 				.then(ClientCommands.literal("mark")
 						.then(ClientCommands.argument("note", StringArgumentType.greedyString())
 								.executes(this::mark)));
+	}
+
+	private LiteralArgumentBuilder<FabricClientCommandSource> gameLog(String name) {
+		return ClientCommands.literal(name)
+				.then(ClientCommands.literal("start").executes(context -> startRecording(context, false))
+						.then(ClientCommands.literal("extra").executes(context -> startRecording(context, true))))
+				.then(ClientCommands.literal("stop").executes(this::stopRecording));
 	}
 
 	private int open(Supplier<Screen> screen) {
@@ -368,6 +375,13 @@ public class Surveyor implements ClientModInitializer {
 			if (moved != null) LOGGER.info("Moved the old {} folder to {}", moved, DataFolder.in(gameDir));
 		} catch (IOException e) {
 			LOGGER.error("Could not move the old data folder, still using {}", DataFolder.in(gameDir), e);
+		}
+		// before any game log opens
+		Path folder = DataFolder.in(gameDir);
+		try {
+			if (DataFolder.migrateLogs(folder)) LOGGER.info("Moved recordings to {}", DataFolder.logs(folder));
+		} catch (IOException e) {
+			LOGGER.error("Could not move the recordings folder, still using {}", DataFolder.logs(folder), e);
 		}
 	}
 
@@ -427,7 +441,7 @@ public class Surveyor implements ClientModInitializer {
 	// extra = boss bar + sounds, does hypixel use them in the mines?
 	private int startRecording(CommandContext<FabricClientCommandSource> context, boolean extra) {
 		Path file = RECORDER.start(context.getSource().getClient(), null, extra);
-		context.getSource().sendFeedback(Component.literal("§a[Surveyor] Recording to " + file.getFileName()));
+		context.getSource().sendFeedback(Component.literal("§a[Surveyor] Game log started: " + file.getFileName()));
 		return 1;
 	}
 
@@ -436,7 +450,7 @@ public class Surveyor implements ClientModInitializer {
 		if (RECORDER.autoSession() != null) AUTO_RECORD.stoppedByHand();
 		Path file = RECORDER.stop();
 		context.getSource().sendFeedback(Component.literal(file == null
-				? "§e[Surveyor] Not recording."
+				? "§e[Surveyor] No game log running."
 				: "§a[Surveyor] Saved " + file.toAbsolutePath()));
 		return 1;
 	}
@@ -481,7 +495,7 @@ public class Surveyor implements ClientModInitializer {
 
 	private int mark(CommandContext<FabricClientCommandSource> context) {
 		if (!RECORDER.isRecording()) {
-			context.getSource().sendError(Component.literal("[Surveyor] Not recording."));
+			context.getSource().sendError(Component.literal("[Surveyor] No game log running."));
 			return 0;
 		}
 		RECORDER.mark(StringArgumentType.getString(context, "note"));

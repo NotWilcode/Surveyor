@@ -16,6 +16,7 @@ import dev.skysurveyor.detection.ShaftEvent.AbilityExpired;
 import dev.skysurveyor.detection.ShaftEvent.FossilEssence;
 import dev.skysurveyor.detection.ShaftEvent.RareDrop;
 import dev.skysurveyor.detection.ShaftEvent.ShaftLeft;
+import dev.skysurveyor.detection.ShaftEvent.StashTransfer;
 import dev.skysurveyor.detection.ShaftEvent.WarpFailed;
 import dev.skysurveyor.recorder.RecordingFiles;
 
@@ -26,7 +27,8 @@ public final class RecordingReplay {
 	private static final long SAME_TICK_MILLIS = 50;
 	// event -> 1st version writing it, replay skips it in older recs
 	static final Map<Class<? extends ShaftEvent>, String> NEWER_EVENTS = Map.of(RareDrop.class, "0.25.0-alpha.16",
-			AbilityExpired.class, "0.26.0-alpha.1", WarpFailed.class, "0.26.0-alpha.21", FossilEssence.class, "0.26.0-alpha.22");
+			AbilityExpired.class, "0.26.0-alpha.1", WarpFailed.class, "0.26.0-alpha.21", FossilEssence.class, "0.26.0-alpha.22",
+			StashTransfer.class, "0.28.1-alpha.4");
 
 	private RecordingReplay() {
 	}
@@ -88,7 +90,10 @@ public final class RecordingReplay {
 			// 0.26.0-alpha.16+, older recs have none
 			case "block_break" -> tracker.onBlockBreak(record.get("block").getAsString(),
 					record.has("gone") ? strings(record.getAsJsonArray("gone")) : List.of());
-			case "block_hit" -> onBlockHit.accept(t);
+			case "block_hit" -> {
+				tracker.onBlockHit(t);
+				onBlockHit.accept(t);
+			}
 			default -> {
 			}
 		}

@@ -97,6 +97,51 @@ class DataFolderTest {
 		assertEquals(game.resolve("skysurveyor"), DataFolder.in(game));
 	}
 
+	@Test
+	void movesRecordingsToLogs(@TempDir Path game) throws IOException {
+		Path folder = realFolder(game.resolve("skysurveyor"));
+		assertEquals(folder.resolve("recordings"), DataFolder.logs(folder), "old one till moved");
+		assertTrue(DataFolder.migrateLogs(folder));
+		assertFalse(Files.exists(folder.resolve("recordings")));
+		assertEquals("{\"t\":1}\n", Files.readString(folder.resolve("logs/2026-11-11_14-13-53.jsonl")));
+		assertEquals(folder.resolve("logs"), DataFolder.logs(folder));
+		assertFalse(DataFolder.migrateLogs(folder), "once");
+	}
+
+	@Test
+	void neverMovesOverLogs(@TempDir Path folder) throws IOException {
+		Files.createDirectories(folder.resolve("recordings"));
+		Files.writeString(folder.resolve("recordings/a.jsonl"), "old");
+		Files.createDirectories(folder.resolve("logs"));
+		Files.writeString(folder.resolve("logs/a.jsonl"), "new");
+
+		assertFalse(DataFolder.migrateLogs(folder));
+		assertEquals("new", Files.readString(folder.resolve("logs/a.jsonl")));
+		assertEquals("old", Files.readString(folder.resolve("recordings/a.jsonl")));
+		assertEquals(folder.resolve("logs"), DataFolder.logs(folder));
+	}
+
+	// older jar after the move, then this one again
+	@Test
+	void movesNewRecordingsIntoLogs(@TempDir Path folder) throws IOException {
+		Files.createDirectories(folder.resolve("logs"));
+		Files.writeString(folder.resolve("logs/a.jsonl"), "a");
+		Files.createDirectories(folder.resolve("recordings"));
+		Files.writeString(folder.resolve("recordings/b.jsonl"), "b");
+
+		assertTrue(DataFolder.migrateLogs(folder));
+		assertEquals("a", Files.readString(folder.resolve("logs/a.jsonl")));
+		assertEquals("b", Files.readString(folder.resolve("logs/b.jsonl")));
+		assertFalse(Files.exists(folder.resolve("recordings")));
+	}
+
+	@Test
+	void noLogsYet(@TempDir Path folder) throws IOException {
+		assertFalse(DataFolder.migrateLogs(folder));
+		assertFalse(Files.exists(folder.resolve("logs")));
+		assertEquals(folder.resolve("logs"), DataFolder.logs(folder));
+	}
+
 	// real 0.20.0 files + a recording
 	private static Path realFolder(Path folder) throws IOException {
 		Path saves = OldSaves.ROOT.resolve("0.20.0");

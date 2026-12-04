@@ -28,6 +28,8 @@ public final class ShaftTracker {
 	// bar comes ~2x a sec, same text = nothing new
 	private String lastBar;
 	private final TextPatterns patterns;
+	// old recs have no block hits, Shafts mining rule stays off for them
+	private boolean hitsKnown;
 
 	public ShaftTracker(TextPatterns patterns, Consumer<ShaftEvent> listener) {
 		this.chat = new ChatParser(patterns);
@@ -51,7 +53,8 @@ public final class ShaftTracker {
 			shaft.leave(now);
 			listener.accept(new ShaftLeft(shaft));
 		}
-		shaft = new Shaft(now);
+		// transfer right before a world change, msg after it
+		shaft = new Shaft(now, hitsKnown, shaft == null ? -1 : shaft.transferAt());
 		chat.reset();
 		cold = null;
 		corpses = List.of();
@@ -76,6 +79,12 @@ public final class ShaftTracker {
 		int amount = Integer.parseInt(m.group("amount"));
 		if (shaft != null) shaft.sampleEssence(amount);
 		if (!same) listener.accept(new FossilEssence(amount));
+	}
+
+	// own hits only (AttackBlockCallback, rec block_hit)
+	public void onBlockHit(long now) {
+		hitsKnown = true;
+		if (shaft != null) shaft.mined(now);
 	}
 
 	// BlockWatch block ids. gone = spread
@@ -120,7 +129,7 @@ public final class ShaftTracker {
 	}
 
 	private Shaft candidate(long now) {
-		if (shaft == null) shaft = new Shaft(now);
+		if (shaft == null) shaft = new Shaft(now, hitsKnown, -1);
 		return shaft;
 	}
 }

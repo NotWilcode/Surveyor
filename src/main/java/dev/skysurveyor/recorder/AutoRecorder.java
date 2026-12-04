@@ -42,11 +42,11 @@ public final class AutoRecorder {
 		switch (rule.next(on, recorder.isRecording(), recorder.autoSession(), id, inArea.getAsBoolean())) {
 			case START -> {
 				recorder.start(client, id, false);
-				chat(client, "§7[Surveyor] Auto-recording started.");
+				chat(client, "§7[Surveyor] Game log started.");
 			}
 			case STOP -> {
 				Path file = recorder.stop();
-				if (file != null) chat(client, "§7[Surveyor] Recording saved: " + file.getFileName());
+				if (file != null) chat(client, "§7[Surveyor] Game log saved: " + file.getFileName());
 			}
 			case NONE -> {
 			}

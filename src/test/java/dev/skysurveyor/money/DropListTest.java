@@ -54,6 +54,18 @@ class DropListTest {
 		assertEquals(842, list.total(), 1e-9);
 	}
 
+	// discord report 12-04: mined umber + corpse umber were 2 rows
+	@Test
+	void minedMetalAndSameItemOneRow() {
+		DropList list = of(List.of(new Line(Part.CORPSES, "Enchanted Umber", 4, 56.0), new Line(Part.MINED_METAL, "Enchanted Umber", 284, 3_900.0)),
+				List.of(new Line(Part.OTHER, "Enchanted Umber", 152, 2_144.0)));
+		assertEquals(1, list.items().size());
+		Row umber = row(list, "Enchanted Umber");
+		assertEquals(Kind.METAL, umber.kind(), "metal wins, whatever comes first");
+		assertEquals(440, umber.count(), 1e-9);
+		assertEquals(6_100, umber.coins(), 1e-9);
+	}
+
 	@Test
 	void spentRows() {
 		DropList list = of(List.of(new Line(Part.MINED, "Fine Jade Gemstone", 10, 1_000.0), new Line(Part.CAMPFIRES, "Portable Campfire", 1, -30.0),

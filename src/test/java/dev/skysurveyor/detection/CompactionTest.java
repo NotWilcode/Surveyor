@@ -153,6 +153,53 @@ class CompactionTest {
 		assertEquals(Map.of("Glacite", 60L), outside.net(Map.of("Glacite", 200L), Map.of()));
 	}
 
+	// report S7LF AQUA_C, 1st stash batch: 64 rough + 44 flawed of it were older sack items
+	@Test
+	void ownLeavesOutWhatOlderItemsMade() {
+		SacksChanged batch = new SacksChanged(10,
+				List.of(new ItemCount("Fine Peridot Gemstone", 4), new ItemCount("Flawed Peridot Gemstone", 276),
+						new ItemCount("Rough Peridot Gemstone", 1_536)),
+				List.of(new ItemCount("Flawed Peridot Gemstone", 320), new ItemCount("Rough Peridot Gemstone", 1_600)), 0, 0);
+		assertEquals(Map.of("Fine Peridot Gemstone", 3L), Compaction.own(batch, Compaction.of(batch, Map.of())));
+	}
+
+	// synthetic: 100 rough from the stash, the msg compacted 4,060 older rough into 51 of its 52 flawed
+	@Test
+	void ownOfAMsgThatCompactedOlderItems() {
+		SacksChanged msg = new SacksChanged(10, List.of(new ItemCount("Rough Jade Gemstone", 100), new ItemCount("Flawed Jade Gemstone", 52)),
+				List.of(new ItemCount("Rough Jade Gemstone", 4_160)), 0, 0);
+		assertEquals(Map.of("Flawed Jade Gemstone", 1L), Compaction.own(msg, Compaction.of(msg, Map.of())));
+	}
+
+	// synthetic: 79 uncounted rough in the sacks, 1 mined rough fills the step
+	@Test
+	void uncountedItemsArentShort() {
+		Compaction shaft = new Compaction();
+		shaft.free(Map.of("Rough Jade Gemstone", 79L));
+		assertEquals(Map.of(), shaft.net(Map.of("Rough Jade Gemstone", 1L, "Flawed Jade Gemstone", 1L), Map.of("Rough Jade Gemstone", 80L)));
+		assertEquals(Map.of(), shaft.owed());
+	}
+
+	// synthetic: 6,400 uncounted rough go up two steps in a counted msg, none of it is ours
+	@Test
+	void whatUncountedItemsMadeIsUncountedToo() {
+		Compaction shaft = new Compaction();
+		shaft.free(Map.of("Rough Jade Gemstone", 6_400L));
+		Map<String, Long> added = Map.of("Flawed Jade Gemstone", 80L, "Fine Jade Gemstone", 1L, "Hard Stone", 5L);
+		Map<String, Long> compacted = Map.of("Rough Jade Gemstone", 6_400L, "Flawed Jade Gemstone", 80L);
+		assertEquals(Map.of("Hard Stone", 5L), shaft.net(added, compacted));
+		assertEquals(Map.of(), shaft.owed());
+	}
+
+	// more short than the uncounted items cover: the rest is owed like before
+	@Test
+	void restOfAShortfallIsStillOwed() {
+		Compaction shaft = new Compaction();
+		shaft.free(Map.of("Glacite", 60L));
+		assertEquals(Map.of("Enchanted Glacite", 1L), shaft.net(Map.of("Glacite", 20L, "Enchanted Glacite", 1L), Map.of("Glacite", 160L)));
+		assertEquals(Map.of("Glacite", 80L), shaft.owed());
+	}
+
 	private SacksChanged sacks(String legacy, String... hovers) {
 		return (SacksChanged) parser.parse(legacy, List.of(hovers));
 	}

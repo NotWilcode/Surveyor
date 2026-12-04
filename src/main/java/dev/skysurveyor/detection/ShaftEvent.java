@@ -90,4 +90,8 @@ public sealed interface ShaftEvent {
 	// "RARE DROP!" chat line, 0.27.3+
 	record RareDrop(ItemCount item) implements ShaftEvent {
 	}
+
+	// stash -> sacks, no count or names (research/22)
+	record StashTransfer() implements ShaftEvent {
+	}
 }

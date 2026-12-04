@@ -1252,12 +1252,10 @@ final class GuidePanel {
 			tip.add(at++, gem == null ? "§8No spawn gem mined in this range"
 					: "§7" + id.format(num.value()) + " of your shafts are " + names.colorCode(gem) + names.name(gem));
 			tip.add(at, picked ? "§eSpawn gem picked by you, pick Tracked to undo" : "§8Click the gem to pick your own");
-			ButtonComponent button = gemButton(gem, picked);
-			UIComponent swatch = swatch(gem);
+			ButtonComponent button = gemButton(gem);
 			FlowLayout row = row(name, id.format(num.value()), num, id.typeable() ? id : null, Fiesta.typedKey(id, yours.fiesta().now()), false, ranged,
-					width - button.horizontalSizing().get().value - SWATCH - 8, index, tip);
-			row.child(1, swatch);
-			row.child(2, button);
+					width - button.horizontalSizing().get().value - 4, index, tip);
+			row.child(1, button);
 			return row;
 		}
 		return row(name, id.format(num.value()), num, id.typeable() ? id : null, Fiesta.typedKey(id, yours.fiesta().now()), yours.open(id) != null,
@@ -1265,27 +1263,17 @@ final class GuidePanel {
 	}
 
 	// widest gem so it doesnt jump
-	private ButtonComponent gemButton(String gem, boolean picked) {
+	private ButtonComponent gemButton(String gem) {
 		ShaftNames names = ShaftNames.defaults();
 		Font font = Minecraft.getInstance().font;
 		List<String> labels = new ArrayList<>(List.of("Tracked"));
 		for (GameData.Gem g : GameData.defaults().gems()) labels.add(names.name(g.code()));
-		// gem colour on grey reads badly, its on the swatch
-		String text = gem == null ? "§fTracked" : (picked ? "§e" : "§f") + names.name(gem);
+		// gem colour like the list (player review 12-04), picked or not is in the tip
+		String text = gem == null ? "§fTracked" : names.colorCode(gem) + names.name(gem);
 		ButtonComponent button = PackButton.button(Component.literal(text + Dropdown.ARROW), b -> screen.dropdown.toggle(GEMS, b, () -> gemList(b)));
 		button.horizontalSizing(Sizing.fixed(Dropdown.buttonWidth(font, labels, 10)));
 		button.verticalSizing(Sizing.fixed(ROW - 1));
 		return button;
-	}
-
-	// gem colour before the button, empty for tracked w/o a gem
-	private static UIComponent swatch(String gem) {
-		FlowLayout swatch = UIContainers.horizontalFlow(Sizing.fixed(SWATCH), Sizing.fixed(SWATCH));
-		if (gem != null) {
-			int rgb = ShaftNames.defaults().rgb(gem);
-			swatch.surface(Surface.flat(0xFF000000 | rgb).and(Surface.outline(0xFF000000)));
-		}
-		return swatch;
 	}
 
 	private UIComponent gemList(UIComponent button) {
@@ -1294,7 +1282,10 @@ final class GuidePanel {
 		String picked = Surveyor.SETTINGS.get().calculator().spawnGem();
 		List<String[]> items = new ArrayList<>();
 		items.add(new String[]{null, Dropdown.itemText("Tracked", picked == null, true)});
+		List<GameData.Gem> spawn = GameData.defaults().spawnGems();
 		for (GameData.Gem g : GameData.defaults().gems()) {
+			// old pick from before the list was cut, stays till changed
+			if (!spawn.contains(g) && !g.code().equals(picked)) continue;
 			items.add(new String[]{g.code(), Dropdown.itemText(names.name(g.code()), g.code().equals(picked), false, names.colorCode(g.code()))});
 		}
 		int listWidth = Dropdown.width(button.width(), font, items.stream().map(item -> item[1]).toList());

@@ -287,7 +287,7 @@ public final class EditHudScreen extends BaseOwoScreen<FlowLayout> implements Mo
 		toolbar.child(preset);
 		guideButton = button("?", b -> openGuide(!help.isOpen()));
 		guideButton.horizontalSizing(Sizing.fixed(BUTTON));
-		tip(toolbarTips, guideButton, "How the editor works");
+		guideTip();
 		toolbar.child(guideButton);
 		ButtonComponent done = button("Done", b -> onClose());
 		tip(toolbarTips, done, "Changes save by themselves");
@@ -486,6 +486,10 @@ public final class EditHudScreen extends BaseOwoScreen<FlowLayout> implements Mo
 		int[] widths = new int[texts.length];
 		for (int i = 0; i < texts.length; i++) widths[i] = font.width(texts[i]);
 		return widths;
+	}
+
+	void untip(UIComponent c) {
+		page.tips.remove(c);
 	}
 
 	void tip(UIComponent c, String text) {
@@ -889,6 +893,7 @@ public final class EditHudScreen extends BaseOwoScreen<FlowLayout> implements Mo
 		pageBox = box.id;
 		editedIndex = -1;
 		picking = pick;
+		addLinePage.reset();
 		rebuildPanel();
 	}
 
@@ -1356,6 +1361,7 @@ public final class EditHudScreen extends BaseOwoScreen<FlowLayout> implements Mo
 		else buildBoxPage(panel, box);
 		// after the content, else owo clamps offset to 0. trust me
 		root.child(panelScroll);
+		if (picking && box != hud.layout().toast && addLinePage.search() != null) focus(addLinePage.search());
 		rebuiltByClick = true;
 	}
 
@@ -1380,6 +1386,7 @@ public final class EditHudScreen extends BaseOwoScreen<FlowLayout> implements Mo
 		linesHead.child(label("§fLines §8(" + box.lines.size() + ")"));
 		ButtonComponent addLine = button("+ Add line", b -> {
 			picking = true;
+			addLinePage.reset();
 			rebuildPanel();
 		});
 		tip(addLine, "Add any value to this box");
@@ -1497,8 +1504,8 @@ public final class EditHudScreen extends BaseOwoScreen<FlowLayout> implements Mo
 
 	boolean addLine(Box box, Line line) {
 		box.lines.add(line);
-		picking = false;
-		openLine(box.lines.size() - 1);
+		addLinePage.added(line);
+		rebuildPanel();
 		return true;
 	}
 
@@ -1813,6 +1820,13 @@ public final class EditHudScreen extends BaseOwoScreen<FlowLayout> implements Mo
 	private void openGuide(boolean open) {
 		help.open(open);
 		guideButton.setMessage(Component.literal(open ? "§e?" : "?"));
+		guideTip();
+	}
+
+	// its tip hid the help till u moved off (player review 12-04)
+	private void guideTip() {
+		if (help.isOpen()) toolbarTips.remove(guideButton);
+		else tip(toolbarTips, guideButton, "How the editor works (click)");
 	}
 
 	// live, fields are polled

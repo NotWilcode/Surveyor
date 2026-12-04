@@ -89,6 +89,9 @@ crystal.item           ^(?<gem>Ruby|Amber|Sapphire|Jade|Amethyst|Topaz|Jasper|Op
 
 # full sack overflow, ~once a minute while it holds items (research/09)
 stash.count            ^ +You have (?<count>[\d,]+) materials stashed away!$
+# stash -> sacks, no count (report S7LF 12-04, research/22)
+# "You picked up N items from your material stash!" goes to the inventory, no sacks msg (rec 11-21, 12-03)
+stash.transfer         ^You have successfully transferred your items from this stash to your sacks!$
 
 # per item lines are in the hover text
 sacks                  ^\[Sacks\] .*\(Last (?<seconds>\d+)s\.\)$

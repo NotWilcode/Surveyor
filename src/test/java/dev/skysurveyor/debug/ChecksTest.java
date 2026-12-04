@@ -22,7 +22,7 @@ class ChecksTest {
 		assertEquals(List.of(), checks.stream().filter(c -> c.status() != Status.OK).toList());
 		assertNull(Checks.worst(checks));
 		assertEquals(List.of("ok Prices, Calculator, SkyBlock seen, Corpse list in the tab list, Area in the tab list, Sacks messages, Game text, "
-				+ "Data files, Errors, Recording"), Checks.lines(checks));
+				+ "Data files, Errors, Game log"), Checks.lines(checks));
 	}
 
 	@Test

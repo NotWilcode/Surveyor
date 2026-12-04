@@ -72,10 +72,10 @@ public final class Checks {
 		checks.add(gameText(in));
 		checks.add(files(in));
 		checks.add(errors(in));
-		Of recording = new Of("recording", "Recording", null);
-		checks.add(in.autoRecord() ? recording.is(Status.OK, "Auto-record is on", null)
-				: recording.is(Status.WARN, "Auto-record is off",
-						"A report about something that wasn't noticed needs a recording. Turn Auto-record on below."));
+		Of recording = new Of("recording", "Game log", null);
+		checks.add(in.autoRecord() ? recording.is(Status.OK, "Auto-log is on", null)
+				: recording.is(Status.WARN, "Auto-log is off",
+						"A report about something that wasn't noticed needs a game log. Turn Auto-log on below."));
 		return checks;
 	}
 

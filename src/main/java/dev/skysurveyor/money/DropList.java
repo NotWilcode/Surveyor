@@ -54,7 +54,7 @@ public record DropList(List<Row> items, List<Row> spent, int unpriced, boolean i
 	}
 
 	private static final class Sum {
-		final Kind kind;
+		Kind kind;
 		final String name;
 		final char color;
 		double count;
@@ -206,8 +206,11 @@ public record DropList(List<Row> items, List<Row> spent, int unpriced, boolean i
 			name = line.item();
 		}
 		char color = ItemNames.current().color(name);
-		Sum sum = sums.get(kind + ":" + name);
-		if (sum == null) sums.put(kind + ":" + name, sum = new Sum(kind, name, color));
+		// mined metal + same item from corpses etc = 1 row
+		String key = (kind == Kind.METAL ? Kind.ITEM : kind) + ":" + name;
+		Sum sum = sums.get(key);
+		if (sum == null) sums.put(key, sum = new Sum(kind, name, color));
+		if (kind == Kind.METAL) sum.kind = Kind.METAL;
 		sum.count += count;
 		sum.coins = MoneyStats.plus(sum.coins, line.coins());
 	}
