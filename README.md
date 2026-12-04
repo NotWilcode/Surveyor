@@ -188,4 +188,4 @@ Ideas go in a [feature idea](../../issues/new/choose).
 ### Credits
 Made by [forenick](https://github.com/forenick).
 
-It's coded with a lot of help from AI (Claude); I decide what goes in and test every build in-game.
+It's coded with help from AI (Claude); I decide what goes in and test every build in-game.
