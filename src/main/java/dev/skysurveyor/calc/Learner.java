@@ -500,9 +500,11 @@ public final class Learner {
 		return new Tracked(Stats.median(found), mined.size(), "shafts");
 	}
 
+	// as mined: fine = flawed the sacks compacted, 80 each (report FXN6, 15 of 15 shafts)
+	// rough compacted to flawed not undone, no log w/ it yet
 	static double flawedShare(GemYield gems) {
 		double rough = gems.rough() + gems.tailRough();
-		double flawed = gems.flawed() + gems.tailFlawed();
+		double flawed = gems.flawed() + gems.tailFlawed() + gems.fine() * (double) GemYield.RECIPE;
 		return rough + flawed <= 0 ? 0 : flawed / (rough + flawed);
 	}
 

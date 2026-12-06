@@ -134,6 +134,26 @@ class LearnerTest {
 				.mining(new MiningStats(540_000, 60_000, blocks, 100, "magenta_stained_glass", 11.0, 4.0, 108_000, 0, 11.0)).build();
 	}
 
+	// report FXN6, jade 12-06 13:19: sacks +31,047 flawed -31,040 +388 fine. 1,173 own + 136 spread
+	@Test
+	void fineTheSacksCompactedCountsAsFlawed() {
+		GemYield compacted = new GemYield("Jade", 143_680, 7, 388, 2_129, 460);
+		GemYield asMined = new GemYield("Jade", 143_680, 31_047, 0, 2_129, 460);
+		assertEquals(Learner.flawedShare(asMined), Learner.flawedShare(compacted), 1e-12);
+		assertEquals(0.1777, Learner.flawedShare(compacted), 1e-4);
+
+		MiningStats mining = new MiningStats(699_100, 70_967, 1_173, 136, "lime_stained_glass_pane", 9.0, 6.0, 143_555, 6_800, 9.0);
+		List<JournalEntry> entries = new ArrayList<>();
+		for (int i = 0; i < 3; i++) {
+			entries.add(EntryBuilder.entry().sessionId(1).enteredAt(i * 1_000_000L).shaftId("JADE_1").durationMillis(770_067)
+					.corpses(List.of()).gems(i == 1 ? asMined : compacted).mining(mining).build());
+		}
+		YourNumbers numbers = learn(List.of(new SessionSummary(1, entries, List.of(), List.of())), Map.of());
+		// was 1,627 w/ the flawed read as 0.3%
+		assertEquals(135.4, numbers.get(NumberId.GEMS_PER_BLOCK), 0.1);
+		assertEquals(0.1777, numbers.get(NumberId.FLAWED), 1e-4);
+	}
+
 	// stats + reports count mined like this too
 	@Test
 	void minedNeedsItsOwnGemAndAnEfficiencyRecord() {

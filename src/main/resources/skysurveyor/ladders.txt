@@ -2,7 +2,9 @@
 # gem 80:1 (research/05), metal 160:1 (neu ENCHANTED_*, REFINED_* recipes)
 # key = shaft code, gem = every gem shaft ({gem} = the gems name)
 # every step is also what a compactor in sacks makes (detection/Compaction)
-# gem compaction in sacks unconfirmed, no rec w/ a gem compactor yet (review 0.2)
+# gems: flawed to fine seen (report FXN6 log, 12-06). only what a tier holds over 25% of the
+# gem's sack capacity counted in rough (56,000 flawed of 17.92M), whole 80s, off by default
+# (hypixel 0.27.3 notes + nov 24 fix). rough to flawed + fine to flawless not seen yet
 gem  = Rough {gem} Gemstone, 80 Flawed {gem} Gemstone, 80 Fine {gem} Gemstone, 80 Flawless {gem} Gemstone
 TUNG = Tungsten, 160 Enchanted Tungsten, 160 Refined Tungsten
 UMBE = Umber, 160 Enchanted Umber, 160 Refined Umber

@@ -2,6 +2,11 @@
 
 [SemVer](https://semver.org). Betas are `X.Y.Z-beta.N` (GitHub pre-releases).
 
+## 0.28.2 (2026-12-06)
+
+### Fixes
+- Fixed the Calculator's Gems per block and Pristine when your Sacks compact Flawed gems into Fine.
+
 ## 0.28.1 (2026-12-04)
 
 ### Features
