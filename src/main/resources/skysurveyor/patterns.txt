@@ -105,8 +105,9 @@ chat.private           ^\[\d+\] [^:]+:\s
 # badge spots, docs/badges-design.md: front = (?<front>) or line start, before name = start of <name>,
 # after = (?<at>) or right after <name>. picked in settings, front by default (nick 11-29)
 # all chat w/ level, emblem, rank (rec 11-08:
-# "[338] α [MVP+] Prinses: fiesta flask", no rank "[20] Name: ..."), ironman ♲ after the name
-badge.chat             ^\[\d+\] (?:[^\w\s\[\]:]+ )?(?:\[[A-Z]+\+*\] )?(?<name>\w{1,16})(?: [^\w\s:]+)?(?<at>):\s
+# "[338] α [MVP+] Prinses: fiesta flask", no rank "[20] Name: ..."), ironman ♲ after the name.
+# on an island guests get "[✌] " and members an island rank before the rank (skyhanni's patterns, not in a rec)
+badge.chat             ^\[\d+\] (?:(?:[^\w\s\[\]:]+|\[[^\]\s]+\]) )*(?<name>\w{1,16})(?: [^\w\s:]+)?(?<at>):\s
 # party, guild, officer, co-op, from + to all unconfirmed, never recorded (recorder skips them). guild rank stays last
 badge.chat             ^(?:Party|Guild|Officer|Co-op) > (?:\[[A-Z]+\+*\] )?(?<name>\w{1,16})(?: \[[^\]]+\])?:\s
 badge.chat             ^(?:From|To) (?:\[[A-Z]+\+*\] )?(?<name>\w{1,16}):\s

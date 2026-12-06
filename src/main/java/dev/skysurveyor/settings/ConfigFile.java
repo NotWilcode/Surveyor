@@ -10,6 +10,7 @@ import java.util.function.Consumer;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import org.slf4j.Logger;
@@ -25,6 +26,8 @@ final class ConfigFile {
 	private final Path file;
 	private final AtomicReference<Settings> memory = new AtomicReference<>(Settings.DEFAULTS);
 	private volatile String saveError;
+	// false = broken file, section or keep value, defaults may stand in for what u picked
+	private volatile boolean readCleanly;
 	private long loadedMtime = Long.MIN_VALUE;
 
 	ConfigFile(Path folder) {
@@ -127,21 +130,38 @@ final class ConfigFile {
 			loadedMtime = mtime;
 			JsonObject json = JsonParser.parseString(Files.readString(file, StandardCharsets.UTF_8)).getAsJsonObject();
 			// broken section keeps last values
-			for (ConfigSection<?> section : ConfigSection.ALL) load(section, json);
+			boolean clean = true;
+			for (ConfigSection<?> section : ConfigSection.ALL) clean &= load(section, json);
+			readCleanly = clean && !keepUnknown(json);
 			// fixed by hand, next save should work
 			saveError = null;
 		} catch (IOException | RuntimeException e) {
 			// broken hand edit, keep last good + never overwrite
+			readCleanly = false;
 			LOGGER.warn("Could not read {}: {}", file, e.toString());
 		}
 	}
 
-	private <T> void load(ConfigSection<T> section, JsonObject json) {
+	boolean readCleanly() {
+		return readCleanly;
+	}
+
+	// false = broken section
+	private <T> boolean load(ConfigSection<T> section, JsonObject json) {
 		try {
 			T loaded = read(section, json);
 			set(section, loaded == null ? section.of(Settings.DEFAULTS) : loaded);
+			return true;
 		} catch (RuntimeException e) {
 			LOGGER.warn("Could not read \"{}\" in {}: {}", section.key(), file, e.toString());
+			return false;
 		}
+	}
+
+	// typo or a newer versions value reads as null = 7 days
+	private static boolean keepUnknown(JsonObject json) {
+		if (!json.has("dev") || !json.get("dev").isJsonObject()) return false;
+		JsonElement keep = json.getAsJsonObject("dev").get("keepRecordings");
+		return keep != null && !keep.isJsonNull() && GSON.fromJson(keep, DevSettings.KeepRecordings.class) == null;
 	}
 }

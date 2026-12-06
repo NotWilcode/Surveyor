@@ -1,5 +1,8 @@
 package dev.skysurveyor.screen;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
@@ -33,6 +36,7 @@ import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.util.Util;
 
 import dev.skysurveyor.Surveyor;
 import dev.skysurveyor.debug.Checks;
@@ -48,6 +52,7 @@ import dev.skysurveyor.settings.SettingsList;
 import dev.skysurveyor.settings.SettingsList.Category;
 import dev.skysurveyor.settings.SettingsList.Preview;
 import dev.skysurveyor.settings.SettingsList.Section;
+import dev.skysurveyor.util.DataFolder;
 import dev.skysurveyor.util.Format;
 
 import static dev.skysurveyor.screen.ScreenParts.label;
@@ -202,8 +207,9 @@ public final class SettingsScreen extends BaseOwoScreen<FlowLayout> implements M
 			changed();
 		}
 		if (++ticks % 10 == 0) updatePrices();
-		// display choice, checks move slowly
-		if (ticks % 40 == 0 && !searching() && category.equals(SettingsList.DEV) && !checksNow().equals(shownChecks)) {
+		// display choice, checks move slowly. status only, the prices line ticks every second. never under an open list
+		if (ticks % 40 == 0 && !searching() && category.equals(SettingsList.DEV) && dropdown.key() == null
+				&& !statuses(checksNow()).equals(statuses(shownChecks))) {
 			fillBody();
 		}
 		updateSaveNote();
@@ -283,7 +289,7 @@ public final class SettingsScreen extends BaseOwoScreen<FlowLayout> implements M
 		bar.child(title);
 		bar.child(UIContainers.horizontalFlow(Sizing.expand(), Sizing.content()));
 		resetAll = new IconButton(Component.literal("Reset all"), RESET_ALL_ICON, 8, 8, b -> pressResetAll());
-		resetAll.verticalSizing(Sizing.fixed(BUTTON));
+		resetAll.height(BUTTON);
 		resetAll.margins(Insets.right(6));
 		updateResetAll();
 		bar.child(resetAll);
@@ -292,7 +298,7 @@ public final class SettingsScreen extends BaseOwoScreen<FlowLayout> implements M
 			flushTyped();
 			minecraft.gui.setScreen(new EditHudScreen(this, Surveyor.HUD));
 		});
-		editHud.verticalSizing(Sizing.fixed(BUTTON));
+		editHud.height(BUTTON);
 		editHud.margins(Insets.right(6));
 		bar.child(editHud);
 		bar.child(UIComponents.texture(SEARCH_ICON, 0, 0, 8, 8, 8, 8));
@@ -435,7 +441,9 @@ public final class SettingsScreen extends BaseOwoScreen<FlowLayout> implements M
 	private void fillSearch(List<UIComponent> list) {
 		boolean any = false;
 		// edit hud is the button up top now, not a setting
-		if ("edit hud /sv hud".contains(query.strip().toLowerCase(Locale.ROOT))) {
+		// 3+ letters, else "s" or "e" shows it too
+		String typed = query.strip().toLowerCase(Locale.ROOT);
+		if (typed.length() >= 3 && "edit hud /sv hud".contains(typed)) {
 			list.add(wrapped("§7Edit HUD is the button next to search. /sv hud opens it too."));
 			any = true;
 		}
@@ -508,6 +516,10 @@ public final class SettingsScreen extends BaseOwoScreen<FlowLayout> implements M
 			out.addAll(ScreenParts.wrap(font, TIP_WIDTH, colour, line.substring(colour.length())));
 		}
 		return out;
+	}
+
+	private static List<String> statuses(List<Checks.Check> checks) {
+		return checks.stream().map(c -> c.id() + " " + c.status()).toList();
 	}
 
 	// one run per tick, the sidebar, page + tick all ask
@@ -698,7 +710,7 @@ public final class SettingsScreen extends BaseOwoScreen<FlowLayout> implements M
 		resetAll.icon(any ? RESET_ALL_ICON : RESET_ICON);
 		String text = !any ? "§8Reset all" : resetArmed ? "§cReally reset all?" : "§cReset all";
 		if (!text.equals(resetAll.getMessage().getString())) resetAll.text(Component.literal(text));
-		tip(resetAll, resetArmed ? "§fReally reset all?\n§7Click again: every Surveyor setting goes back to its default.\n§7Your journal, HUD and personal bests stay. This can't be undone"
+		tip(resetAll, resetArmed ? "§fReally reset all?\n§7Click again: every Surveyor setting goes back to its default.\n§7Your journal, HUD, personal bests and game logs stay. This can't be undone"
 				: "§fReset every setting to its default. Asks first.");
 	}
 
@@ -874,6 +886,15 @@ public final class SettingsScreen extends BaseOwoScreen<FlowLayout> implements M
 			case SettingsList.MAKE_REPORT -> {
 				flushTyped();
 				minecraft.gui.setScreen(new ReportScreen(this));
+			}
+			case SettingsList.OPEN_LOGS -> {
+				Path logs = DataFolder.logs(minecraft.gameDirectory.toPath().resolve(DataFolder.NAME));
+				try {
+					Files.createDirectories(logs);
+				} catch (IOException e) {
+					// file manager says so
+				}
+				Util.getPlatform().openPath(logs);
 			}
 			default -> {
 			}

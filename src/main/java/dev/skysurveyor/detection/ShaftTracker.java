@@ -53,8 +53,8 @@ public final class ShaftTracker {
 			shaft.leave(now);
 			listener.accept(new ShaftLeft(shaft));
 		}
-		// transfer right before a world change, msg after it
-		shaft = new Shaft(now, hitsKnown, shaft == null ? -1 : shaft.transferAt());
+		// transfer or mining right before a world change, msg after it
+		shaft = shaft == null ? new Shaft(now, hitsKnown, -1, -1) : new Shaft(now, hitsKnown, shaft.transferAt(), shaft.minedAt());
 		chat.reset();
 		cold = null;
 		corpses = List.of();
@@ -129,7 +129,7 @@ public final class ShaftTracker {
 	}
 
 	private Shaft candidate(long now) {
-		if (shaft == null) shaft = new Shaft(now, hitsKnown, -1);
+		if (shaft == null) shaft = new Shaft(now, hitsKnown, -1, -1);
 		return shaft;
 	}
 }

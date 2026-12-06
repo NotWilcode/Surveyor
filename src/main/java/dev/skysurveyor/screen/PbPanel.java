@@ -484,7 +484,8 @@ final class PbPanel {
 		boolean up = needed + 4 > below && above > below;
 		int listHeight = Math.max(40, Math.min(needed, (up ? above : below) - 4));
 		int top = up ? anchor.y() - listHeight - 4 : anchor.y() + anchor.height();
-		KeptScroll scroll = screen.scroll(Sizing.fixed(listWidth), Sizing.fixed(listHeight), items);
+		// not in the screens scrolls, a leftover one made the next rebuild drop the column offsets
+		KeptScroll scroll = new KeptScroll(Sizing.fixed(listWidth), Sizing.fixed(listHeight), items);
 		FlowLayout panel = Dropdown.panel(scroll);
 		panel.positioning(Positioning.absolute(anchor.x() - pad, top - pad));
 		return panel;

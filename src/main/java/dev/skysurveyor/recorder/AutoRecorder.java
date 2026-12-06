@@ -61,6 +61,11 @@ public final class AutoRecorder {
 
 	// io thread, after config.json loaded (else Forever reads as the default)
 	public void deleteOld(Path folder) {
+		// unread or broken config.json = 7 days by default, could wipe logs kept forever
+		if (!settings.readCleanly()) {
+			ShaftRecorder.LOGGER.warn("config.json not read cleanly, old auto recordings kept");
+			return;
+		}
 		int days = settings.get().dev().keepRecordings().days();
 		try {
 			for (Path file : RecordingFiles.expired(folder, days, System.currentTimeMillis())) {

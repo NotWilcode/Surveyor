@@ -49,6 +49,9 @@ public final class Fiesta {
 	// flask share: over = flask, under = cole, else neither. display choices
 	static final double FLASK_MOST = 0.9;
 	static final double FLASK_LITTLE = 0.1;
+	// world change to scoreboard id, never in flaskMillis (alpha.4 + .5 jars saved it in too, nick only)
+	// 1.4 to 2.2 s (11 shafts, report 9B46 + nicks journal)
+	static final long ENTRY_LAG = 2_500;
 	// a lag spike isnt flask time
 	private static final long MAX_STEP = 1_000;
 
@@ -146,6 +149,7 @@ public final class Fiesta {
 		lastTick = now;
 	}
 
+	// from the scoreboard id, the lag stays out of saved entries (of() adds it, old + new alike)
 	public synchronized void onShaftEntered() {
 		flaskMillis = 0;
 	}
@@ -159,8 +163,11 @@ public final class Fiesta {
 	public static State of(Boolean fiesta, Long flaskMillis, long durationMillis) {
 		if (fiesta == null) return null;
 		if (!fiesta) return State.NONE;
-		double share = flaskMillis == null || durationMillis <= 0 ? 0 : (double) flaskMillis / durationMillis;
-		return share >= FLASK_MOST ? State.FLASK : share <= FLASK_LITTLE ? State.COLE : null;
+		long flask = flaskMillis == null ? 0 : flaskMillis;
+		// w/o the lag a 6 s skip was 78% + counted nowhere. both tests, ran at entry = ran in the lag too
+		if (flask > 0) flask += ENTRY_LAG;
+		if (flask > 0 && flask >= FLASK_MOST * durationMillis) return State.FLASK;
+		return durationMillis <= 0 || flask <= FLASK_LITTLE * durationMillis ? State.COLE : null;
 	}
 
 	public static boolean perState(NumberId id) {

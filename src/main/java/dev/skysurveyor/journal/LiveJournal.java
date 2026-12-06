@@ -161,13 +161,14 @@ public final class LiveJournal {
 		if (pauses.paused()) journal.keepAlive(now);
 	}
 
-	// true = paused now, null = no session to pause. client thread
+	// true = manual pause on now, null = no session to pause. paused() says if the spawn still holds it. client thread
 	public Boolean togglePause() {
 		long now = System.currentTimeMillis();
-		if (pauses.toggle(now) == null) return null;
+		Boolean manual = pauses.toggle(now);
+		if (manual == null) return null;
 		// spawn pause holds w/ manual off
 		if (pauses.paused()) journal.keepAlive(now);
-		return pauses.paused();
+		return manual;
 	}
 
 	// client thread

@@ -1592,17 +1592,23 @@ final class GuidePanel {
 	}
 
 	private void dropUnread(String key) {
-		fields.clear();
+		// only its own box, the others still save what was typed
+		fields.removeIf(f -> f.key.equals(key));
 		unread.remove(key);
 		screen.rebuild(true);
 	}
 
 	private void reset(String key) {
-		// else saveTyped puts unsaved text back
-		fields.clear();
+		// else saveTyped puts unsaved text back. only its own box
+		fields.removeIf(f -> f.key.equals(key));
 		unread.remove(key);
 		Surveyor.SETTINGS.change(s -> s.withCalculator(s.calculator().withTyped(key, null)));
 		screen.rebuild(true);
+	}
+
+	// boxes on screen, saveTyped lets go of them
+	boolean hasFields() {
+		return !fields.isEmpty();
 	}
 
 	// bad text stays in the box in red, empty puts the number back

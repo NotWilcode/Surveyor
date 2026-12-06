@@ -207,6 +207,7 @@ public final class JournalScreen extends BaseOwoScreen<FlowLayout> implements Mo
 	private int detailInner;
 	private final List<FlowLayout> shaftRows = new ArrayList<>();
 	private final List<KeptScroll> scrolls = new ArrayList<>();
+	private boolean rebuildOnReturn;
 	private final List<ShiftTip> shiftTips = new ArrayList<>();
 	// new snapshot drops these
 	private final Map<StatsRange, StatsData> statsCache = new EnumMap<>(StatsRange.class);
@@ -383,6 +384,8 @@ public final class JournalScreen extends BaseOwoScreen<FlowLayout> implements Mo
 	// closed or settings opened mid typing
 	@Override
 	public void removed() {
+		// math, settings, edit hud: the boxes left on screen are let go, rebuild on the way back
+		rebuildOnReturn = guide.hasFields();
 		guide.saveTyped();
 		super.removed();
 	}
@@ -407,10 +410,12 @@ public final class JournalScreen extends BaseOwoScreen<FlowLayout> implements Mo
 		super.init();
 		// back from settings/edit hud, before 1st frame
 		if (root == null) return;
+		boolean back = rebuildOnReturn;
+		rebuildOnReturn = false;
 		boolean journal = journalChanged() && !busy();
 		if (journal) takeChanges();
 		if (byDayChanged()) rebuild();
-		else if (journal || width != builtWidth || height != builtHeight) rebuild(true);
+		else if (journal || back || width != builtWidth || height != builtHeight) rebuild(true);
 	}
 
 	// set on the settings page now

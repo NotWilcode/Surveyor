@@ -6,6 +6,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 import net.minecraft.ChatFormatting;
+import net.minecraft.data.AtlasIds;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
@@ -14,6 +15,7 @@ import net.minecraft.network.chat.Style;
 import net.minecraft.network.chat.contents.ObjectContents;
 import net.minecraft.network.chat.contents.PlainTextContents;
 import net.minecraft.network.chat.contents.objects.AtlasSprite;
+import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.Test;
 
 import dev.skysurveyor.settings.BadgeSettings.Placement;
@@ -224,6 +226,35 @@ class LiveBadgesTest {
 		assertSame(fresh, badges.decorateTab(fresh));
 		front.decorateTab(header);
 		assertEquals("[ ] §aPrinses", front.decorateTab(Component.literal("§aPrinses")).getString());
+	}
+
+	// a sprite another mod put in the line, made up. hypixels emblem is plain text (U+E102, event emblem)
+	@Test
+	void emblemThatIsntText() {
+		Component emblem = Component.object(new AtlasSprite(AtlasIds.ITEMS, Identifier.parse("minecraft:item/red_banner")), Component.literal("\uE102"))
+				.withStyle(ChatFormatting.RED);
+		Component line = Component.empty().append(Component.literal("§8[§d342§8] ")).append(emblem)
+				.append(Component.literal(" §6[MVP§5++§6] Prinses§f: now you see?"));
+		Component out = badges.decorate(line);
+		assertEquals(2, parts(out).stream().filter(c -> c.getContents() instanceof ObjectContents).count());
+		assertSame(emblem.getContents(), parts(out).stream().filter(c -> c.getContents() instanceof ObjectContents).findFirst().orElseThrow().getContents());
+		assertEquals("[342] \uFFFC [MVP++] Prinses [\uFFFC ]: now you see?", TextUtil.toLegacy(out).replaceAll("§.", ""));
+		// front: badge before the level, emblem stays
+		assertEquals(2, parts(front.decorate(line)).stream().filter(c -> c.getContents() instanceof ObjectContents).count());
+	}
+
+	// rec 12-06 visiting: the owner loaded w/ a level, the other members bare after it, me under Guests
+	@Test
+	void membersAfterALevelledOneAndGuests() {
+		badges.decorateTab(Component.literal("§r           §b§lIsland"));
+		assertEquals("§8[§5394§8] §bMole22 §f", badges.decorateTab(Component.literal("§8[§5394§8] §bMole22 §f")).getString());
+		assertEquals("§bPrinses [ ]", badges.decorateTab(Component.literal("§bPrinses")).getString());
+		badges.decorateTab(Component.literal(""));
+		badges.decorateTab(Component.literal("§r          §5§lGuests §f(1)"));
+		assertEquals("§8[§d342§8] §6Prinses §a[✌] [ ]", badges.decorateTab(Component.literal("§8[§d342§8] §6Prinses §a[✌]")).getString());
+		// raw entry after the blank row stays bare
+		Component raw = Component.literal("§0Prinses");
+		assertSame(raw, badges.decorateTab(raw));
 	}
 
 	// rec 12-04 /fl as one message, other names made up

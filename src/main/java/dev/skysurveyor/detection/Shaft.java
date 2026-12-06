@@ -103,13 +103,14 @@ public final class Shaft {
 	private int version;
 
 	Shaft(long enteredAt) {
-		this(enteredAt, false, -1);
+		this(enteredAt, false, -1, -1);
 	}
 
-	Shaft(long enteredAt, boolean hitsKnown, long transferAt) {
+	Shaft(long enteredAt, boolean hitsKnown, long transferAt, long minedAt) {
 		this.enteredAt = enteredAt;
 		this.hitsKnown = hitsKnown;
 		this.transferAt = transferAt;
+		this.minedAt = minedAt;
 	}
 
 	// no version bump, ~10 a sec + changes nothing till the next msg
@@ -422,6 +423,11 @@ public final class Shaft {
 	// carried into the next world
 	long transferAt() {
 		return transferAt;
+	}
+
+	// carried too, 1st msg inside can hold the spawn block tail
+	long minedAt() {
+		return minedAt;
 	}
 
 	public Map<String, Long> rareDrops() {

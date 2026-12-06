@@ -168,7 +168,8 @@ public final class LiveReport {
 		Calc calc = new Calc(Surveyor.GUIDE.cachedSetup(), CalcView.data(Surveyor.GUIDE.cachedNumbers(), Surveyor.GUIDE.cachedGuide()),
 				read == null ? entries : first(entries, read.entries()), read == null ? mining : first(mining, read.mining()),
 				read == null ? breaks : first(breaks, read.breaks()));
-		// every line goes through the scrub here, not per section
+		// every line goes through the scrub here, not per section. ranked names 1st, last events are raw chat
+		sections.forEach(sec -> scrub.learn(sec.lines()));
 		return new Gathered(id, options, scrub(scrub, head), sections.stream().map(sec -> scrub(scrub, sec)).toList(), parts, others, scrub, session == null ? null : session.start(),
 				session == null ? null : session.end(), calc);
 	}
@@ -224,8 +225,11 @@ public final class LiveReport {
 	// io thread. the zip w/ the files whole, returns it
 	public static Path zip(Built built, Path gameDir) throws IOException {
 		String name = "report-" + RecordingFiles.NAME_TIME.format(ZonedDateTime.now()) + "-" + built.gathered().id();
+		// a crash report holds the mod list + pc details, only w/ both switches on
+		ReportOptions options = built.gathered().options();
+		boolean crash = Surveyor.lastCrash != null && options.mods() && options.pc();
 		return ReportZip.write(DataFolder.in(gameDir), gameDir, name, built.text(), built.view(), built.gathered().scrub(), built.recordings().in(),
-				Surveyor.lastCrash == null ? null : Surveyor.lastCrash.file());
+				crash ? Surveyor.lastCrash.file() : null);
 	}
 
 	public static Path folder(Path gameDir) {

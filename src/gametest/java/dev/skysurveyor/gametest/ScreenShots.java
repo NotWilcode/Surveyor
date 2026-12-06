@@ -1144,6 +1144,7 @@ public class ScreenShots implements FabricClientGameTest {
 
 	// every place per badge placement: front (default) at 2, 3, 4, the others at 2
 	private static void badgeShots(ClientGameTestContext context) {
+		chatModCheck(context);
 		for (int scale : SCALES) {
 			setScale(context, scale);
 			context.setScreen(() -> new SettingsScreen(null));
@@ -1171,6 +1172,22 @@ public class ScreenShots implements FabricClientGameTest {
 	}
 
 	// chat w/ badges. prinses line from rec 11-08, the rest made up
+	// a server line through the real hook, another mod that wraps the same call has to see the badge
+	private static void chatModCheck(ClientGameTestContext context) {
+		context.runOnClient(mc -> {
+			OtherChatSeen.last = null;
+			mc.gui.hud.getChat().addServerSystemMessage(prinsesAllChat());
+		});
+		context.waitTicks(2);
+		context.runOnClient(mc -> {
+			String seen = OtherChatSeen.last;
+			if (seen == null || seen.equals(prinsesAllChat().getString()))
+				throw new AssertionError("other chat mod got no badge: " + seen);
+			System.out.println("[shots] other chat mod saw: " + seen);
+			mc.gui.hud.getChat().clearMessages(false);
+		});
+	}
+
 	private static void chatShots(ClientGameTestContext context, String name, int[] scales) {
 		for (int scale : scales) {
 			setScale(context, scale);

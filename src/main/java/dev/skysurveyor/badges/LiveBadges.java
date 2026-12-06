@@ -21,6 +21,7 @@ import java.util.function.Supplier;
 import net.minecraft.ChatFormatting;
 import net.minecraft.data.AtlasIds;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentContents;
 import net.minecraft.network.chat.FontDescription;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.MutableComponent;
@@ -169,8 +170,10 @@ public final class LiveBadges {
 		if (list.isEmpty() || name == null) return name;
 		boolean after = inIsland;
 		List<String> texts = pieces(name).texts();
-		inIsland = island.matches(texts) || after && members.matches(texts);
-		return decorate(name, after && inIsland ? members : tab);
+		boolean member = after && members.matches(texts);
+		// a loaded member has a level, the bare ones after it still count (rec 12-06 visiting)
+		inIsland = island.matches(texts) || member || after && tab.matches(texts);
+		return decorate(name, member ? members : tab);
 	}
 
 	// menu tooltip lines, same list back when theres no badge, else a copy
@@ -217,7 +220,7 @@ public final class LiveBadges {
 
 	private Component find(Component message, NameFinder names) {
 		BadgeList badges = list;
-		if (badges.isEmpty() || !plainText(message)) return message;
+		if (badges.isEmpty()) return message;
 		Pieces pieces = pieces(message);
 		NameFinder.Spot spot = names.find(pieces.texts(), placement.get());
 		if (spot != null) {
@@ -261,18 +264,35 @@ public final class LiveBadges {
 		return rebuild(pieces, List.of(new Badged(spot, holder)));
 	}
 
-	private record Pieces(List<String> texts, List<Style> styles) {
+	// whole = a non text part kept as is (null for text)
+	private record Pieces(List<String> texts, List<Style> styles, List<Component> whole) {
+		void add(String text, Style style, Component part) {
+			texts.add(text);
+			styles.add(style);
+			whole.add(part);
+		}
 	}
 
+	// object replacement char, any symbol works for the emblem slot
+	private static final String PART = "\uFFFC";
+
 	private static Pieces pieces(Component component) {
-		List<Style> styles = new ArrayList<>();
-		List<String> texts = new ArrayList<>();
-		component.visit((style, text) -> {
-			styles.add(style);
-			texts.add(text);
-			return Optional.empty();
-		}, Style.EMPTY);
-		return new Pieces(texts, styles);
+		Pieces out = new Pieces(new ArrayList<>(), new ArrayList<>(), new ArrayList<>());
+		walk(component, Style.EMPTY, out);
+		return out;
+	}
+
+	// like Component.visit, but keeps parts that aren't text (another mods icon or head)
+	private static void walk(Component component, Style parent, Pieces out) {
+		Style style = component.getStyle().applyTo(parent);
+		ComponentContents contents = component.getContents();
+		if (contents instanceof PlainTextContents) {
+			contents.visit((piece, text) -> {
+				out.add(text, piece, null);
+				return Optional.empty();
+			}, style);
+		} else out.add(PART, style, MutableComponent.create(contents).setStyle(style));
+		for (Component sibling : component.getSiblings()) walk(sibling, style, out);
 	}
 
 	// flat copy, every piece keeps its full style (hover, click, colour). badges in text order
@@ -282,6 +302,22 @@ public final class LiveBadges {
 		for (int i = 0; i < pieces.texts().size(); i++) {
 			String text = pieces.texts().get(i);
 			Style style = pieces.styles().get(i);
+			Component whole = pieces.whole().get(i);
+			if (whole != null) {
+				// badge goes before or after the whole part
+				boolean added = false;
+				for (; next < badged.size() && badged.get(next).spot().piece() == i; next++) {
+					NameFinder.Spot spot = badged.get(next).spot();
+					if (spot.at() > 0 && !added) {
+						out.append(whole);
+						added = true;
+					}
+					if (spot.lead()) out.append(badges(badged.get(next).holder())).append(Component.literal(" "));
+					else out.append(Component.literal(" ")).append(badges(badged.get(next).holder()));
+				}
+				if (!added) out.append(whole);
+				continue;
+			}
 			// carry = codes b4 this spot, so each later bit starts w/ the codes it had
 			String carry = "";
 			int from = 0;

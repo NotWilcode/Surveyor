@@ -10,6 +10,7 @@ import java.util.function.Predicate;
 import java.util.function.ToDoubleFunction;
 import java.util.function.ToIntFunction;
 
+import dev.skysurveyor.calc.NumberId;
 import dev.skysurveyor.util.Format;
 
 public sealed interface Setting permits Setting.Choice, Setting.Number, Setting.Toggle, Setting.Action {
@@ -111,6 +112,8 @@ public sealed interface Setting permits Setting.Choice, Setting.Number, Setting.
 
 	record Number(String name, String description, String line, String unit, double min, double max, ToDoubleFunction<Settings> get,
 			BiFunction<Settings, Double, Settings> set, Unused unusedWhen) implements Setting {
+		public static final String COINS = " coins";
+
 		public Number(String name, String description, String line, String unit, double min, double max, ToDoubleFunction<Settings> get,
 				BiFunction<Settings, Double, Settings> set) {
 			this(name, description, line, unit, min, max, get, set, null);
@@ -138,6 +141,11 @@ public sealed interface Setting permits Setting.Choice, Setting.Number, Setting.
 
 		// null = not a number in range. comma ok for eu keyboards
 		public Double parse(String text) {
+			// "750,000" is 750k here, not 750
+			if (COINS.equals(unit)) {
+				Double value = NumberId.coins(text);
+				return value != null && Double.isFinite(value) && value >= min && value <= max ? value : null;
+			}
 			String t = text.strip().replace(',', '.');
 			// plain digits only, parseDouble takes 1d, 1e1, 0x1p1 lol
 			if (!t.matches("\\d+(\\.\\d*)?|\\.\\d+")) return null;

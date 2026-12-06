@@ -61,6 +61,11 @@ public final class LiveSettings {
 		return config == null ? null : config.saveError();
 	}
 
+	// io thread, after the load. false = defaults may stand in for what u picked
+	public boolean readCleanly() {
+		return config != null && config.readCleanly();
+	}
+
 	// io thread
 	public void reloadIfChanged() {
 		if (config != null) config.reloadIfChanged();

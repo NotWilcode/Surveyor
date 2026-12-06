@@ -483,13 +483,16 @@ public class Surveyor implements ClientModInitializer {
 	}
 
 	private int togglePause(CommandContext<FabricClientCommandSource> context) {
-		Boolean paused = JOURNAL.togglePause();
-		if (paused == null) {
+		Boolean manual = JOURNAL.togglePause();
+		if (manual == null) {
 			context.getSource().sendError(Component.literal("[Surveyor] No session running, nothing to pause."));
 			return 0;
 		}
-		context.getSource().sendFeedback(Component.literal(paused ? "§e[Surveyor] Session paused. /sv pause again to go on."
-				: "§a[Surveyor] Session goes on."));
+		String text;
+		if (manual) text = "§e[Surveyor] Session paused. /sv pause again to go on.";
+		else if (JOURNAL.paused()) text = "§e[Surveyor] Your pause is off. Still paused while you stand on the Base Camp spawn.";
+		else text = "§a[Surveyor] Session goes on.";
+		context.getSource().sendFeedback(Component.literal(text));
 		return 1;
 	}
 

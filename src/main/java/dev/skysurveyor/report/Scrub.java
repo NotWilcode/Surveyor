@@ -1,5 +1,8 @@
 package dev.skysurveyor.report;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import com.google.gson.Gson;
@@ -12,14 +15,29 @@ import dev.skysurveyor.recorder.NameMask;
 // every string in a report goes through here. names -> You/PlayerN, no uuids, no home folder name
 public final class Scrub {
 	private static final Pattern UUID = Pattern.compile("(?i)(?<![0-9a-f])(?:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|[0-9a-f]{32})(?![0-9a-f])");
-	// /home/x/, /Users/x/, C:\Users\x\ (also w/ / and escaped \\)
-	private static final Pattern HOME = Pattern.compile("(?i)(/home/|/Users/|[A-Z]:(?:\\\\\\\\|\\\\|/)Users(?:\\\\\\\\|\\\\|/))[^/\\\\\"\\s]+");
+	// /home/x/, /Users/x/, /run/media/x/, /media/x/, C:\Users\x\ (also w/ / and escaped \\). names can have spaces
+	private static final Pattern HOME = Pattern.compile(
+			"(?i)(/home/|/Users/|/run/media/|/media/|[A-Z]:(?:\\\\\\\\|\\\\|/)Users(?:\\\\\\\\|\\\\|/))[^/\\\\\"\\r\\n]+");
+	private static final Pattern ENTITY_NAME = Pattern.compile("\\['([A-Za-z0-9_]{3,16})'/");
 	private static final Gson GSON = ReportParts.GSON;
 
 	private final NameMask names;
 
 	public Scrub(NameMask names) {
 		this.names = names;
+	}
+
+	// ranked names in text lines, before any of them is scrubbed
+	public void learn(List<String> lines) {
+		lines.forEach(names::learn);
+	}
+
+	// crash report players: RemotePlayer['Name'/id, ...]. not online now, so unknown
+	public void learnPlayers(String text) {
+		List<String> found = new ArrayList<>();
+		Matcher matcher = ENTITY_NAME.matcher(text);
+		while (matcher.find()) found.add(matcher.group(1));
+		names.update(null, found);
 	}
 
 	public String line(String text) {

@@ -78,6 +78,8 @@ public final class MathScreen extends BaseOwoScreen<FlowLayout> implements ModSc
 	private FlowLayout indexList;
 	// what the sections were built w/, for a live swap
 	private int inner;
+	private int builtWidth;
+	private int builtHeight;
 	private boolean formula;
 	private LabelComponent copied;
 	// till another cell is picked, rebuilds keep it
@@ -136,6 +138,13 @@ public final class MathScreen extends BaseOwoScreen<FlowLayout> implements ModSc
 		fill();
 	}
 
+	// owo calls build() once, a resize or f11 fills again
+	@Override
+	protected void init() {
+		super.init();
+		if (root != null && (width != builtWidth || height != builtHeight)) rebuild();
+	}
+
 	private void rebuild() {
 		Double offset = scroll == null ? null : scroll.offset();
 		fill();
@@ -143,6 +152,8 @@ public final class MathScreen extends BaseOwoScreen<FlowLayout> implements ModSc
 	}
 
 	private void fill() {
+		builtWidth = width;
+		builtHeight = height;
 		shown = Surveyor.GUIDE.version();
 		root.clearChildren();
 		sections.clear();

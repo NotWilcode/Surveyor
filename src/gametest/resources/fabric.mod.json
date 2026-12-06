@@ -4,6 +4,9 @@
 	"version": "1.0.0",
 	"name": "Surveyor game tests",
 	"environment": "client",
+	"mixins": [
+		"skysurveyor-gametest.mixins.json"
+	],
 	"entrypoints": {
 		"fabric-client-gametest": [
 			"dev.skysurveyor.gametest.ScreenShots"

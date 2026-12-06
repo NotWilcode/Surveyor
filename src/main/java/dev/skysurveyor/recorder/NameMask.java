@@ -125,6 +125,11 @@ public final class NameMask {
 		mask(json);
 	}
 
+	// report text lines, apply(String) alone only knows names already seen
+	public void learn(String text) {
+		if (text != null) learn(new JsonPrimitive(text));
+	}
+
 	private void learn(JsonElement element) {
 		if (element.isJsonObject()) {
 			for (Map.Entry<String, JsonElement> entry : element.getAsJsonObject().entrySet()) learn(entry.getValue());

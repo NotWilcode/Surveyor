@@ -281,6 +281,17 @@ public enum NumberId {
 		return plain(t);
 	}
 
+	// settings coin boxes, same rules as the calculator: "750,000", "500k", "1.4M". null = not coins
+	public static Double coins(String text) {
+		String t = commas(text.strip().toLowerCase(Locale.ROOT).replace(" ", ""));
+		if (t == null || t.isEmpty()) return null;
+		try {
+			return parseCoins(t);
+		} catch (NumberFormatException e) {
+			return null;
+		}
+	}
+
 	private static Double parseCoins(String t) {
 		double factor = 1;
 		if (t.endsWith("b")) factor = 1e9;

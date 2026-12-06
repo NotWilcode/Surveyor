@@ -60,6 +60,8 @@ public final class ReportZip {
 			String log = tail(gameDir.resolve("logs").resolve("latest.log"));
 			if (log != null) put(out, "log.txt", String.join("\n", ReportLog.filter(log).stream().map(scrub::line).toList()) + "\n");
 			String crashText = crash == null ? null : read(crash);
+			// level section names other players
+			if (crashText != null) scrub.learnPlayers(crashText);
 			if (crashText != null) put(out, "crash.txt", String.join("\n", crashText.lines().map(scrub::line).toList()) + "\n");
 			for (ReportRecordings.Recording recording : recordings) {
 				out.putNextEntry(new ZipEntry(DataFolder.LOGS + "/" + recording.name()));

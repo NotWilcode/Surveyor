@@ -61,7 +61,11 @@ public final class ReportScreen extends BaseOwoScreen<FlowLayout> implements Mod
 	private ButtonComponent copy;
 	private final Map<String, UIComponent> sectionLabels = new LinkedHashMap<>();
 	// client thread only
-	private int version;
+	// read on the io thread too, a stale build is skipped there
+	private volatile int version;
+	// the fetch this screen asked for, gathered again once it lands
+	private boolean waitingPrices = true;
+	private int pricesAt;
 	private LiveReport.Built built;
 	private int builtVersion = -1;
 	private Path zip;
@@ -77,6 +81,7 @@ public final class ReportScreen extends BaseOwoScreen<FlowLayout> implements Mod
 	public ReportScreen(Screen parent) {
 		super(Component.literal("Surveyor Report"));
 		this.parent = parent;
+		pricesAt = Surveyor.MONEY.changes();
 		Surveyor.MONEY.refresh();
 	}
 
@@ -124,6 +129,14 @@ public final class ReportScreen extends BaseOwoScreen<FlowLayout> implements Mod
 		if (noteChangedAt >= 0 && ticks - noteChangedAt >= NOTE_WAIT) {
 			noteChangedAt = -1;
 			change(options.withNote(typedNote));
+		}
+		// 1st gather ran on the old prices, checks said not fetched
+		if (waitingPrices && root != null && !Surveyor.MONEY.refreshing()) {
+			waitingPrices = false;
+			if (Surveyor.MONEY.changes() != pricesAt) {
+				copied = false;
+				rebuildReport();
+			}
 		}
 	}
 
@@ -405,6 +418,8 @@ public final class ReportScreen extends BaseOwoScreen<FlowLayout> implements Mod
 		}
 		Path folder = DataFolder.in(minecraft.gameDirectory.toPath());
 		Surveyor.MONEY.run(() -> {
+			// a newer one is queued, dont hold up config saves w/ this one
+			if (asked != version) return;
 			LiveReport.Built made = Guard.get("report build", () -> LiveReport.build(gathered, folder), () -> null);
 			minecraft.execute(() -> Guard.run("report shown", () -> {
 				if (asked != version || made == null) return;

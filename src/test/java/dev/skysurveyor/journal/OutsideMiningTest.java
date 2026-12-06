@@ -236,6 +236,20 @@ class OutsideMiningTest {
 		assertEquals(Map.of("Rough Jade Gemstone", 2_000L), mining.getLast().items());
 	}
 
+	// counts made up: same for mob drops w/o mining in the window
+	@Test
+	void compactedDropsWithoutMiningArentShort() {
+		hit(0);
+		sacks(30_000, 10, item("Rough Jade Gemstone", 4_000));
+		assertEquals(0, mining.size());
+		hit(50_000);
+		event(60_000, new SacksChanged(30, List.of(item("Rough Jade Gemstone", 160), item("Flawed Jade Gemstone", 50)),
+				List.of(item("Rough Jade Gemstone", 4_000)), 0, 0));
+		hit(80_000);
+		sacks(90_000, 30, item("Rough Jade Gemstone", 2_000));
+		assertEquals(Map.of("Rough Jade Gemstone", 2_000L), mining.getLast().items());
+	}
+
 	// rec 6 at 0:01.8 + 0:37.4: compacted glacite off, 27 short in the 1st off the 2nd
 	@Test
 	void compactionInSacksIsntCountedTwice() {
