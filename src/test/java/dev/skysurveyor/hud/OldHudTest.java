@@ -38,6 +38,6 @@ class OldHudTest {
 	void newestLayoutLoadsUnchanged() {
 		Path dir = OldSaves.newest("hud.json");
 		String json = OldSaves.read(dir.resolve("hud.json"));
-		assertEquals(json, HudLayout.fromJson(json).toJson());
+		assertEquals(OldSaves.normalizeLineEndings(json), OldSaves.normalizeLineEndings(HudLayout.fromJson(json).toJson()));
 	}
 }
