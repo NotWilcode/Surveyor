@@ -70,6 +70,26 @@ class EntryTitleTest {
 	}
 
 	@Test
+	void verdictArrivalRefreshesTitle() {
+		boolean[] ready = {false};
+		EntryTitle withVerdict = new EntryTitle(ShaftNames.defaults(), FossilSpots.defaults()::has,
+				shaft -> ready[0] ? "§cSkip" : null);
+		ShaftTracker live = new ShaftTracker(TextPatterns.defaults(), event -> withVerdict.onEvent(event, now));
+		live.onWorldChange(0);
+		at(0);
+		live.onScoreboard(now, SCOREBOARD);
+		withVerdict.text(now, 2.5);
+		at(1_000);
+		live.onTabList(now, TAB);
+		withVerdict.text(now, 2.5);
+		at(2_000);
+		ready[0] = true;
+		assertEquals("§cSkip", withVerdict.text(now, 2.5).lines().getLast());
+		assertNotNull(withVerdict.text(4_000, 2.5), "the new verdict gets its own display time");
+		assertNull(withVerdict.text(4_501, 2.5));
+	}
+
+	@Test
 	void staysAfterTheLastChangeThenIsDone() {
 		tracker.onWorldChange(0);
 		tracker.onScoreboard(0, SCOREBOARD);

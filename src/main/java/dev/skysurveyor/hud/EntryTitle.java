@@ -33,6 +33,7 @@ public final class EntryTitle {
 	private long shownAt;
 	private long changedAt;
 	private List<String> lastLines;
+	private boolean lastVerdictShown;
 
 	public EntryTitle(ShaftNames names, Predicate<String> hasFossil) {
 		this(names, hasFossil, shaft -> null);
@@ -51,6 +52,7 @@ public final class EntryTitle {
 				shownAt = now;
 				changedAt = now;
 				lastLines = null;
+				lastVerdictShown = false;
 			}
 			case ShaftLeft left -> shaft = null;
 			default -> {
@@ -62,10 +64,13 @@ public final class EntryTitle {
 	public Text text(long now, double seconds) {
 		if (shaft == null || shaft.id() == null) return null;
 		List<String> lines = lines(shaft);
+		String verdictLine = corpses(shaft.corpses()) == null ? null : verdict.apply(shaft);
 		// w/o verdict, a price refresh isnt news
-		if (!lines.equals(lastLines)) {
+		boolean verdictShown = verdictLine != null;
+		if (!lines.equals(lastLines) || verdictShown != lastVerdictShown) {
 			if (lastLines != null) changedAt = now;
 			lastLines = lines;
+			lastVerdictShown = verdictShown;
 		}
 		long left = Math.round(seconds * 1000) - (now - changedAt);
 		if (left <= 0) {
@@ -74,11 +79,9 @@ public final class EntryTitle {
 		}
 		float in = Math.min(1, (now - shownAt) / (float) FADE_IN_MILLIS);
 		float out = Math.min(1, left / (float) FADE_OUT_MILLIS);
-		// once the corpses are known, the lapis decide it
-		String line = corpses(shaft.corpses()) == null ? null : verdict.apply(shaft);
-		if (line != null) {
+		if (verdictLine != null) {
 			lines = new ArrayList<>(lines);
-			lines.add(line);
+			lines.add(verdictLine);
 		}
 		return new Text(title(shaft), lines, Math.max(0, Math.min(in, out)));
 	}

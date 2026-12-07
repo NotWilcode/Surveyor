@@ -52,7 +52,7 @@ Saves every shaft automatically:
 - mined gems, from your Sacks
 - spawn time: mining time in the Dwarven Mines until "WOW!" (breaks count as 40 s max)
 - mining efficiency per shaft, with blocks broken, ticks a block, boost and setup time
-- title on entry: shaft type, corpses, fossil and Mayhem buff
+- title on entry: shaft type, corpses, fossil, Mayhem buff and the Mine/Your call/Skip verdict
 - fossil waypoint: a box around the shaft's fossil
 - chat summary after each shaft
 
