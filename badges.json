@@ -16,6 +16,11 @@
       "uuid": "d5360749-ba74-4133-991c-a71889510fb1",
       "name": "Loomi64",
       "roles": ["contributor"]
+    },
+    {
+      "uuid": "fc6e1b11-772b-46e5-b9e7-d8e205035306",
+      "name": "DefinetlyNotRay",
+      "roles": ["contributor"]
     }
   ]
 }
