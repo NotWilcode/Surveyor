@@ -165,7 +165,12 @@ public final class SettingsList {
 									"A box around the fossil, seen through walls, with its distance.", "No fossil waypoints.",
 									s -> s.waypoints().isFossil(), (s, v) -> s.withWaypoints(s.waypoints().withFossil(v)), null,
 									new Setting.Swatch("Waypoint colour", s -> s.waypoints().colorRgb(),
-											(s, v) -> s.withWaypoints(s.waypoints().withColor(v)))))),
+											(s, v) -> s.withWaypoints(s.waypoints().withColor(v)))),
+							new Toggle("Corpse waypoints", "Shows possible corpse locations for the current shaft and uses note-block ping "
+									+ "timing to highlight the likely location, seen through walls.",
+									"Possible corpse locations for this shaft.", "No corpse waypoints.",
+									s -> s.waypoints().isCorpseWaypoints(),
+									(s, v) -> s.withWaypoints(s.waypoints().withCorpseWaypoints(v))))),
 					new Section("Leaving", List.of(
 							new Choice<>("Shaft summary", "What you see when you leave a shaft. The journal saves the shaft either way.", List.of(
 									new Option<>(Show.TOAST, "Toast", "A short card for a few seconds."),

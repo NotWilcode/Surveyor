@@ -57,12 +57,14 @@ public abstract class ClientPacketListenerMixin {
 	private void skysurveyor$onSound(ClientboundSoundPacket packet, CallbackInfo ci) {
 		Guard.run("recorder sound", () -> Surveyor.RECORDER.onSound(packet.getSound(), packet.getSource(), packet.getX(), packet.getY(),
 				packet.getZ(), packet.getVolume(), packet.getPitch(), null));
+		Guard.run("corpse ping sound", () -> Surveyor.CORPSE_PINGS.onSound(packet.getSound(), packet.getPitch()));
 	}
 
 	@Inject(method = "handleSoundEntityEvent", require = 0, at = @At(value = "INVOKE", target = ENSURE_THREAD, shift = At.Shift.AFTER))
 	private void skysurveyor$onEntitySound(ClientboundSoundEntityPacket packet, CallbackInfo ci) {
 		Guard.run("recorder sound", () -> Surveyor.RECORDER.onSound(packet.getSound(), packet.getSource(), 0, 0, 0, packet.getVolume(),
 				packet.getPitch(), packet.getId()));
+		Guard.run("corpse ping sound", () -> Surveyor.CORPSE_PINGS.onSound(packet.getSound(), packet.getPitch()));
 	}
 
 	@Inject(method = "handleBlockChangedAck", require = 0, at = @At(value = "INVOKE", target = ENSURE_THREAD, shift = At.Shift.AFTER))

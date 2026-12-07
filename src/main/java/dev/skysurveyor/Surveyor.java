@@ -46,12 +46,14 @@ import dev.skysurveyor.debug.EventFile;
 import dev.skysurveyor.debug.EventLog;
 import dev.skysurveyor.debug.LiveChecks;
 import dev.skysurveyor.debug.PatternOverrides;
+import dev.skysurveyor.detection.CorpsePingTracker;
 import dev.skysurveyor.detection.EventText;
 import dev.skysurveyor.detection.LiveTracker;
 import dev.skysurveyor.detection.ShaftEvent;
 import dev.skysurveyor.detection.TextPatterns;
 import dev.skysurveyor.effects.Consumable;
 import dev.skysurveyor.effects.LiveEffects;
+import dev.skysurveyor.hud.CorpseWaypointRenderer;
 import dev.skysurveyor.hud.EditHudScreen;
 import dev.skysurveyor.hud.EntryTitleOverlay;
 import dev.skysurveyor.hud.FossilWaypointRenderer;
@@ -93,6 +95,7 @@ public class Surveyor implements ClientModInitializer {
 
 	public static final ShaftRecorder RECORDER = new ShaftRecorder();
 	public static final LiveTracker TRACKER = new LiveTracker();
+	public static final CorpsePingTracker CORPSE_PINGS = new CorpsePingTracker(TRACKER::currentShaft);
 	public static final LiveSettings SETTINGS = new LiveSettings();
 	public static final LiveMoney MONEY = new LiveMoney(SETTINGS);
 	public static final LiveJournal JOURNAL = new LiveJournal(TRACKER::inMiningArea, MONEY, SETTINGS);
@@ -105,6 +108,8 @@ public class Surveyor implements ClientModInitializer {
 	private static final EntryTitleOverlay ENTRY_TITLE = new EntryTitleOverlay(() -> SETTINGS.get().entryTitle());
 	private static final FossilWaypointRenderer FOSSIL_WAYPOINT = new FossilWaypointRenderer(TRACKER::currentShaft,
 			() -> SETTINGS.get().waypoints());
+	private static final CorpseWaypointRenderer CORPSE_WAYPOINT = new CorpseWaypointRenderer(
+			TRACKER::currentShaft, () -> SETTINGS.get().waypoints(), CORPSE_PINGS);
 	public static final EventLog EVENT_LOG = new EventLog();
 	public static final LiveChecks CHECKS = new LiveChecks();
 	public static final LiveGear GEAR = new LiveGear();
@@ -144,6 +149,7 @@ public class Surveyor implements ClientModInitializer {
 		// every hook guarded, a throw crashes or disconnects
 		ClientTickEvents.END_CLIENT_TICK.register(client -> Guard.run("recorder tick", () -> RECORDER.onTick(client)));
 		ClientTickEvents.END_CLIENT_TICK.register(client -> Guard.run("tracker tick", () -> TRACKER.onTick(client)));
+		ClientTickEvents.END_CLIENT_TICK.register(client -> Guard.run("corpse ping tick", () -> CORPSE_PINGS.tick(client)));
 		ClientTickEvents.END_CLIENT_TICK.register(client -> Guard.run("block watch tick", () -> {
 			BLOCKS.onTick(client);
 			if (BLOCKS.holding()) JOURNAL.onStillMining();
@@ -216,6 +222,7 @@ public class Surveyor implements ClientModInitializer {
 		}));
 		ClientTickEvents.END_CLIENT_TICK.register(client -> Guard.run("fossil waypoint tick", () -> FOSSIL_WAYPOINT.tick(client)));
 		LevelRenderEvents.BEFORE_GIZMOS.register(context -> Guard.run("fossil waypoint", FOSSIL_WAYPOINT::render));
+		LevelRenderEvents.BEFORE_GIZMOS.register(context -> Guard.run("corpse waypoint", CORPSE_WAYPOINT::render));
 		HudElementRegistry.attachElementAfter(VanillaHudElements.TITLE_AND_SUBTITLE, Identifier.fromNamespaceAndPath(MOD_ID, "entry_title"),
 				(graphics, delta) -> Guard.run("entry title render", () -> ENTRY_TITLE.render(graphics, delta)));
 		HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, Identifier.fromNamespaceAndPath(MOD_ID, "debug"),
