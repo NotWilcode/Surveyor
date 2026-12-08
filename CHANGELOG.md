@@ -5,48 +5,56 @@
 ## 0.29.0 (2026-12-08)
 
 ### Features
-- Christmas look for HUD boxes: Snowfall (deep snow, icicles, a little tree) or Garland (pine garland, a bow and presents), with a snowy village along the bottom.
+
+#### Christmas look
+- Snowfall (deep snow, icicles, a little tree) or Garland (pine garland, a bow and presents) on your HUD boxes and the scoreboard sidebar, with a snowy village along the bottom.
 - A snowman on your boxes. He hops, jumps between boxes, waves and throws snowballs.
 - Falling snow, Light or Heavy.
-- The Christmas look on the scoreboard sidebar too.
 - Looks settings page: Christmas look (Auto in December, On, Off), Style, Colour, Falling snow, Snowman moves, Opacity, HUD boxes, Scoreboard.
-- Right-drag over sessions on the Overview to add them up: a panel against all time, Coins / h per session and Stats for just those sessions. Ctrl-click and Shift-click work too, a day row picks its day, right-click clears, Ctrl+A picks all.
+
+#### Journal
+- Right-drag over sessions on the Overview to add them up: a panel against all time, Coins / h per session and Stats for just those sessions. Ctrl-click, Shift-click and day rows pick too, right-click clears, Ctrl+A picks all.
 - Right-drag over shafts in a session to add them up against the rest of the session, each shaft with the time since the one before. Exclude or count them all at once.
 - Archive sessions from the picked sessions panel or a session's own screen: they leave the list, day totals, Stats, personal bests and the HUD, with Undo right after and Show archived to bring them back. Nothing is deleted.
-- Right-click a shaft in the journal to leave it out of your coins, right-click again to count it. Also a button in the shaft's details.
-- Excluded shafts stay in the list greyed out, with their own coins.
-- Coins, Coins / h, Stats, HUD money lines, Drops and coin personal bests leave excluded shafts and their time out.
-- Quick calculator: `/sv calc` or a hotkey, sums with your HUD values like `shaft_powder / shafts`, Bazaar prices with `"Fine Jade Gemstone" * 64`, with buttons.
-- Pickaxe ability line for the HUD: cooldown, Mining Speed Boost's active time, and how long it's been ready while you mine.
-- Sound and title when your pickaxe ability is ready and you're mining (Settings, Mining).
+- Right-click a shaft to leave it out of your coins, right-click again to count it. Also a button in the shaft's details.
+- Excluded shafts stay in the list greyed out, with their own coins. Coins, Coins / h, Stats, HUD money lines, Drops and coin personal bests leave them and their time out.
+- Pick and order the columns of the Overview and the session table: right-click a column title, or drag the titles.
+- Pick and order the Session card's numbers: right-click the card.
+- Shaft columns you can add: Exit, Mayhem, Cold, Pristine, Scrap, Blocks, In boost. Campfire is one you add now.
+- Overview columns you can add: Mined, Coins / shaft.
+- Session numbers you can add: Shafts mined, Fastest spawn, Time inside, Lapis looted, Pristine procs, Coins / shaft.
+- Pristine row under Corpses looted on the Stats tab.
+- `/sv session pause` pauses your session (`/sv pause` still works).
+
+#### Alerts
+- Sound and title when your pickaxe ability is ready and you're mining.
 - Hold your boost: once a boost used now wouldn't be back before you freeze, a ready one reads Hold for spawn on the HUD and a title shows.
 - Alert when your shaft pity stops going up while you mine in the Glacite Tunnels, with a preview in Settings.
-- Deployable HUD line: time left on your Will-o'-wisp or lantern. Add it to a box with Add line, new Consumables boxes have it.
 - Title and sound when your Will-o'-wisp or lantern runs out while you mine in a shaft.
 - Title when you mine gemstones, Tungsten or Umber in a shaft for 3s with no Will-o'-wisp or lantern out, once per shaft.
 - Title and sound when a Pristine Potato, Filet O' Fortune, Cold Resistance potion or Fiesta Flask runs out, in the Dwarven Mines, Glacite Tunnels and shafts.
-- Pick a sound and volume for each alert from the speaker button in Mining settings, or use your own .ogg files from the sounds folder.
+- Pick a sound and volume for each alert with the speaker button in Mining settings, or use your own .ogg files from the sounds folder.
 - Edit what each alert title says in the settings panel on the right, with colour codes.
-- Right-click a column title in a session or on the Overview to pick and order its columns, or drag the titles.
-- Right-click the Session card to pick and order its numbers.
-- Shaft columns you can add: Exit, Mayhem, Cold, Pristine, Scrap, Blocks, In boost. Campfire is one you add now.
-- Session numbers you can add: Shafts mined, Fastest spawn, Time inside, Lapis looted, Pristine procs, Coins / shaft.
-- Overview columns you can add: Mined, Coins / shaft.
-- Pristine row under Corpses looted on the Stats tab.
-- `/sv session pause` pauses your session (`/sv pause` still works).
-- HUD note when the Pickaxe Ability widget is off in /tab.
+
+#### HUD
+- Pickaxe ability line: cooldown, Mining Speed Boost's active time, and how long it's been ready while you mine.
+- Note when the Pickaxe Ability widget is off in /tab.
+- Deployable line: time left on your Will-o'-wisp or lantern. Add it with Add line, new Consumables boxes have it.
+
+#### Quick calculator
+- `/sv calc` or a hotkey: sums with your HUD values like `shaft_powder / shafts`, Bazaar prices with `"Fine Jade Gemstone" * 64`, and buttons to click.
 
 ### Changes
 - Session numbers sit in the right panel instead of the boxes on top. Click a shaft again or press Esc to see the session.
-- HUD Corpses line per type, like the journal: `1/2 L 1/1 T`.
 - Group by day is off by default.
+- Session Coins hover no longer shows Per shaft.
+- Coins / h record needs 5 shafts that aren't excluded.
+- HUD all-time Coins, Outside coins and Drops now match the Stats tab.
+- HUD Coins per shaft leaves shafts without a price out, like Stats.
+- HUD Corpses line per type, like the journal: `1/2 L 1/1 T`.
 - A pause ends by itself when you start mining or enter a shaft.
 - Keys and campfires set to Don't count now covers the Skeleton Key too.
 - The entry title says when Mine or skip is still waiting for your first mined shaft.
-- HUD all-time Coins, Outside coins and Drops now match the Stats tab.
-- HUD Coins per shaft leaves shafts without a price out, like Stats.
-- Coins / h record needs 5 shafts that aren't excluded.
-- Session Coins hover no longer shows Per shaft.
 - Shorter setting texts, details behind an info icon.
 - Fewer hint lines across the screens.
 
