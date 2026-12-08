@@ -39,6 +39,8 @@ class OldConfigTest {
 			ConfigFile config = new ConfigFile(tmp);
 			config.reloadIfChanged();
 			assertEquals(before, Files.readString(file), "loading never rewrites it");
+			// no layout in any old file: panel.1s tables and card
+			assertEquals(JournalLayout.DEFAULTS, config.get().journalLayout(), "old file = default layout");
 			OldSaves.assertKept(old.get("money"), new Gson().toJsonTree(config.get().money()), "money", Map.of());
 
 			boolean byDay = !byDay(config);
@@ -65,6 +67,18 @@ class OldConfigTest {
 			again.reloadIfChanged();
 			assertEquals(changed, again.get().money(), "money comes back");
 			assertEquals(byDay, byDay(again));
+
+			// a layout adds its own key and nothing else, reset takes it out
+			JsonObject beforeLayout = JsonParser.parseString(Files.readString(file)).getAsJsonObject();
+			JournalLayout layout = JournalLayout.DEFAULTS.withShafts(List.of("shaft", "coins", "exit"));
+			config.save(ConfigSection.JOURNAL_LAYOUT, JournalLayout.DEFAULTS, layout);
+			JsonObject withLayout = JsonParser.parseString(Files.readString(file)).getAsJsonObject();
+			OldSaves.assertKept(beforeLayout, withLayout, "config", Map.of());
+			ConfigFile laidOut = new ConfigFile(tmp);
+			laidOut.reloadIfChanged();
+			assertEquals(layout, laidOut.get().journalLayout(), "layout comes back");
+			config.save(ConfigSection.JOURNAL_LAYOUT, layout, JournalLayout.DEFAULTS);
+			assertEquals(beforeLayout, JsonParser.parseString(Files.readString(file)).getAsJsonObject(), "reset = the file as it was");
 		}));
 	}
 
@@ -259,7 +273,7 @@ class OldConfigTest {
 		assertFalse(summary.has("style"));
 	}
 
-	// a new install's file. auto-record on + 7 days since 0.28.0 (reports). 0.22.0-alpha.15 first start, key order + layout. new at the end: metalTier 0.23.0, ownMetal 0.24.0, charts 0.24.0-alpha.12, dev 0.26.0-alpha.3, entryTitle alpha.23, waypoints alpha.24, statsRange 0.27.0-alpha.39, pauseAtSpawn 0.28.0-alpha.7
+	// a new install's file. auto-record on + 7 days since 0.28.0 (reports). 0.22.0-alpha.15 first start, key order + layout. new at the end: metalTier 0.23.0, ownMetal 0.24.0, charts 0.24.0-alpha.12, dev 0.26.0-alpha.3, entryTitle alpha.23, waypoints alpha.24, statsRange 0.27.0-alpha.39, pauseAtSpawn 0.28.0-alpha.7, effectAlert 0.28.4-alpha.2, deployableAlert alpha.3, holdBoostAlert 0.29.0-alpha.2, sounds alpha.3, readyTitle alpha.11, looks 0.29.0-christmas.1
 	@Test
 	void newFileLooksTheSame(@TempDir Path tmp) throws Exception {
 		new ConfigFile(tmp).reloadIfChanged();
@@ -276,7 +290,7 @@ class OldConfigTest {
 				    "ownMetal": "insta_buy"
 				  },
 				  "journal": {
-				    "byDay": true,
+				    "byDay": false,
 				    "spawnChart": "bars",
 				    "coinChart": "bars",
 				    "statsRange": "all_time",
@@ -306,6 +320,36 @@ class OldConfigTest {
 				  },
 				  "badges": {
 				    "placement": "front"
+				  },
+				  "mining": {
+				    "readySound": true,
+				    "pityAlert": true,
+				    "effectAlert": true,
+				    "deployableAlert": true,
+				    "holdBoostAlert": true,
+				    "readyTitle": true
+				  },
+				  "sounds": {
+				    "ready": "pling",
+				    "readyVolume": 80,
+				    "hold": "bass",
+				    "holdVolume": 80,
+				    "pity": "bass",
+				    "pityVolume": 80,
+				    "effect": "bass",
+				    "effectVolume": 80,
+				    "deployable": "bass",
+				    "deployableVolume": 80
+				  },
+				  "looks": {
+				    "look": "auto",
+				    "style": "snowfall",
+				    "accent": "red",
+				    "snow": "light",
+				    "moves": true,
+				    "opacity": 85,
+				    "hud": true,
+				    "board": true
 				  }
 				}""", Files.readString(tmp.resolve("config.json")));
 	}
@@ -475,6 +519,63 @@ class OldConfigTest {
 		assertFalse(reloaded.get().journal().byDay());
 	}
 
+	// mining as 0.28.2-alpha.2 to 0.28.3-alpha.1 wrote it, no pityAlert yet. no real file has it (only changed keys)
+	@Test
+	void miningWithoutPityAlert(@TempDir Path tmp) throws Exception {
+		Path file = tmp.resolve("config.json");
+		String before = "{\n  \"mining\": {\n    \"readySound\": false\n  }\n}";
+		Files.writeString(file, before);
+		ConfigFile config = new ConfigFile(tmp);
+		config.reloadIfChanged();
+		assertEquals(before, Files.readString(file), "loading never rewrites it");
+		MiningSettings mining = config.get().mining();
+		assertFalse(mining.isReadySound());
+		assertTrue(mining.isPityAlert());
+		config.save(ConfigSection.MINING, mining, mining.withPityAlert(false));
+		ConfigFile reloaded = new ConfigFile(tmp);
+		reloaded.reloadIfChanged();
+		assertFalse(reloaded.get().mining().isReadySound(), "ready sound kept");
+		assertFalse(reloaded.get().mining().isPityAlert());
+	}
+
+	// mining as 0.28.4-alpha.2 wrote it, no deployableAlert yet
+	@Test
+	void miningWithoutDeployableAlert(@TempDir Path tmp) throws Exception {
+		Path file = tmp.resolve("config.json");
+		String before = "{\n  \"mining\": {\n    \"readySound\": true,\n    \"pityAlert\": true,\n    \"effectAlert\": false\n  }\n}";
+		Files.writeString(file, before);
+		ConfigFile config = new ConfigFile(tmp);
+		config.reloadIfChanged();
+		assertEquals(before, Files.readString(file), "loading never rewrites it");
+		MiningSettings mining = config.get().mining();
+		assertFalse(mining.isEffectAlert());
+		assertTrue(mining.isDeployableAlert());
+		config.save(ConfigSection.MINING, mining, mining.withDeployableAlert(false));
+		ConfigFile reloaded = new ConfigFile(tmp);
+		reloaded.reloadIfChanged();
+		assertFalse(reloaded.get().mining().isEffectAlert(), "effect kept");
+		assertFalse(reloaded.get().mining().isDeployableAlert());
+	}
+
+	// mining as 0.28.3-alpha.2 to 0.28.4-alpha.1 wrote it, no effectAlert yet
+	@Test
+	void miningWithoutEffectAlert(@TempDir Path tmp) throws Exception {
+		Path file = tmp.resolve("config.json");
+		String before = "{\n  \"mining\": {\n    \"pityAlert\": false\n  }\n}";
+		Files.writeString(file, before);
+		ConfigFile config = new ConfigFile(tmp);
+		config.reloadIfChanged();
+		assertEquals(before, Files.readString(file), "loading never rewrites it");
+		MiningSettings mining = config.get().mining();
+		assertFalse(mining.isPityAlert());
+		assertTrue(mining.isEffectAlert());
+		config.save(ConfigSection.MINING, mining, mining.withEffectAlert(false));
+		ConfigFile reloaded = new ConfigFile(tmp);
+		reloaded.reloadIfChanged();
+		assertFalse(reloaded.get().mining().isPityAlert(), "pity kept");
+		assertFalse(reloaded.get().mining().isEffectAlert());
+	}
+
 	// a section gson cant read keeps its last values, the others still load
 	@Test
 	void brokenMoneyStillLoadsJournalAndSummary(@TempDir Path tmp) throws Exception {
@@ -507,10 +608,10 @@ class OldConfigTest {
 		for (String journal : new String[] {"5", "[]", "null", "{}", "{\"byDay\": null}", "{\"byDay\": []}", "{\"byDay\": {}}"}) {
 			Files.writeString(file, "{\"journal\": " + journal + ", \"summary\": {\"show\": \"chat\"}}");
 			Files.setLastModifiedTime(file, FileTime.fromMillis(time += 1_000));
-			config.set(ConfigSection.JOURNAL, JournalSettings.DEFAULTS.withByDay(false));
+			config.set(ConfigSection.JOURNAL, JournalSettings.DEFAULTS.withByDay(true));
 			config.set(ConfigSection.SUMMARY, SummarySettings.DEFAULTS);
 			config.reloadIfChanged();
-			assertTrue(byDay(config), journal);
+			assertFalse(byDay(config), journal);
 			assertEquals(SummarySettings.Show.CHAT, config.get().summary().show(), journal);
 		}
 		for (String off : new String[] {"1", "\"yes\"", "false"}) {

@@ -3,11 +3,15 @@ package dev.skysurveyor.gametest;
 import java.lang.reflect.Field;
 import java.nio.file.Path;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.Comparator;
+import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -58,6 +62,8 @@ import org.lwjgl.glfw.GLFW;
 import dev.skysurveyor.Surveyor;
 import dev.skysurveyor.data.ShaftNames;
 import dev.skysurveyor.debug.CrashPickup;
+import dev.skysurveyor.deployable.DeployableAlert;
+import dev.skysurveyor.effects.Consumable;
 import dev.skysurveyor.hud.EditHudScreen;
 import dev.skysurveyor.hud.HudLayout;
 import dev.skysurveyor.hud.HudRenderer;
@@ -67,24 +73,36 @@ import dev.skysurveyor.journal.JournalEntry;
 import dev.skysurveyor.journal.JournalStats;
 import dev.skysurveyor.journal.JournalStats.SessionSummary;
 import dev.skysurveyor.journal.ToastText;
+import dev.skysurveyor.looks.LiveLooks;
 import dev.skysurveyor.recorder.MarkKey;
 import dev.skysurveyor.screen.HoverFlow;
 import dev.skysurveyor.screen.JournalScreen;
+import dev.skysurveyor.screen.QuickCalcScreen;
 import dev.skysurveyor.screen.SettingsScreen;
 import dev.skysurveyor.screen.Switch;
 import dev.skysurveyor.settings.BadgeSettings;
 import dev.skysurveyor.settings.BadgeSettings.Placement;
+import dev.skysurveyor.settings.JournalLayout;
+import dev.skysurveyor.settings.LooksSettings;
 import dev.skysurveyor.settings.SummarySettings;
+import dev.skysurveyor.util.Format;
 import dev.skysurveyor.util.Guard;
 
 public class ScreenShots implements FabricClientGameTest {
 	// 1080p at scale 2, 3, 4 (nick's rule)
-	private static final int[] SCALES = {2, 3, 4};
+	// -Pshots=settings,hud: only those groups, unset = all
+	private static final List<String> GROUPS = List.of("journal", "stats", "guide", "settings", "hud", "overlays", "badges", "report", "controls",
+			"looks");
+	private static final Set<String> SHOTS = groups();
+	// -Pscales=2: only those gui scales
+	private static final int[] SCALES = scales();
 	// … = starts w/
 	private static final String STARTING = "Starting values until…";
 	// same as the journal's
 	private static final DateTimeFormatter CLOCK = DateTimeFormatter.ofPattern("HH:mm", Locale.ROOT);
 	private static final DateTimeFormatter DAY = DateTimeFormatter.ofPattern("MMM d", Locale.ENGLISH);
+	private static final LocalDate CHRISTMAS = LocalDate.of(2026, 12, 24);
+	private static final LocalDate NOT_DECEMBER = LocalDate.of(2026, 11, 20);
 	// data dependent shots that found nothing, logged at the end
 	private static final List<String> SKIPPED = new ArrayList<>();
 
@@ -95,6 +113,8 @@ public class ScreenShots implements FabricClientGameTest {
 
 	@Override
 	public void runTest(ClientGameTestContext context) {
+		// not december, so the other shots stay as they were. looks shots set the 24th
+		LiveLooks.today = () -> NOT_DECEMBER;
 		context.getInput().resizeWindow(1920, 1080);
 		// item icons need a world
 		try (TestSingleplayerContext world = context.worldBuilder().create()) {
@@ -102,6 +122,21 @@ public class ScreenShots implements FabricClientGameTest {
 			parkCursor(context);
 			if (Boolean.getBoolean("skysurveyor.badges")) {
 				badgeShots(context);
+				logSkipped();
+				return;
+			}
+			if (Boolean.getBoolean("skysurveyor.pity")) {
+				pityShots(context);
+				logSkipped();
+				return;
+			}
+			if (Boolean.getBoolean("skysurveyor.picked")) {
+				pickedShots(context);
+				logSkipped();
+				return;
+			}
+			if (Boolean.getBoolean("skysurveyor.calc")) {
+				calcShots(context);
 				logSkipped();
 				return;
 			}
@@ -124,243 +159,363 @@ public class ScreenShots implements FabricClientGameTest {
 			for (int scale : SCALES) {
 				setScale(context, scale);
 				Surveyor.MONEY.refresh();
-				context.setScreen(JournalScreen::new);
-				context.waitTicks(20);
-				context.takeScreenshot("journal-scale" + scale);
-
-				// session w/ the most shafts
-				if (biggest == null) biggest = clock(biggestSession(context).start());
-				click(context, label(biggest), "session " + biggest);
-				context.waitTicks(10);
-				context.takeScreenshot("session-scale" + scale);
-
-				clickButton(context, "Stats");
-				context.waitTicks(10);
-				context.takeScreenshot("stats-scale" + scale);
-				// the longest pb names, below the fold at scale 4. no hover, its tip covers the rows
-				if (has(context, label("Vanguard drystreak"))) {
-					reveal(context, label("Vanguard drystreak"), "last pb row");
-					parkCursor(context);
-					context.waitTicks(5);
-					context.takeScreenshot("stats-pb-list-scale" + scale);
-				} else {
-					skip("stats-pb-list-scale" + scale);
-				}
-				// pb list in edit mode + the builder
-				click(context, button("Edit"), "Edit");
-				context.waitTicks(10);
-				context.takeScreenshot("stats-pb-edit-scale" + scale);
-				click(context, button("+ Add PB"), "+ Add PB");
-				context.waitTicks(10);
-				context.takeScreenshot("stats-pb-new-scale" + scale);
-				clickButton(context, "Cancel");
-				context.waitTicks(5);
-				click(context, button("Done"), "Done");
-				context.waitTicks(10);
-
-				clickButton(context, "Calculator (WIP)");
-				context.waitTicks(10);
-				context.takeScreenshot("guide-scale" + scale);
-				if (scale == 2) {
-					maybeHover(context, label("A campfire never pays at your numbers"), "guide-campfire-line-scale2");
-					maybeHover(context, label("Your last…"), "guide-past-line-scale2");
-					if (has(context, label("Your last…"))) {
-						click(context, label("Your last…"), "past line");
-						context.waitTicks(10);
-						context.takeScreenshot("guide-past-jump-scale2");
-						toTop(context);
-					}
-				}
-				// name, then 0 to 4 lapis: 2 lapis
-				hoverCell(context, "Peridot", 3);
-				context.waitTicks(5);
-				context.takeScreenshot("guide-cell-scale" + scale);
-				hoverLabel(context, "Your call");
-				context.waitTicks(5);
-				context.takeScreenshot("guide-legend-scale" + scale);
-				hoverLabel(context, "All-time");
-				context.waitTicks(5);
-				context.takeScreenshot("guide-range-scale" + scale);
-				hoverLabel(context, "Leaving is worth");
-				context.waitTicks(5);
-				context.takeScreenshot("guide-leaving-scale" + scale);
-				hoverLabel(context, "Peridot");
-				context.waitTicks(5);
-				context.takeScreenshot("guide-gem-scale" + scale);
-				mathShots(context, scale);
-				if (scale == 2) {
-					hoverLabel(context, "Mining Fiesta");
-					context.waitTicks(5);
-					context.takeScreenshot("guide-fiesta-scale" + scale);
-				}
-				// the explanation, closed by default
-				clickLabel(context, "? How it works");
-				context.waitTicks(10);
-				context.takeScreenshot("guide-help-scale" + scale);
-				clickLabel(context, "? How it works");
-				context.waitTicks(5);
-				// numbers always there, under the list
-				scrollTo(context, "▼ How you play");
-				context.takeScreenshot("guide-numbers-scale" + scale);
-				// below the fold on 3 + 4
-				if (scale == 2) {
-					// typed spawn: its yellow mark undoes
-					hover(context, sibling(label("Average spawn"), 2), "spawn mark");
-					context.waitTicks(5);
-					context.takeScreenshot("guide-undo-mark-scale" + scale);
-					// text the box cant read stays, red
-					click(context, sibling(label("Setup"), 1), "setup box");
-					context.getInput().pressKey(GLFW.GLFW_KEY_END);
-					backspace(context, 12);
-					context.getInput().typeChars("1.5 mil");
-					context.getInput().pressKey(GLFW.GLFW_KEY_ENTER);
-					context.waitTicks(10);
-					hoverLabel(context, "Setup");
-					context.waitTicks(5);
-					context.takeScreenshot("guide-unread-scale" + scale);
-					click(context, sibling(label("Setup"), 1), "setup box");
-					// click puts the cursor mid text
-					context.getInput().pressKey(GLFW.GLFW_KEY_END);
-					backspace(context, 12);
-					context.getInput().pressKey(GLFW.GLFW_KEY_ENTER);
-					context.waitTicks(10);
-					hoverLabel(context, "Gems per block");
-					context.waitTicks(5);
-					context.takeScreenshot("guide-number-scale" + scale);
-					hoverLabel(context, "Shafts of your spawn gem");
-					context.waitTicks(5);
-					context.takeScreenshot("guide-spawn-gem-scale" + scale);
-					// mixed w/ the starting value till 10 gaps (your-numbers-design.md 4.5)
-					hoverLabel(context, "Back after mining");
-					context.waitTicks(5);
-					context.takeScreenshot("guide-back-mined-scale" + scale);
-					// pick jade, then back to tracked
-					clickButton(context, "Peridot ▾");
-					context.waitTicks(5);
-					hover(context, inList("Jade"), "Jade");
-					shot(context, "guide-gem-list-scale" + scale);
-					click(context, inList("Jade"), "Jade");
+				if (wants("journal")) {
+					context.setScreen(JournalScreen::new);
 					context.waitTicks(20);
-					hoverLabel(context, "Shafts of your spawn gem");
-					context.waitTicks(5);
-					context.takeScreenshot("guide-gem-picked-scale" + scale);
-					clickButton(context, "Jade ▾");
-					context.waitTicks(5);
-					click(context, inList("Tracked"), "Tracked");
-					context.waitTicks(20);
-					hoverLabel(context, "Freeze after");
-					context.waitTicks(5);
-					context.takeScreenshot("guide-campfire-adds-scale" + scale);
-					hoverLabel(context, "Freeze after");
-					context.waitTicks(5);
-					context.takeScreenshot("guide-freeze-after-scale" + scale);
-					// ticks ur ticks leave open: ? + both counts
-					hoverLabel(context, "Ticks on Topaz");
-					context.waitTicks(5);
-					context.takeScreenshot("guide-open-ticks-scale" + scale);
-					parkCursor(context);
-				}
-				// fold one to its title, then back
-				scrollTo(context, "▼ How you play");
-				clickLabel(context, "▼ How you play");
-				context.waitTicks(10);
-				context.takeScreenshot("guide-folded-scale" + scale);
-				clickLabel(context, "▶ How you play");
-				context.waitTicks(10);
-				scrollTo(context, "▼ Efficiency per layout");
-				context.takeScreenshot("guide-layouts-scale" + scale);
-				hoverLabel(context, "Peridot 2");
-				context.waitTicks(5);
-				context.takeScreenshot("guide-layout-tip-scale" + scale);
-				parkCursor(context);
-				if (scale == 2) {
-					scrollTo(context, "▼ Past shafts");
-					context.takeScreenshot("guide-past-scale" + scale);
-				}
-				// reset all sits up top now, asks twice. hover sth on screen to scroll
-				toTop(context);
-				clickButton(context, "Reset all");
-				context.waitTicks(5);
-				context.takeScreenshot("guide-reset-scale" + scale);
+					context.takeScreenshot("journal-scale" + scale);
 
-				context.setScreen(() -> new SettingsScreen(null));
-				context.waitTicks(10);
-				context.takeScreenshot("settings-scale" + scale);
-				for (String[] cat : new String[][]{{"In a shaft", "shaft"}, {"Journal", "journal"}, {"Badges", "badges"}, {"Bug reports", "dev"}}) {
-					clickLabel(context, cat[0]);
+					// session w/ the most shafts
+					if (biggest == null) biggest = clock(biggestSession(context).start());
+					overviewShots(context, scale, biggest);
+					click(context, label(biggest), "session " + biggest);
 					context.waitTicks(10);
-					context.takeScreenshot("settings-" + cat[1] + "-scale" + scale);
-				}
-				// scale 2 = help pane, 3 and 4 = the row's hover
-				clickLabel(context, "In a shaft");
-				context.waitTicks(10);
-				hoverLabel(context, "Shaft summary");
-				shot(context, "settings-row-hover-scale" + scale);
-				if (scale > 2) {
-					openDrop(context, "Shaft summary");
-					hover(context, inList("Toast"), "Toast option");
-					shot(context, "settings-option-tip-scale" + scale);
-					context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
-					context.waitTicks(5);
-				}
-				parkCursor(context);
-
-				context.setScreen(() -> new EditHudScreen(null, Surveyor.HUD));
-				context.waitTicks(10);
-				context.takeScreenshot("hud-editor-scale" + scale);
-				placeShots(context, "hud-editor", scale);
-				clickButton(context, "?");
-				context.waitTicks(5);
-				context.takeScreenshot("hud-help-scale" + scale);
-				// scrolls on small screens
-				double[] card = helpCard(context);
-				if (card[4] > 0) {
-					context.getInput().setCursorPos(card[0], card[1]);
-					context.getInput().scroll(-60);
+					// opens on the session card
+					context.takeScreenshot("session-scale" + scale);
+					click(context, label(lastShaftName(context)), "last shaft row");
 					context.waitTicks(5);
 					parkCursor(context);
-					context.waitTicks(3);
-					context.takeScreenshot("hud-help-end-scale" + scale);
+					context.takeScreenshot("session-shaft-scale" + scale);
+					layoutShots(context, scale);
+					cardShots(context, scale);
 				}
-				clickButton(context, "?");
-				context.waitTicks(5);
-				clickButton(context, "+ Preset");
-				context.waitTicks(5);
-				context.takeScreenshot("hud-preset-scale" + scale);
-				// 1st click outside only closes it
-				context.getInput().pressMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
-				context.waitTicks(5);
-				clickBox(context, "spawn");
-				context.waitTicks(10);
-				context.takeScreenshot("hud-edit-box-scale" + scale);
-				// format buttons say 1:42, not m:ss
-				click(context, sibling(up(label("Lines (…"), 1), 1), "first line");
-				context.waitTicks(10);
-				context.takeScreenshot("hud-line-page-scale" + scale);
-				context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
-				context.waitTicks(10);
-				// periods are chips
-				clickButton(context, "+ Add line");
-				context.waitTicks(10);
-				context.takeScreenshot("hud-add-line-scale" + scale);
-				context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
-				context.waitTicks(10);
+
+				if (wants("stats")) statsShots(context, scale);
+				if (wants("guide")) guideShots(context, scale);
+				if (wants("settings")) settingsShots(context, scale);
+				if (wants("hud")) hudShots(context, scale);
+				if (wants("looks")) looksShots(context, world, scale);
 			}
-			setScale(context, 2);
-			overviewExtras(context, biggest);
-			sessionExtras(context, biggest);
-			statsExtras(context);
-			settingsExtras(context);
-			editorExtras(context);
-			overlays(context);
-			badgeShots(context);
-			reportText(context);
-			crashShots(context);
+			// extras are scale 2 only
+			if (Arrays.stream(SCALES).anyMatch(scale -> scale == 2)) {
+				setScale(context, 2);
+				if (wants("journal")) {
+					overviewExtras(context, biggest);
+					sessionExtras(context, biggest);
+				}
+				if (wants("stats")) statsExtras(context);
+				if (wants("settings")) settingsExtras(context);
+				if (wants("hud")) editorExtras(context);
+				if (wants("overlays")) overlays(context);
+				if (wants("badges")) badgeShots(context);
+			}
+			if (wants("report")) {
+				reportText(context);
+				crashShots(context);
+			}
 			// seeded config records, so the mark key is listed
-			controlsShot(context, "controls-scale2");
+			if (wants("controls")) controlsShot(context, "controls-scale2");
 			context.setScreen(() -> null);
 			logSkipped();
 		}
+	}
+
+	private static Set<String> groups() {
+		String list = System.getProperty("skysurveyor.shots", "");
+		Set<String> out = new LinkedHashSet<>();
+		for (String group : list.split(",")) {
+			if (group.isBlank()) continue;
+			// typo = 0 shots + a green build otherwise
+			if (!GROUPS.contains(group.trim())) throw new AssertionError("Unknown -Pshots group " + group + ", pick from " + GROUPS);
+			out.add(group.trim());
+		}
+		return out;
+	}
+
+	private static int[] scales() {
+		String list = System.getProperty("skysurveyor.scales", "");
+		int[] out = Arrays.stream(list.split(",")).filter(s -> !s.isBlank()).mapToInt(s -> Integer.parseInt(s.trim())).toArray();
+		return out.length == 0 ? new int[] {2, 3, 4} : out;
+	}
+
+	private static boolean wants(String group) {
+		return SHOTS.isEmpty() || SHOTS.contains(group);
+	}
+
+	// stats + guide click its tabs
+	private static void openJournal(ClientGameTestContext context) {
+		if (context.computeOnClient(mc -> mc.gui.screen() instanceof JournalScreen)) return;
+		context.setScreen(JournalScreen::new);
+		context.waitTicks(20);
+	}
+
+	private static void statsShots(ClientGameTestContext context, int scale) {
+		openJournal(context);
+		clickButton(context, "Stats");
+		context.waitTicks(10);
+		context.takeScreenshot("stats-scale" + scale);
+		// the longest pb names, below the fold at scale 4. no hover, its tip covers the rows
+		if (has(context, label("Vanguard drystreak"))) {
+			reveal(context, label("Vanguard drystreak"), "last pb row");
+			parkCursor(context);
+			context.waitTicks(5);
+			context.takeScreenshot("stats-pb-list-scale" + scale);
+		} else {
+			skip("stats-pb-list-scale" + scale);
+		}
+		// pb list in edit mode + the builder
+		click(context, button("Edit"), "Edit");
+		context.waitTicks(10);
+		context.takeScreenshot("stats-pb-edit-scale" + scale);
+		click(context, button("+ Add PB"), "+ Add PB");
+		context.waitTicks(10);
+		context.takeScreenshot("stats-pb-new-scale" + scale);
+		clickButton(context, "Cancel");
+		context.waitTicks(5);
+		click(context, button("Done"), "Done");
+		context.waitTicks(10);
+	}
+
+	private static void guideShots(ClientGameTestContext context, int scale) {
+		openJournal(context);
+		clickButton(context, "Calculator (WIP)");
+		context.waitTicks(10);
+		context.takeScreenshot("guide-scale" + scale);
+		if (scale == 2) {
+			maybeHover(context, label("A campfire never pays at your numbers"), "guide-campfire-line-scale2");
+			maybeHover(context, label("Your last…"), "guide-past-line-scale2");
+			if (has(context, label("Your last…"))) {
+				click(context, label("Your last…"), "past line");
+				context.waitTicks(10);
+				context.takeScreenshot("guide-past-jump-scale2");
+				toTop(context);
+			}
+		}
+		// name, then 0 to 4 lapis: 2 lapis
+		hoverCell(context, "Peridot", 3);
+		context.waitTicks(5);
+		context.takeScreenshot("guide-cell-scale" + scale);
+		hoverLabel(context, "Your call");
+		context.waitTicks(5);
+		context.takeScreenshot("guide-legend-scale" + scale);
+		hoverLabel(context, "All-time");
+		context.waitTicks(5);
+		context.takeScreenshot("guide-range-scale" + scale);
+		hoverLabel(context, "Leaving is worth");
+		context.waitTicks(5);
+		context.takeScreenshot("guide-leaving-scale" + scale);
+		hoverLabel(context, "Peridot");
+		context.waitTicks(5);
+		context.takeScreenshot("guide-gem-scale" + scale);
+		mathShots(context, scale);
+		if (scale == 2) {
+			hoverLabel(context, "Mining Fiesta");
+			context.waitTicks(5);
+			context.takeScreenshot("guide-fiesta-scale" + scale);
+		}
+		// the explanation, closed by default
+		clickLabel(context, "? How it works");
+		context.waitTicks(10);
+		context.takeScreenshot("guide-help-scale" + scale);
+		clickLabel(context, "? How it works");
+		context.waitTicks(5);
+		// numbers always there, under the list
+		scrollTo(context, "▼ How you play");
+		context.takeScreenshot("guide-numbers-scale" + scale);
+		// below the fold on 3 + 4
+		if (scale == 2) {
+			// typed spawn: its yellow mark undoes
+			hover(context, sibling(label("Average spawn"), 2), "spawn mark");
+			context.waitTicks(5);
+			context.takeScreenshot("guide-undo-mark-scale" + scale);
+			// text the box cant read stays, red
+			click(context, sibling(label("Setup"), 1), "setup box");
+			context.getInput().pressKey(GLFW.GLFW_KEY_END);
+			backspace(context, 12);
+			context.getInput().typeChars("1.5 mil");
+			context.getInput().pressKey(GLFW.GLFW_KEY_ENTER);
+			context.waitTicks(10);
+			hoverLabel(context, "Setup");
+			context.waitTicks(5);
+			context.takeScreenshot("guide-unread-scale" + scale);
+			click(context, sibling(label("Setup"), 1), "setup box");
+			// click puts the cursor mid text
+			context.getInput().pressKey(GLFW.GLFW_KEY_END);
+			backspace(context, 12);
+			context.getInput().pressKey(GLFW.GLFW_KEY_ENTER);
+			context.waitTicks(10);
+			hoverLabel(context, "Gems per block");
+			context.waitTicks(5);
+			context.takeScreenshot("guide-number-scale" + scale);
+			hoverLabel(context, "Shafts of your spawn gem");
+			context.waitTicks(5);
+			context.takeScreenshot("guide-spawn-gem-scale" + scale);
+			// mixed w/ the starting value till 10 gaps (your-numbers-design.md 4.5)
+			hoverLabel(context, "Back after mining");
+			context.waitTicks(5);
+			context.takeScreenshot("guide-back-mined-scale" + scale);
+			// pick jade, then back to tracked
+			clickButton(context, "Peridot ▾");
+			context.waitTicks(5);
+			hover(context, inList("Jade"), "Jade");
+			shot(context, "guide-gem-list-scale" + scale);
+			click(context, inList("Jade"), "Jade");
+			context.waitTicks(20);
+			hoverLabel(context, "Shafts of your spawn gem");
+			context.waitTicks(5);
+			context.takeScreenshot("guide-gem-picked-scale" + scale);
+			clickButton(context, "Jade ▾");
+			context.waitTicks(5);
+			click(context, inList("Tracked"), "Tracked");
+			context.waitTicks(20);
+			hoverLabel(context, "Freeze after");
+			context.waitTicks(5);
+			context.takeScreenshot("guide-campfire-adds-scale" + scale);
+			hoverLabel(context, "Freeze after");
+			context.waitTicks(5);
+			context.takeScreenshot("guide-freeze-after-scale" + scale);
+			// ticks ur ticks leave open: ? + both counts
+			hoverLabel(context, "Ticks on Topaz");
+			context.waitTicks(5);
+			context.takeScreenshot("guide-open-ticks-scale" + scale);
+			parkCursor(context);
+		}
+		// fold one to its title, then back
+		scrollTo(context, "▼ How you play");
+		clickLabel(context, "▼ How you play");
+		context.waitTicks(10);
+		context.takeScreenshot("guide-folded-scale" + scale);
+		clickLabel(context, "▶ How you play");
+		context.waitTicks(10);
+		scrollTo(context, "▼ Efficiency per layout");
+		context.takeScreenshot("guide-layouts-scale" + scale);
+		hoverLabel(context, "Peridot 2");
+		context.waitTicks(5);
+		context.takeScreenshot("guide-layout-tip-scale" + scale);
+		parkCursor(context);
+		if (scale == 2) {
+			scrollTo(context, "▼ Past shafts");
+			context.takeScreenshot("guide-past-scale" + scale);
+		}
+		// reset all sits up top now, asks twice. hover sth on screen to scroll
+		toTop(context);
+		clickButton(context, "Reset all");
+		context.waitTicks(5);
+		context.takeScreenshot("guide-reset-scale" + scale);
+	}
+
+	private static void settingsShots(ClientGameTestContext context, int scale) {
+		context.setScreen(() -> new SettingsScreen(null));
+		context.waitTicks(10);
+		context.takeScreenshot("settings-scale" + scale);
+		for (String[] cat : new String[][]{{"In a shaft", "shaft"}, {"Mining", "mining"}, {"Journal", "journal"}, {"Badges", "badges"}, {"Bug reports", "dev"}}) {
+			clickLabel(context, cat[0]);
+			context.waitTicks(10);
+			context.takeScreenshot("settings-" + cat[1] + "-scale" + scale);
+		}
+		// scale 2 = help pane, 3 and 4 = the row's hover
+		clickLabel(context, "In a shaft");
+		context.waitTicks(10);
+		hoverLabel(context, "Shaft summary");
+		shot(context, "settings-row-hover-scale" + scale);
+		if (scale > 2) {
+			openDrop(context, "Shaft summary");
+			hover(context, inList("Toast"), "Toast option");
+			shot(context, "settings-option-tip-scale" + scale);
+			context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+			context.waitTicks(5);
+		}
+		parkCursor(context);
+	}
+
+	// christmas look on the hud boxes + sidebar, both styles, then off
+	private static void looksShots(ClientGameTestContext context, TestSingleplayerContext world, int scale) {
+		LiveLooks.today = () -> CHRISTMAS;
+		sidebar(world);
+		Map<String, Boolean> elsewhere = new HashMap<>();
+		context.runOnClient(mc -> {
+			HudLayout layout = Surveyor.HUD.layout();
+			layout.boxes.forEach(box -> {
+				elsewhere.put(box.id, box.showElsewhere);
+				box.showElsewhere = true;
+			});
+			Surveyor.HUD.setLayout(layout);
+		});
+		context.setScreen(() -> null);
+		for (LooksSettings.Style style : LooksSettings.Style.values()) {
+			context.runOnClient(mc -> Surveyor.SETTINGS.change(s -> s.withLooks(s.looks().withStyle(style))));
+			context.waitTicks(20);
+			context.takeScreenshot("looks-" + style.name().toLowerCase(Locale.ROOT) + "-scale" + scale);
+		}
+		context.runOnClient(mc -> Surveyor.SETTINGS.change(s -> s.withLooks(s.looks().withLook(LooksSettings.Look.OFF))));
+		context.waitTicks(20);
+		context.takeScreenshot("looks-off-scale" + scale);
+		context.runOnClient(mc -> Surveyor.SETTINGS.change(s -> s.withLooks(LooksSettings.DEFAULTS)));
+		context.setScreen(() -> new EditHudScreen(null, Surveyor.HUD));
+		context.waitTicks(10);
+		context.takeScreenshot("looks-editor-scale" + scale);
+		context.setScreen(() -> new SettingsScreen(null));
+		context.waitTicks(10);
+		clickLabel(context, "Looks");
+		context.waitTicks(10);
+		context.takeScreenshot("looks-settings-scale" + scale);
+		hoverLabel(context, "Snowman moves");
+		shot(context, "looks-help-scale" + scale);
+		parkCursor(context);
+		openDrop(context, "Colour");
+		shot(context, "looks-colour-drop-scale" + scale);
+		context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+		context.waitTicks(5);
+		context.setScreen(() -> null);
+		context.runOnClient(mc -> {
+			HudLayout layout = Surveyor.HUD.layout();
+			layout.boxes.forEach(box -> box.showElsewhere = elsewhere.getOrDefault(box.id, box.showElsewhere));
+			Surveyor.HUD.setLayout(layout);
+		});
+		world.getServer().runCommand("scoreboard objectives setdisplay sidebar");
+		LiveLooks.today = () -> NOT_DECEMBER;
+	}
+
+	// a sidebar like skyblock's, lines from rec 2026-11-21 shortened
+	private static void sidebar(TestSingleplayerContext world) {
+		world.getServer().runCommand("scoreboard objectives add sv dummy \"SKYBLOCK\"");
+		world.getServer().runCommand("scoreboard objectives setdisplay sidebar sv");
+		String[] lines = { "Glacite_Mineshafts", "Purse:_58,213,004", "Bits:_1,204", "Cold:_-12", "Corpses:_2", "www.hypixel.net" };
+		for (int i = 0; i < lines.length; i++) {
+			world.getServer().runCommand("scoreboard players set " + lines[i] + " sv " + (lines.length - i));
+		}
+	}
+
+	private static void hudShots(ClientGameTestContext context, int scale) {
+		context.setScreen(() -> new EditHudScreen(null, Surveyor.HUD));
+		context.waitTicks(10);
+		context.takeScreenshot("hud-editor-scale" + scale);
+		placeShots(context, "hud-editor", scale);
+		clickButton(context, "?");
+		context.waitTicks(5);
+		context.takeScreenshot("hud-help-scale" + scale);
+		// scrolls on small screens
+		double[] card = helpCard(context);
+		if (card[4] > 0) {
+			context.getInput().setCursorPos(card[0], card[1]);
+			context.getInput().scroll(-60);
+			context.waitTicks(5);
+			parkCursor(context);
+			context.waitTicks(3);
+			context.takeScreenshot("hud-help-end-scale" + scale);
+		}
+		clickButton(context, "?");
+		context.waitTicks(5);
+		clickButton(context, "+ Preset");
+		context.waitTicks(5);
+		context.takeScreenshot("hud-preset-scale" + scale);
+		// 1st click outside only closes it
+		context.getInput().pressMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+		context.waitTicks(5);
+		clickBox(context, "spawn");
+		context.waitTicks(10);
+		context.takeScreenshot("hud-edit-box-scale" + scale);
+		// format buttons say 1:42, not m:ss
+		click(context, sibling(up(label("Lines (…"), 1), 1), "first line");
+		context.waitTicks(10);
+		context.takeScreenshot("hud-line-page-scale" + scale);
+		context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+		context.waitTicks(10);
+		// periods are chips
+		clickButton(context, "+ Add line");
+		context.waitTicks(10);
+		context.takeScreenshot("hud-add-line-scale" + scale);
+		context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+		context.waitTicks(10);
 	}
 
 	// bug reports page: a check's help in the pane, then the fine ones opened
@@ -610,6 +765,15 @@ public class ScreenShots implements FabricClientGameTest {
 		context.waitTicks(5);
 		context.takeScreenshot("hud-add-line-shaft-name-scale2");
 		parkCursor(context);
+		// pickaxe ability line, 0.28.2-alpha.2
+		reveal(context, label("Pickaxe ability"), "Pickaxe ability");
+		hoverLabel(context, "Pickaxe ability");
+		context.waitTicks(5);
+		context.takeScreenshot("hud-add-line-ability-scale2");
+		clickLabel(context, "Pickaxe ability");
+		context.waitTicks(10);
+		parkCursor(context);
+		context.takeScreenshot("hud-ability-line-scale2");
 		context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
 		context.waitTicks(10);
 		place(context, null, null);
@@ -666,6 +830,239 @@ public class ScreenShots implements FabricClientGameTest {
 		parkCursor(context);
 	}
 
+	// edit mode on the open session, a shaft picked. ends on the default layout again
+	private static void layoutShots(ClientGameTestContext context, int scale) {
+		hover(context, label("Shaft"), "Shaft header");
+		context.getInput().pressMouse(GLFW.GLFW_MOUSE_BUTTON_RIGHT);
+		parkCursor(context);
+		context.waitTicks(10);
+		shown(context, label("Edit layout"), "layout panel after a right-click");
+		context.takeScreenshot("layout-scale" + scale);
+
+		for (String add : List.of("Exit", "Pristine")) {
+			click(context, lastLabel(add), add + " row");
+			context.waitTicks(5);
+		}
+		click(context, lastLabel("Powder"), "Powder row");
+		context.waitTicks(5);
+		List<String> picked = context.computeOnClient(mc -> Surveyor.SETTINGS.get().journalLayout().shaftList());
+		if (!picked.equals(List.of("number", "shaft", "time", "spawn", "inside", "corpses", "mined", "eff", "coins", "exit", "pristine"))) {
+			throw new AssertionError("Layout after 3 clicks: " + picked);
+		}
+		context.takeScreenshot("layout-changed-scale" + scale);
+
+		// a row held over another one
+		hover(context, lastLabel("Pristine"), "Pristine row");
+		context.getInput().holdMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+		context.waitTicks(2);
+		double[] to = context.computeOnClient(mc -> {
+			UIComponent target = need(mc, lastLabel("Corpses"), "Corpses row");
+			int guiScale = mc.getWindow().getGuiScale();
+			return new double[]{(target.x() + 20) * guiScale, (target.y() + 2) * guiScale};
+		});
+		context.getInput().setCursorPos(to[0], to[1]);
+		context.waitTicks(5);
+		context.takeScreenshot("layout-row-drag-scale" + scale);
+		context.getInput().releaseMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+		parkCursor(context);
+		context.waitTicks(5);
+		picked = context.computeOnClient(mc -> Surveyor.SETTINGS.get().journalLayout().shaftList());
+		if (picked.indexOf("pristine") != picked.indexOf("corpses") - 1) throw new AssertionError("Pristine not before Corpses: " + picked);
+
+		for (String add : List.of("Mayhem", "Cold", "Scrap", "Blocks", "In boost", "Campfire")) {
+			click(context, lastLabel(add), add + " row");
+			context.waitTicks(5);
+		}
+		context.takeScreenshot("layout-full-scale" + scale);
+		if (has(context, label("no room"))) {
+			reveal(context, label("no room"), "no room row");
+			parkCursor(context);
+			context.waitTicks(5);
+			context.takeScreenshot("layout-no-room-scale" + scale);
+		} else {
+			skip("layout-no-room-scale" + scale);
+		}
+		// titles: Coins in front of Shaft, Mined off the table. both always have a title
+		double[] shaft = context.computeOnClient(mc -> {
+			UIComponent target = need(mc, label("Shaft"), "Shaft header");
+			int guiScale = mc.getWindow().getGuiScale();
+			return new double[]{(target.x() + 1) * guiScale, (target.y() + 4) * guiScale};
+		});
+		hover(context, label("Coins"), "Coins header");
+		context.getInput().holdMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+		context.waitTicks(2);
+		context.getInput().setCursorPos(shaft[0], shaft[1]);
+		context.waitTicks(5);
+		context.takeScreenshot("layout-title-drag-scale" + scale);
+		context.getInput().releaseMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+		parkCursor(context);
+		context.waitTicks(5);
+		picked = context.computeOnClient(mc -> Surveyor.SETTINGS.get().journalLayout().shaftList());
+		if (picked.indexOf("coins") != picked.indexOf("shaft") - 1) throw new AssertionError("Coins not before Shaft: " + picked);
+		double[] mined = context.computeOnClient(mc -> center(mc, need(mc, label("Mined"), "Mined header")));
+		context.getInput().setCursorPos(mined[0], mined[1]);
+		context.getInput().holdMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+		context.waitTicks(2);
+		context.getInput().setCursorPos(mined[0] + 10, mined[1] + 40 * scale);
+		context.waitTicks(5);
+		context.takeScreenshot("layout-title-hide-scale" + scale);
+		context.getInput().releaseMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+		parkCursor(context);
+		context.waitTicks(5);
+		picked = context.computeOnClient(mc -> Surveyor.SETTINGS.get().journalLayout().shaftList());
+		if (picked.contains("mined")) throw new AssertionError("Mined still shown: " + picked);
+		// a click on a title still sorts
+		click(context, label("Shaft"), "Shaft header in edit mode");
+		context.waitTicks(5);
+		if (scale == 2) context.takeScreenshot("layout-sorted-scale2");
+		// 3rd click = played order again
+		click(context, label("Shaft…"), "Shaft header");
+		context.waitTicks(5);
+		click(context, label("Shaft…"), "Shaft header");
+		context.waitTicks(5);
+
+		click(context, button("Done"), "Done");
+		context.waitTicks(10);
+		context.takeScreenshot("layout-done-scale" + scale);
+
+		// back in by the +, when it has room
+		if (has(context, label("+"))) {
+			hover(context, label("+"), "+ after the titles");
+			shot(context, "layout-plus-tip-scale" + scale);
+			click(context, label("+"), "+ after the titles");
+		} else {
+			skip("layout-plus-tip-scale" + scale);
+			hover(context, label("Shaft"), "Shaft header");
+			context.getInput().pressMouse(GLFW.GLFW_MOUSE_BUTTON_RIGHT);
+			parkCursor(context);
+		}
+		context.waitTicks(10);
+		click(context, button("Reset"), "Reset");
+		context.waitTicks(10);
+		if (!context.computeOnClient(mc -> Surveyor.SETTINGS.get().journalLayout()).equals(JournalLayout.DEFAULTS)) {
+			throw new AssertionError("Reset left a layout");
+		}
+		context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+		context.waitTicks(10);
+		shown(context, button("< Session"), "shaft details after esc");
+	}
+
+	// edit mode on the overview. ends on the default layout, panel closed
+	private static void overviewShots(ClientGameTestContext context, int scale, String session) {
+		// a pick gives way to the layout: one panel on the right
+		// below the fold at scale 3 + 4
+		reveal(context, label(session), "session " + session);
+		rightClick(context, label(session));
+		context.waitTicks(10);
+		shown(context, button("Stats for these"), "picked panel after a right-click on a session");
+		hover(context, label("Shafts"), "Shafts header");
+		context.getInput().pressMouse(GLFW.GLFW_MOUSE_BUTTON_RIGHT);
+		parkCursor(context);
+		context.waitTicks(10);
+		shown(context, label("Edit layout"), "layout panel on the overview");
+		if (has(context, button("Stats for these"))) throw new AssertionError("Picked panel next to the layout panel");
+		// nothing picks while editing
+		reveal(context, label(session), "session " + session);
+		rightClick(context, label(session));
+		context.waitTicks(10);
+		shown(context, label("Edit layout"), "layout panel after a right-click on a row");
+		if (has(context, button("Stats for these"))) throw new AssertionError("A right-click picked in edit mode");
+		context.takeScreenshot("layout-overview-scale" + scale);
+		for (String add : List.of("Mined", "Coins / shaft")) {
+			click(context, lastLabel(add), add + " row");
+			context.waitTicks(5);
+		}
+		click(context, lastLabel("Lapis"), "Lapis row");
+		context.waitTicks(5);
+		List<String> picked = context.computeOnClient(mc -> Surveyor.SETTINGS.get().journalLayout().sessionList());
+		if (!picked.equals(List.of("date", "start", "length", "shafts", "spawn", "rate", "powder", "coins", "coinRate", "mined", "perShaft"))) {
+			throw new AssertionError("Overview layout after 3 clicks: " + picked);
+		}
+		// a click on a session samples it, no session opens
+		click(context, label(session), "session " + session + " in edit mode");
+		context.waitTicks(5);
+		shown(context, label("Edit layout"), "still the overview after a row click");
+		context.takeScreenshot("layout-overview-changed-scale" + scale);
+		click(context, button("Done"), "Done");
+		context.waitTicks(10);
+		context.takeScreenshot("journal-layout-changed-scale" + scale);
+
+		hover(context, label("Shafts"), "Shafts header");
+		context.getInput().pressMouse(GLFW.GLFW_MOUSE_BUTTON_RIGHT);
+		parkCursor(context);
+		context.waitTicks(10);
+		click(context, button("Reset"), "Reset");
+		context.waitTicks(10);
+		if (!context.computeOnClient(mc -> Surveyor.SETTINGS.get().journalLayout()).equals(JournalLayout.DEFAULTS)) {
+			throw new AssertionError("Reset left a layout");
+		}
+		context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+		context.waitTicks(10);
+		if (has(context, label("Edit layout"))) throw new AssertionError("Esc left the layout panel open");
+	}
+
+	// the session cards numbers. starts + ends on a picked shaft, default layout
+	private static void cardShots(ClientGameTestContext context, int scale) {
+		click(context, button("< Session"), "back to the session card");
+		context.waitTicks(5);
+		hover(context, label("Avg spawn"), "Avg spawn on the card");
+		context.getInput().pressMouse(GLFW.GLFW_MOUSE_BUTTON_RIGHT);
+		parkCursor(context);
+		context.waitTicks(10);
+		shown(context, label("Session card"), "card part after a right-click on the card");
+		context.takeScreenshot("layout-card-scale" + scale);
+
+		for (String flip : List.of("Coins / shaft", "Fastest spawn", "Shafts / h")) {
+			click(context, label(flip), flip + " row");
+			context.waitTicks(5);
+		}
+		hover(context, label("Coins / h"), "Coins / h row");
+		context.getInput().holdMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+		context.waitTicks(2);
+		reveal(context, label("Length"), "Length row");
+		double[] to = context.computeOnClient(mc -> {
+			UIComponent target = need(mc, label("Length"), "Length row");
+			int guiScale = mc.getWindow().getGuiScale();
+			return new double[]{(target.x() + 20) * guiScale, (target.y() + 2) * guiScale};
+		});
+		context.getInput().setCursorPos(to[0], to[1]);
+		context.waitTicks(5);
+		context.getInput().releaseMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+		parkCursor(context);
+		context.waitTicks(5);
+		List<String> card = context.computeOnClient(mc -> Surveyor.SETTINGS.get().journalLayout().cardList());
+		if (!card.equals(List.of("coinRate", "length", "shafts", "spawn", "corpses", "powder", "eff", "coins", "perShaft", "fastest"))) {
+			throw new AssertionError("Card after 3 clicks and a drag: " + card);
+		}
+		context.takeScreenshot("layout-card-changed-scale" + scale);
+		click(context, button("Done"), "Done");
+		context.waitTicks(10);
+		shown(context, label("Fastest spawn"), "new number on the card");
+		context.takeScreenshot("session-card-changed-scale" + scale);
+		if (scale == 2) {
+			hover(context, label("Coins / shaft"), "Coins / shaft on the card");
+			shot(context, "session-card-per-shaft-tip-scale2");
+		}
+
+		// a column title opens it on Columns
+		hover(context, label("Shaft"), "Shaft header");
+		context.getInput().pressMouse(GLFW.GLFW_MOUSE_BUTTON_RIGHT);
+		parkCursor(context);
+		context.waitTicks(10);
+		context.takeScreenshot("layout-both-scale" + scale);
+		click(context, button("Reset"), "Reset");
+		context.waitTicks(10);
+		if (!context.computeOnClient(mc -> Surveyor.SETTINGS.get().journalLayout()).equals(JournalLayout.DEFAULTS)) {
+			throw new AssertionError("Reset left a layout");
+		}
+		context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+		context.waitTicks(10);
+		shown(context, label("Avg spawn"), "session card after esc");
+		// as it was before these shots
+		click(context, label(lastShaftName(context)), "last shaft row");
+		context.waitTicks(5);
+	}
+
 	private static void sessionExtras(ClientGameTestContext context, String biggest) {
 		context.setScreen(JournalScreen::new);
 		context.waitTicks(20);
@@ -685,14 +1082,37 @@ public class ScreenShots implements FabricClientGameTest {
 		hover(context, label("Mined"), "Mined header");
 		shot(context, "session-mined-header-tip-scale2");
 		maybeHover(context, label("Shaft"), "session-shaft-header-tip-scale2");
-		hover(context, label("Coins"), "Coins tile");
+		// card lines, table's Coins header comes first
+		hover(context, lastLabel("Coins"), "card Coins line");
 		shot(context, "session-coins-tip-scale2");
 		context.getInput().holdShift();
 		context.waitTicks(5);
 		shot(context, "session-coins-shift-scale2");
 		context.getInput().releaseShift();
-		hover(context, label("Shafts / h"), "Shafts / h tile");
+		hover(context, label("Shafts / h"), "card Shafts / h line");
 		shot(context, "session-rate-tip-scale2");
+		maybeHover(context, label("Efficiency"), "session-card-efficiency-tip-scale2");
+		// a shaft, then < Session, then the same shaft twice, then esc
+		click(context, label(lastShaftName(context)), "last shaft row");
+		context.waitTicks(5);
+		hover(context, button("< Session"), "< Session button");
+		shot(context, "session-to-card-hover-scale2");
+		click(context, button("< Session"), "< Session button");
+		context.waitTicks(5);
+		shown(context, label("Shafts / h"), "card after < Session");
+		click(context, label(lastShaftName(context)), "last shaft row");
+		context.waitTicks(5);
+		click(context, label(lastShaftName(context)), "last shaft row again");
+		context.waitTicks(5);
+		shown(context, label("Shafts / h"), "card after a 2nd click");
+		click(context, label(lastShaftName(context)), "last shaft row");
+		context.waitTicks(5);
+		context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+		context.waitTicks(5);
+		shown(context, label("Shafts / h"), "card after esc");
+		// shaft details below need one picked
+		click(context, label(lastShaftName(context)), "last shaft row");
+		context.waitTicks(5);
 		maybeHover(context, label("Coins …"), "session-detail-coins-tip-scale2");
 		maybeHover(context, label("Mined gems"), "session-detail-part-tip-scale2");
 		maybeHover(context, label("Efficiency"), "session-detail-efficiency-tip-scale2");
@@ -752,6 +1172,7 @@ public class ScreenShots implements FabricClientGameTest {
 		hover(context, label("Lapis"), "Lapis corpses");
 		shot(context, "stats-corpse-tip-scale2");
 		maybeHover(context, label("Corpses looted"), "stats-corpse-share-tip-scale2");
+		maybeHover(context, label("Pristine"), "stats-pristine-tip-scale2");
 		maybeHover(context, sibling(up(label("Time shafting"), 1), 1), "stats-time-split-tip-scale2");
 		// right column: efficiency, coins per mined shaft, types seen
 		maybeHover(context, nthLabel("Jade", 0), "stats-type-efficiency-tip-scale2");
@@ -834,6 +1255,297 @@ public class ScreenShots implements FabricClientGameTest {
 		context.waitTicks(10);
 	}
 
+	// alert in game + its settings help
+	// drag over the 3 newest sessions
+	private static void pickedShots(ClientGameTestContext context) {
+		List<String> newest = context.computeOnClient(mc -> JournalStats.sessions(Surveyor.JOURNAL.entries(), Surveyor.JOURNAL.mining(0),
+				Surveyor.JOURNAL.breaks()).stream().sorted(Comparator.comparingLong(SessionSummary::start).reversed()).limit(3)
+				.map(s -> clock(s.start())).toList());
+		for (int scale : SCALES) {
+			setScale(context, scale);
+			Surveyor.MONEY.refresh();
+			context.setScreen(JournalScreen::new);
+			context.waitTicks(20);
+			drag(context, label(newest.getFirst()), label(newest.getLast()));
+			context.waitTicks(10);
+			context.takeScreenshot("picked-scale" + scale);
+			if (scale == 2) {
+				// a plain right-click clears, a 2nd picks one
+				rightClick(context, label(newest.get(1)));
+				context.waitTicks(10);
+				context.takeScreenshot("picked-cleared-scale2");
+				rightClick(context, label(newest.get(1)));
+				context.waitTicks(10);
+				context.takeScreenshot("picked-one-scale2");
+				clickButton(context, "Stats for these");
+				context.waitTicks(10);
+				context.takeScreenshot("picked-stats-scale2");
+				// archive, undo bar, show archived, restore (slice 6)
+				clickButton(context, "Overview");
+				context.waitTicks(10);
+				drag(context, label(newest.getFirst()), label(newest.getLast()));
+				context.waitTicks(10);
+				clickButton(context, "Archive 3");
+				context.waitTicks(10);
+				context.takeScreenshot("archived-undo-scale2");
+				click(context, label("Show archived (3)"), "show archived");
+				context.waitTicks(10);
+				context.takeScreenshot("archived-shown-scale2");
+				drag(context, label(newest.getFirst()), label(newest.getLast()));
+				context.waitTicks(10);
+				context.takeScreenshot("archived-picked-scale2");
+				clickButton(context, "Restore 3");
+				context.waitTicks(10);
+				context.takeScreenshot("restored-scale2");
+				// held under the table: it scrolls and picks on (alpha.8)
+				double[] a = context.computeOnClient(mc -> center(mc, need(mc, label(newest.getFirst()), "scroll start")));
+				double bottom = context.computeOnClient(mc -> (double) mc.getWindow().getHeight() - 4);
+				context.getInput().setCursorPos(a[0], a[1]);
+				context.getInput().holdMouse(GLFW.GLFW_MOUSE_BUTTON_RIGHT);
+				context.waitTicks(2);
+				context.getInput().setCursorPos(a[0], bottom);
+				context.waitTicks(25);
+				context.takeScreenshot("picked-scrolling-scale2");
+				context.getInput().releaseMouse(GLFW.GLFW_MOUSE_BUTTON_RIGHT);
+				parkCursor(context);
+				context.waitTicks(10);
+				context.takeScreenshot("picked-scrolled-scale2");
+				context.getInput().holdControl();
+				context.getInput().pressKey(GLFW.GLFW_KEY_A);
+				context.getInput().releaseControl();
+				context.waitTicks(10);
+				context.takeScreenshot("picked-all-scale2");
+				// panel scrolls to the last bars (alpha.9)
+				double[] side = context.computeOnClient(mc -> new double[]{mc.getWindow().getWidth() - 100.0, mc.getWindow().getHeight() / 2.0});
+				context.getInput().setCursorPos(side[0], side[1]);
+				context.getInput().scroll(-20);
+				context.waitTicks(10);
+				context.takeScreenshot("picked-all-scrolled-scale2");
+				parkCursor(context);
+				context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+				context.waitTicks(5);
+			}
+		}
+		shaftShots(context);
+		context.setScreen(() -> null);
+	}
+
+	// 6 shafts of the longest session (slice 7). by spawn time, a column every scale keeps
+	// times no other label shows, so the finder hits the shaft
+	private static void shaftShots(ClientGameTestContext context) {
+		List<String> picks = context.computeOnClient(mc -> {
+			List<SessionSummary> all = JournalStats.sessions(Surveyor.JOURNAL.entries(), Surveyor.JOURNAL.mining(0), Surveyor.JOURNAL.breaks());
+			SessionSummary big = all.stream().max(Comparator.comparingInt(SessionSummary::shafts)).orElseThrow();
+			List<String> taken = new ArrayList<>(all.stream().map(s -> clock(s.start())).toList());
+			big.entries().forEach(e -> taken.add(Format.duration(e.durationMillis())));
+			if (big.averageSearchMillis() != null) taken.add(Format.duration(big.averageSearchMillis()));
+			List<String> spawns = big.entries().stream().map(e -> e.searchMillis() == null ? "-" : Format.duration(e.searchMillis())).toList();
+			// from the end, the table opens scrolled to the last shaft
+			List<String> picks2 = null;
+			for (int a = spawns.size() - 6; a >= 0 && picks2 == null; a--) {
+				String from = spawns.get(a);
+				String to = spawns.get(a + 5);
+				if (!from.equals("-") && !to.equals("-") && Collections.frequency(spawns, from) == 1 && Collections.frequency(spawns, to) == 1
+						&& !taken.contains(from) && !taken.contains(to)) {
+					picks2 = List.of(from, to);
+				}
+			}
+			// scale 4 drops spawn: names seen once, any span
+			List<String> names = big.entries().stream().map(e -> e.shaftId() == null ? "?" : ChatFormatting.stripFormatting(ShaftNames.defaults().coloredName(e.shaftId()))).toList();
+			List<String> picks4 = null;
+			for (int b = names.size() - 1; b > 0 && picks4 == null; b--) {
+				for (int a = Math.max(0, b - 5); a < b && picks4 == null; a++) {
+					if (Collections.frequency(names, names.get(a)) == 1 && Collections.frequency(names, names.get(b)) == 1) picks4 = List.of(names.get(a), names.get(b));
+				}
+			}
+			if (picks2 == null || picks4 == null) throw new AssertionError("no clean shaft pick");
+			return List.of(clock(big.start()), picks2.get(0), picks2.get(1), picks4.get(0), picks4.get(1));
+		});
+		for (int scale : SCALES) {
+			setScale(context, scale);
+			context.setScreen(JournalScreen::new);
+			context.waitTicks(20);
+			context.runOnClient(mc -> {
+				List<SessionSummary> all = JournalStats.sessions(Surveyor.JOURNAL.entries(), Surveyor.JOURNAL.mining(0), Surveyor.JOURNAL.breaks());
+				((JournalScreen) mc.gui.screen()).openSession(all.stream().max(Comparator.comparingInt(SessionSummary::shafts)).orElseThrow());
+			});
+			context.waitTicks(10);
+			int at = has(context, label(picks.get(1))) && has(context, label(picks.get(2))) ? 1 : 3;
+			drag(context, label(picks.get(at)), label(picks.get(at + 1)));
+			context.waitTicks(10);
+			context.takeScreenshot("shafts-picked-scale" + scale);
+			if (scale == 2) {
+				clickButton(context, "Exclude 6 from money");
+				context.waitTicks(10);
+				context.takeScreenshot("shafts-excluded-scale2");
+				clickButton(context, "Count 6");
+				context.waitTicks(10);
+				context.takeScreenshot("shafts-counted-scale2");
+			}
+		}
+	}
+
+	private static void drag(ClientGameTestContext context, Finder from, Finder to) {
+		double[] a = context.computeOnClient(mc -> center(mc, need(mc, from, "drag start")));
+		double[] b = context.computeOnClient(mc -> center(mc, need(mc, to, "drag end")));
+		context.getInput().setCursorPos(a[0], a[1]);
+		context.getInput().holdMouse(GLFW.GLFW_MOUSE_BUTTON_RIGHT);
+		context.waitTicks(2);
+		context.getInput().setCursorPos((a[0] + b[0]) / 2, (a[1] + b[1]) / 2);
+		context.waitTicks(2);
+		context.getInput().setCursorPos(b[0], b[1]);
+		context.waitTicks(2);
+		context.getInput().releaseMouse(GLFW.GLFW_MOUSE_BUTTON_RIGHT);
+		parkCursor(context);
+	}
+
+	private static void rightClick(ClientGameTestContext context, Finder at) {
+		double[] a = context.computeOnClient(mc -> center(mc, need(mc, at, "right-click")));
+		context.getInput().setCursorPos(a[0], a[1]);
+		context.getInput().pressMouse(GLFW.GLFW_MOUSE_BUTTON_RIGHT);
+		parkCursor(context);
+	}
+
+	// seed prices have fine jade
+	private static void calcShots(ClientGameTestContext context) {
+		for (int scale : SCALES) {
+			setScale(context, scale);
+			Surveyor.MONEY.refresh();
+			context.setScreen(QuickCalcScreen::new);
+			context.waitTicks(10);
+			context.takeScreenshot("calc-empty-scale" + scale);
+			context.getInput().typeChars("\"Fine Jade Gemstone\" * 64");
+			context.waitTicks(5);
+			context.getInput().pressKey(GLFW.GLFW_KEY_ENTER);
+			context.waitTicks(5);
+			context.takeScreenshot("calc-price-scale" + scale);
+			context.setScreen(QuickCalcScreen::new);
+			context.waitTicks(10);
+			context.getInput().typeChars("shaft_type * 2");
+			context.waitTicks(5);
+			context.takeScreenshot("calc-text-scale" + scale);
+			context.setScreen(QuickCalcScreen::new);
+			context.waitTicks(10);
+			context.getInput().typeChars("\"jade\" + 1");
+			context.waitTicks(5);
+			context.takeScreenshot("calc-two-items-scale" + scale);
+			context.setScreen(QuickCalcScreen::new);
+			context.waitTicks(10);
+			for (String key : List.of("1", "2", "×", "3", "=", "+", "4")) click(context, button(key), key);
+			context.waitTicks(5);
+			context.takeScreenshot("calc-pad-scale" + scale);
+		}
+		context.setScreen(() -> null);
+	}
+
+	private static void pityShots(ClientGameTestContext context) {
+		for (int scale : SCALES) {
+			setScale(context, scale);
+			context.setScreen(() -> null);
+			context.runOnClient(mc -> Surveyor.PITY_STALL.show(System.currentTimeMillis()));
+			context.waitTicks(10);
+			context.takeScreenshot("pity-alert-scale" + scale);
+			context.runOnClient(mc -> Surveyor.RAN_OUT.show(List.of(Consumable.PRISTINE_POTATO)));
+			context.waitTicks(10);
+			context.takeScreenshot("effect-alert-scale" + scale);
+			context.runOnClient(mc -> Surveyor.RAN_OUT.show(List.of(Consumable.PRISTINE_POTATO, Consumable.FILET_O_FORTUNE)));
+			context.waitTicks(10);
+			context.takeScreenshot("effect-alert-two-scale" + scale);
+			context.runOnClient(mc -> Surveyor.DEPLOYABLES.show(new DeployableAlert.Alert(DeployableAlert.Type.RAN_OUT, "Will-o'-wisp")));
+			context.waitTicks(10);
+			context.takeScreenshot("deployable-ran-out-scale" + scale);
+			context.runOnClient(mc -> Surveyor.DEPLOYABLES.show(new DeployableAlert.Alert(DeployableAlert.Type.NONE, "Will-o'-wisp")));
+			context.waitTicks(10);
+			context.takeScreenshot("deployable-none-scale" + scale);
+		}
+		setScale(context, 2);
+		context.setScreen(() -> null);
+		context.runOnClient(mc -> Surveyor.ABILITY.showHold());
+		context.waitTicks(10);
+		context.takeScreenshot("hold-title-scale2");
+		context.runOnClient(mc -> Surveyor.ABILITY.showReady());
+		context.waitTicks(10);
+		context.takeScreenshot("ready-title-scale2");
+		context.setScreen(() -> new SettingsScreen(null));
+		context.waitTicks(10);
+		clickLabel(context, "Mining");
+		context.waitTicks(10);
+		hoverLabel(context, "Ready title");
+		shot(context, "settings-ready-title-scale2");
+		hoverLabel(context, "Hold your boost");
+		shot(context, "settings-hold-scale2");
+		hoverLabel(context, "Pity stuck alert");
+		shot(context, "settings-pity-scale2");
+		// own title text (alpha.12): type, the pane stays, the preview + the alert follow
+		// the i's (alpha.14): details + colour codes only on a click
+		// no park in between, the cursor would hover another row
+		hover(context, sibling(nthLabel("Pity stuck alert", 1), 1), "pity info icon");
+		context.getInput().pressMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+		context.waitTicks(5);
+		hover(context, sibling(label("Title text"), 1), "codes info icon");
+		context.getInput().pressMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+		context.waitTicks(5);
+		shot(context, "settings-info-open-scale2");
+		click(context, sibling(label("Title"), 1), "pity title box");
+		context.getInput().pressKey(GLFW.GLFW_KEY_END);
+		backspace(context, 25);
+		context.getInput().typeChars("&dPity stuck, &lswap lobby");
+		context.waitTicks(15);
+		shot(context, "settings-title-typed-scale2");
+		hoverLabel(context, "Deployable alert");
+		shot(context, "settings-title-kept-scale2");
+		context.setScreen(() -> null);
+		context.runOnClient(mc -> Surveyor.PITY_STALL.show(System.currentTimeMillis()));
+		context.waitTicks(10);
+		context.takeScreenshot("pity-alert-own-text-scale2");
+		context.setScreen(() -> new SettingsScreen(null));
+		context.waitTicks(10);
+		clickLabel(context, "Mining");
+		context.waitTicks(10);
+		hoverLabel(context, "Pity stuck alert");
+		context.waitTicks(5);
+		hover(context, label("Reset text"), "reset text");
+		context.getInput().pressMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+		context.waitTicks(10);
+		shot(context, "settings-title-reset-scale2");
+		hoverLabel(context, "Effect ran out alert");
+		shot(context, "settings-effect-alert-scale2");
+		hoverLabel(context, "Deployable alert");
+		shot(context, "settings-deployable-alert-scale2");
+		context.runOnClient(mc -> ((SettingsScreen) mc.gui.screen()).openSounds("Effect ran out alert"));
+		context.waitTicks(10);
+		hoverLabel(context, "Effect ran out alert");
+		shot(context, "settings-sounds-scale2");
+		// popup (alpha.13): a pick keeps it open, a click outside only closes it
+		clickLabel(context, "Chime");
+		context.waitTicks(5);
+		shot(context, "settings-sounds-picked-scale2");
+		clickLabel(context, "Coins");
+		context.waitTicks(5);
+		shot(context, "settings-sounds-closed-scale2");
+		setScale(context, 3);
+		context.waitTicks(10);
+		context.runOnClient(mc -> ((SettingsScreen) mc.gui.screen()).openSounds("Deployable alert"));
+		context.waitTicks(10);
+		shot(context, "settings-sounds-scale3");
+		context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+		context.waitTicks(5);
+		setScale(context, 2);
+		context.waitTicks(10);
+		// consumables preset box, editor shows the example deployable line
+		String before = context.computeOnClient(mc -> Surveyor.HUD.layout().toJson());
+		context.runOnClient(mc -> {
+			HudLayout layout = HudLayout.fromJson(before);
+			layout.boxes.add(HudLayout.presets().stream().filter(p -> p.name().equals("Consumables")).findFirst().orElseThrow().box().get());
+			Surveyor.HUD.setLayout(layout);
+		});
+		context.setScreen(() -> new EditHudScreen(null, Surveyor.HUD));
+		context.waitTicks(10);
+		context.takeScreenshot("hud-deployable-line-scale2");
+		context.setScreen(() -> null);
+		context.runOnClient(mc -> Surveyor.HUD.setLayout(HudLayout.fromJson(before)));
+	}
+
 	private static void settingsExtras(ClientGameTestContext context) {
 		context.setScreen(() -> new SettingsScreen(null));
 		context.waitTicks(10);
@@ -846,6 +1558,8 @@ public class ScreenShots implements FabricClientGameTest {
 		context.waitTicks(10);
 		scrollIn(context, label("Ironman"), -60);
 		context.takeScreenshot("settings-money-bottom-scale2");
+		hover(context, label("Keys and campfires"), "Keys and campfires row");
+		shot(context, "settings-help-keys-scale2");
 		hover(context, label("Sell price"), "Sell price row");
 		shot(context, "settings-help-choice-scale2");
 		openDrop(context, "Sell price");
@@ -1428,6 +2142,16 @@ public class ScreenShots implements FabricClientGameTest {
 		context.setScreen(() -> null);
 	}
 
+	// fails the test if its gone
+	private static void shown(ClientGameTestContext context, Finder finder, String what) {
+		context.runOnClient(mc -> need(mc, finder, what));
+	}
+
+	// first row w/ that name gets the click
+	private static String lastShaftName(ClientGameTestContext context) {
+		return ShaftNames.defaults().shaftName(biggestSession(context).entries().getLast().shaftId());
+	}
+
 	private static SessionSummary biggestSession(ClientGameTestContext context) {
 		return context.computeOnClient(mc -> JournalStats.sessions(Surveyor.JOURNAL.entries(), Surveyor.JOURNAL.mining(0), Surveyor.JOURNAL.breaks())
 				.stream().max(Comparator.comparingInt(SessionSummary::shafts)).orElseThrow(() -> new AssertionError("No sessions")));
@@ -1654,6 +2378,14 @@ public class ScreenShots implements FabricClientGameTest {
 
 	private static Finder label(String text) {
 		return r -> findLabel(r, text);
+	}
+
+	private static Finder lastLabel(String text) {
+		return r -> {
+			List<LabelComponent> all = new ArrayList<>();
+			allLabels(r, text, all);
+			return all.isEmpty() ? null : all.getLast();
+		};
 	}
 
 	private static Finder nthLabel(String text, int n) {

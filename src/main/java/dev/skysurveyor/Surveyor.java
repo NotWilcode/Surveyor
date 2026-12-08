@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.function.Supplier;
 
@@ -34,6 +35,7 @@ import net.minecraft.world.InteractionResult;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import dev.skysurveyor.ability.LiveAbility;
 import dev.skysurveyor.badges.LiveBadges;
 import dev.skysurveyor.calc.Fiesta;
 import dev.skysurveyor.calc.LiveGuide;
@@ -46,20 +48,27 @@ import dev.skysurveyor.debug.EventFile;
 import dev.skysurveyor.debug.EventLog;
 import dev.skysurveyor.debug.LiveChecks;
 import dev.skysurveyor.debug.PatternOverrides;
+import dev.skysurveyor.deployable.LiveDeployables;
 import dev.skysurveyor.detection.EventText;
 import dev.skysurveyor.detection.LiveTracker;
-import dev.skysurveyor.detection.ShaftEvent;
 import dev.skysurveyor.detection.TextPatterns;
 import dev.skysurveyor.effects.Consumable;
 import dev.skysurveyor.effects.LiveEffects;
+import dev.skysurveyor.effects.LiveRanOut;
+import dev.skysurveyor.hud.AlertTitle;
 import dev.skysurveyor.hud.EditHudScreen;
 import dev.skysurveyor.hud.EntryTitleOverlay;
 import dev.skysurveyor.hud.FossilWaypointRenderer;
+import dev.skysurveyor.hud.HudRenderer;
 import dev.skysurveyor.hud.LiveHud;
+import dev.skysurveyor.journal.Archived;
 import dev.skysurveyor.journal.Journal;
+import dev.skysurveyor.journal.JournalRun;
 import dev.skysurveyor.journal.LiveJournal;
 import dev.skysurveyor.journal.Pauses;
+import dev.skysurveyor.looks.LiveLooks;
 import dev.skysurveyor.mining.BlockWatch;
+import dev.skysurveyor.mining.LivePityStall;
 import dev.skysurveyor.money.LiveMoney;
 import dev.skysurveyor.recorder.AutoRecorder;
 import dev.skysurveyor.recorder.MarkKey;
@@ -68,10 +77,12 @@ import dev.skysurveyor.report.LiveGear;
 import dev.skysurveyor.screen.EventLogScreen;
 import dev.skysurveyor.screen.JournalScreen;
 import dev.skysurveyor.screen.ModScreen;
+import dev.skysurveyor.screen.QuickCalcScreen;
 import dev.skysurveyor.screen.QuickMarkScreen;
 import dev.skysurveyor.screen.ReportScreen;
 import dev.skysurveyor.screen.SettingsScreen;
 import dev.skysurveyor.settings.LiveSettings;
+import dev.skysurveyor.sound.LiveSounds;
 import dev.skysurveyor.util.DataFolder;
 import dev.skysurveyor.util.Guard;
 
@@ -95,13 +106,34 @@ public class Surveyor implements ClientModInitializer {
 	public static final LiveTracker TRACKER = new LiveTracker();
 	public static final LiveSettings SETTINGS = new LiveSettings();
 	public static final LiveMoney MONEY = new LiveMoney(SETTINGS);
-	public static final LiveJournal JOURNAL = new LiveJournal(TRACKER::inMiningArea, MONEY, SETTINGS);
+	// hooks only, readers ask JOURNAL
+	private static final LiveJournal LIVE_JOURNAL = new LiveJournal(TRACKER::inMiningArea, () -> TRACKER.currentShaft() != null, MONEY, SETTINGS);
+	public static final JournalRun JOURNAL = LIVE_JOURNAL.run();
+
+	// screen only, saves archived.json
+	public static void archive(Archived now) {
+		LIVE_JOURNAL.archive(now);
+	}
 	public static final LiveEffects EFFECTS = new LiveEffects();
-	public static final LiveHud HUD = new LiveHud(TRACKER, JOURNAL, MONEY, SETTINGS, EFFECTS::left, EFFECTS::tabMissing);
-	// read only: election data, sacks msgs, tab list
-	public static final Fiesta FIESTA = new Fiesta(TextPatterns.defaults());
+	public static final LiveSounds SOUNDS = new LiveSounds(() -> SETTINGS.get().sounds(),
+			(file, why) -> Surveyor.EVENT_LOG.add(System.currentTimeMillis(), EventLog.Kind.ERROR, "Alert sound " + file + " didn't play: " + why));
+	// before ABILITY, static order
+	private static final AlertTitle ALERT_TITLE = new AlertTitle(() -> SETTINGS.get().titles());
+	public static final LiveAbility ABILITY = new LiveAbility(TRACKER, () -> SETTINGS.get().mining().isReadySound(), () -> SETTINGS.get().mining().isReadyTitle(),
+			() -> Surveyor.GUIDE.freezeIn(TRACKER.currentShaft(), System.currentTimeMillis()), () -> SETTINGS.get().mining().isHoldBoostAlert(), ALERT_TITLE,
+			RECORDER::onAbilityWidget);
+	public static final LiveHud HUD = new LiveHud(TRACKER, JOURNAL, MONEY, SETTINGS, EFFECTS::left, EFFECTS::tabMissing, ABILITY::view,
+			ABILITY::widgetMissing, () -> Surveyor.DEPLOYABLES.view());
 	public static final LiveBadges BADGES = new LiveBadges(() -> SETTINGS.get().badges().placement());
+	public static final LiveLooks LOOKS = new LiveLooks(() -> SETTINGS.get().looks(), () -> HUD.layout().boxes);
 	public static final LiveGuide GUIDE = new LiveGuide(task -> Minecraft.getInstance().execute(task));
+	// pity + ran out titles, one at a time
+	public static final LivePityStall PITY_STALL = new LivePityStall(TRACKER, () -> SETTINGS.get().mining().isPityAlert(), ALERT_TITLE);
+	public static final LiveRanOut RAN_OUT = new LiveRanOut(EFFECTS, Surveyor::inMines, () -> SETTINGS.get().mining().isEffectAlert(),
+			ALERT_TITLE);
+	// name stands the client has, nothing drawn in the world
+	public static final LiveDeployables DEPLOYABLES = new LiveDeployables(TRACKER, () -> SETTINGS.get().mining().isDeployableAlert(),
+			ALERT_TITLE);
 	private static final EntryTitleOverlay ENTRY_TITLE = new EntryTitleOverlay(() -> SETTINGS.get().entryTitle());
 	private static final FossilWaypointRenderer FOSSIL_WAYPOINT = new FossilWaypointRenderer(TRACKER::currentShaft,
 			() -> SETTINGS.get().waypoints());
@@ -119,8 +151,9 @@ public class Surveyor implements ClientModInitializer {
 	private static final BlockWatch BLOCKS = new BlockWatch((pos, block, ticks, clean, gone) -> {
 		Guard.run("recorder block break", () -> RECORDER.onBlockBreak(pos, block, ticks, clean, JOURNAL.boosting(), gone));
 		Guard.run("tracker block break", () -> TRACKER.onBlockBreak(block, gone));
-		Guard.run("journal block break", () -> JOURNAL.onBlockBreak(block, ticks, clean, gone));
+		Guard.run("journal block break", () -> LIVE_JOURNAL.onBlockBreak(block, ticks, clean, gone));
 		Guard.run("checks block break", CHECKS::onBlockBreak);
+		Guard.run("pity stall break", () -> PITY_STALL.onBreak(block));
 	});
 
 	// unbound, opens our own screen only. old key name, options.txt saves by name
@@ -129,6 +162,9 @@ public class Surveyor implements ClientModInitializer {
 
 	// unbound, only opens our own screen. null = not in controls (MarkKey)
 	private static KeyMapping markKey;
+	// unbound, our own screen only
+	private static final KeyMapping CALC_KEY = new KeyMapping("key.skysurveyor.calculator", InputConstants.Type.KEYSYM,
+			InputConstants.UNKNOWN.getValue(), JOURNAL_KEY.getCategory());
 
 	// next tick, after chat closes. null = none
 	private Supplier<Screen> openNext;
@@ -146,9 +182,10 @@ public class Surveyor implements ClientModInitializer {
 		ClientTickEvents.END_CLIENT_TICK.register(client -> Guard.run("tracker tick", () -> TRACKER.onTick(client)));
 		ClientTickEvents.END_CLIENT_TICK.register(client -> Guard.run("block watch tick", () -> {
 			BLOCKS.onTick(client);
-			if (BLOCKS.holding()) JOURNAL.onStillMining();
+			if (BLOCKS.holding()) LIVE_JOURNAL.onStillMining();
 		}));
 		KeyMappingHelper.registerKeyMapping(JOURNAL_KEY);
+		KeyMappingHelper.registerKeyMapping(CALC_KEY);
 		registerMarkKey();
 		ClientTickEvents.END_CLIENT_TICK.register(client -> Guard.run("open journal", () -> openJournalIfAsked(client)));
 		ClientLifecycleEvents.CLIENT_STARTED.register(client -> Guard.run("settings + prices start", () -> {
@@ -178,12 +215,14 @@ public class Surveyor implements ClientModInitializer {
 		ClientLifecycleEvents.CLIENT_STARTED.register(client -> Guard.run("badges start",
 				() -> BADGES.start(DataFolder.in(client.gameDirectory.toPath()), Objects.requireNonNullElse(modVersion(), "dev"))));
 		// chat + menu badges only where drawn, ChatComponentMixin + AbstractContainerScreenMixin
-		ClientLifecycleEvents.CLIENT_STARTED.register(client -> Guard.run("journal start", () -> JOURNAL.start(client)));
+		ClientLifecycleEvents.CLIENT_STARTED.register(client -> Guard.run("journal start", () -> LIVE_JOURNAL.start(client)));
 		ClientLifecycleEvents.CLIENT_STARTED.register(client -> Guard.run("hud start", () -> HUD.start(client)));
 		// before the hud, so it shows this ticks timers
 		ClientTickEvents.END_CLIENT_TICK.register(client -> Guard.run("effects tick", () -> EFFECTS.onTick(client)));
-		ClientTickEvents.END_CLIENT_TICK.register(client -> Guard.run("fiesta tick",
-				() -> FIESTA.onTick(System.currentTimeMillis(), TRACKER.currentShaft() != null, flaskRunning())));
+		ClientTickEvents.END_CLIENT_TICK.register(client -> Guard.run("ran out tick", () -> RAN_OUT.onTick(client)));
+		ClientTickEvents.END_CLIENT_TICK.register(client -> Guard.run("deployables tick", () -> DEPLOYABLES.onTick(client)));
+		ClientTickEvents.END_CLIENT_TICK.register(client -> Guard.run("ability tick", () -> ABILITY.onTick(client)));
+		ClientTickEvents.END_CLIENT_TICK.register(client -> Guard.run("pity stall tick", () -> PITY_STALL.onTick(client)));
 		ClientTickEvents.END_CLIENT_TICK.register(client -> Guard.run("hud tick", () -> HUD.onTick(client)));
 		ClientTickEvents.END_CLIENT_TICK.register(client -> Guard.run("auto record", () -> AUTO_RECORD.onTick(client)));
 		SETTINGS.onChange((before, after) -> Guard.run("recorder settings", () -> RECORDER.onSettings(after)));
@@ -203,8 +242,10 @@ public class Surveyor implements ClientModInitializer {
 			EVENT_LOG.add(System.currentTimeMillis(), EventLog.Kind.SCREEN, "opened " + screen.getTitle().getString());
 		}));
 		ClientTickEvents.END_CLIENT_TICK.register(client -> Guard.run("first run hint",
-				() -> JOURNAL.onTick(inMines())));
-		ClientTickEvents.END_CLIENT_TICK.register(client -> Guard.run("pause tick", () -> JOURNAL.onPauseTick(atSpawn(client))));
+				() -> LIVE_JOURNAL.onTick(inMines())));
+		// after effects, flask reads them
+		ClientTickEvents.END_CLIENT_TICK.register(client -> Guard.run("journal tick", () -> LIVE_JOURNAL.tick(atSpawn(client), flaskRunning())));
+		HudRenderer.look(LOOKS);
 		HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, Identifier.fromNamespaceAndPath(MOD_ID, "hud"),
 				(graphics, delta) -> Guard.run("hud render", () -> HUD.render(graphics, delta)));
 		ClientTickEvents.END_CLIENT_TICK.register(client -> Guard.run("debug overlay tick", () -> DEBUG_OVERLAY.onTick(client)));
@@ -218,6 +259,8 @@ public class Surveyor implements ClientModInitializer {
 		LevelRenderEvents.BEFORE_GIZMOS.register(context -> Guard.run("fossil waypoint", FOSSIL_WAYPOINT::render));
 		HudElementRegistry.attachElementAfter(VanillaHudElements.TITLE_AND_SUBTITLE, Identifier.fromNamespaceAndPath(MOD_ID, "entry_title"),
 				(graphics, delta) -> Guard.run("entry title render", () -> ENTRY_TITLE.render(graphics, delta)));
+		HudElementRegistry.attachElementAfter(VanillaHudElements.TITLE_AND_SUBTITLE, Identifier.fromNamespaceAndPath(MOD_ID, "pity_stall"),
+				(graphics, delta) -> Guard.run("alert title render", () -> ALERT_TITLE.render(graphics)));
 		HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, Identifier.fromNamespaceAndPath(MOD_ID, "debug"),
 				(graphics, delta) -> Guard.run("debug overlay render", () -> DEBUG_OVERLAY.render(graphics, delta)));
 		// one failing doesnt skip journal close
@@ -226,29 +269,25 @@ public class Surveyor implements ClientModInitializer {
 			Guard.run("quit", TRACKER::onQuit);
 			// after onQuit so the last shaft is recorded. waits, recorder thread dies w/ the game
 			Guard.run("recorder stop", () -> RECORDER.stop(true));
-			Guard.run("journal close", JOURNAL::close);
+			Guard.run("journal close", LIVE_JOURNAL::close);
 			Guard.run("hud close", HUD::close);
 			Guard.run("guide close", GUIDE::close);
 			// queues its save, before the io thread closes
 			Guard.run("effects close", EFFECTS::close);
 			Guard.run("money close", MONEY::close);
 		});
-		JOURNAL.onToast(HUD::showToast);
-		JOURNAL.addEntryListener(RECORDER::onLiveEntry);
+		LIVE_JOURNAL.onToast(HUD::showToast);
+		LIVE_JOURNAL.addEntryListener(RECORDER::onLiveEntry);
 		// 1st, so live lines come before the journals
 		TRACKER.addListener(RECORDER::onLiveEvent);
-		TRACKER.addListener(JOURNAL::onEvent);
+		TRACKER.addListener(LIVE_JOURNAL::onEvent);
 		TRACKER.addListener(ENTRY_TITLE::onEvent);
-		MONEY.onElection(json -> FIESTA.onElection(System.currentTimeMillis(), json));
-		TRACKER.addListener(event -> {
-			// mines only, a bazaar claim elsewhere isnt a drop
-			if (event instanceof ShaftEvent.SacksChanged sacks && inMines()) FIESTA.onSacks(System.currentTimeMillis(), sacks.added());
-			if (event instanceof ShaftEvent.ShaftEntered) FIESTA.onShaftEntered();
-		});
-		TRACKER.addPollListener(poll -> FIESTA.onTabList(poll.at(), poll.tab()));
-		JOURNAL.stampEntries(entry -> entry.withFiesta(FIESTA.reading(System.currentTimeMillis()).on(), FIESTA.flaskMillis()));
-		TRACKER.addChatListener(JOURNAL::onChat);
+		MONEY.onElection(LIVE_JOURNAL::onElection);
+		TRACKER.addPollListener(poll -> LIVE_JOURNAL.onTabList(poll.tab()));
+		TRACKER.addChatListener(LIVE_JOURNAL::onChat);
 		TRACKER.addChatListener(EFFECTS::onChat);
+		TRACKER.addChatListener(ABILITY::onChat);
+		TRACKER.addChatListener(legacy -> Guard.run("deployables chat", () -> DEPLOYABLES.onChat(legacy)));
 		TRACKER.addListener(event -> {
 			if (EventLog.keeps(event)) EVENT_LOG.add(System.currentTimeMillis(), EventLog.Kind.EVENT, EventText.of(event));
 		});
@@ -278,17 +317,28 @@ public class Surveyor implements ClientModInitializer {
 		TRACKER.addListener(MONEY::onEvent);
 		TRACKER.addListener(event -> Guard.run("checks event", () -> CHECKS.onEvent(event)));
 		TRACKER.addPollListener(poll -> Guard.run("checks tab", () -> CHECKS.onTabList(poll.tab())));
-		TRACKER.onWorldChange(JOURNAL::onWorldChange);
+		TRACKER.onWorldChange(LIVE_JOURNAL::onWorldChange);
 		TRACKER.onWorldChange(() -> EVENT_LOG.add(System.currentTimeMillis(), EventLog.Kind.WORLD, "world change"));
 		TRACKER.onWorldChange(BLOCKS::reset);
 		TRACKER.addPollListener(poll -> HUD.onTabList(poll.tab()));
 		TRACKER.addPollListener(EFFECTS::onPoll);
+		TRACKER.addPollListener(poll -> Guard.run("pity stall tab", () -> PITY_STALL.onPoll(poll)));
+		TRACKER.addListener(event -> Guard.run("pity stall event", () -> PITY_STALL.onEvent(event)));
+		TRACKER.onWorldChange(PITY_STALL::onWorldChange);
+		// lobby swap hides any alert title
+		TRACKER.onWorldChange(ALERT_TITLE::clear);
+		TRACKER.onWorldChange(() -> Guard.run("deployables world", DEPLOYABLES::onWorldChange));
+		TRACKER.addPollListener(poll -> Guard.run("deployables scoreboard", () -> DEPLOYABLES.onPoll(poll)));
+		TRACKER.onWorldChange(ABILITY::onWorldChange);
 		TRACKER.onWorldChange(HUD::onWorldChange);
 		// own hits only, PASS = never changes the hit
 		AttackBlockCallback.EVENT.register((player, level, hand, pos, direction) -> {
 			if (level.isClientSide()) {
 				Guard.run("tracker block hit", TRACKER::onBlockHit);
-				Guard.run("block hit", JOURNAL::onBlockHit);
+				Guard.run("block hit", LIVE_JOURNAL::onBlockHit);
+				Guard.run("ability hit", ABILITY::onBlockHit);
+				Guard.run("deployables hit",
+						() -> DEPLOYABLES.onBlockHit(BlockWatch.id(level.getBlockState(pos).getBlock())));
 				Guard.run("recorder block hit", () -> RECORDER.onBlockHit(pos));
 				Guard.run("block watch hit", () -> BLOCKS.onAttack(level, pos));
 				Guard.run("gear hit", () -> GEAR.onBlockHit(player.getItemInHand(hand)));
@@ -321,8 +371,11 @@ public class Surveyor implements ClientModInitializer {
 						.then(ClientCommands.literal("log").executes(context -> open(() -> new EventLogScreen(EVENT_LOG))))
 						.then(ClientCommands.literal("reload").executes(this::reloadPatterns)))
 				.then(ClientCommands.literal("report").executes(this::openReport))
+				.then(ClientCommands.literal("calc").executes(context -> open(QuickCalcScreen::new)))
 				.then(ClientCommands.literal("session")
-						.then(ClientCommands.literal("new").executes(this::newSession)))
+						.then(ClientCommands.literal("new").executes(this::newSession))
+						.then(ClientCommands.literal("pause").executes(this::togglePause)))
+				// old name, still works
 				.then(ClientCommands.literal("pause").executes(this::togglePause))
 				.then(ClientCommands.literal("mark")
 						.then(ClientCommands.argument("note", StringArgumentType.greedyString())
@@ -398,6 +451,12 @@ public class Surveyor implements ClientModInitializer {
 
 	private void openJournalIfAsked(Minecraft client) {
 		while (JOURNAL_KEY.consumeClick()) openNext = Surveyor::journal;
+		if (CALC_KEY.consumeClick()) {
+			while (CALC_KEY.consumeClick()) {
+				// one screen per press burst
+			}
+			if (client.gui.screen() == null) client.gui.setScreen(new QuickCalcScreen());
+		}
 		if (markKey != null && markKey.consumeClick()) {
 			while (markKey.consumeClick()) {
 				// one screen per press burst
@@ -430,7 +489,12 @@ public class Surveyor implements ClientModInitializer {
 
 	// null = unknown. client thread
 	public static Fiesta.State fiestaState() {
-		return FIESTA.state(System.currentTimeMillis(), flaskRunning());
+		return JOURNAL.fiestaState(System.currentTimeMillis(), flaskRunning());
+	}
+
+	// file side, for bug reports
+	public static Map<String, Integer> journalSkippedLines() {
+		return LIVE_JOURNAL.skippedLines();
 	}
 
 	public static String modVersion() {
@@ -477,20 +541,20 @@ public class Surveyor implements ClientModInitializer {
 	}
 
 	private int newSession(CommandContext<FabricClientCommandSource> context) {
-		JOURNAL.newSession();
+		LIVE_JOURNAL.newSession();
 		context.getSource().sendFeedback(Component.literal("§a[Surveyor] Started a new session."));
 		return 1;
 	}
 
 	private int togglePause(CommandContext<FabricClientCommandSource> context) {
-		Boolean manual = JOURNAL.togglePause();
+		Boolean manual = LIVE_JOURNAL.togglePause();
 		if (manual == null) {
 			context.getSource().sendError(Component.literal("[Surveyor] No session running, nothing to pause."));
 			return 0;
 		}
 		String text;
-		if (manual) text = "§e[Surveyor] Session paused. /sv pause again to go on.";
-		else if (JOURNAL.paused()) text = "§e[Surveyor] Your pause is off. Still paused while you stand on the Base Camp spawn.";
+		if (manual) text = "§e[Surveyor] Session paused. /sv session pause again to go on.";
+		else if (JOURNAL.paused(System.currentTimeMillis())) text = "§e[Surveyor] Your pause is off. Still paused while you stand on the Base Camp spawn.";
 		else text = "§a[Surveyor] Session goes on.";
 		context.getSource().sendFeedback(Component.literal(text));
 		return 1;

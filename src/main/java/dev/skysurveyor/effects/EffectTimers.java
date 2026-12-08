@@ -34,6 +34,8 @@ public final class EffectTimers {
 	private boolean tabMissing;
 	private Long lastTick;
 	private int version;
+	// ran out since the last take, for the alert. not set by a load or a fix
+	private final List<Consumable> ranOut = new ArrayList<>();
 
 	private record Held(int slot, Consumable consumable, int count, EffectTime duration) {
 	}
@@ -67,7 +69,15 @@ public final class EffectTimers {
 		if (running && lastTick != null && !left.isEmpty()) {
 			long step = Math.clamp(now - lastTick, 0, MAX_STEP_MILLIS);
 			left.replaceAll((c, ms) -> ms - step);
-			if (left.values().removeIf(ms -> ms <= 0)) version++;
+			List<Consumable> done = new ArrayList<>();
+			left.forEach((c, ms) -> {
+				if (ms <= 0) done.add(c);
+			});
+			if (!done.isEmpty()) {
+				done.forEach(left::remove);
+				ranOut.addAll(done);
+				version++;
+			}
 		}
 		lastTick = now;
 	}
@@ -167,7 +177,10 @@ public final class EffectTimers {
 			if (ms < ENDING_MILLIS && !stillShown.contains(c)) ending.add(c);
 		});
 		ending.sort(Comparator.comparing(left::get));
-		for (int i = 0; i < Math.min(howMany, ending.size()); i++) left.remove(ending.get(i));
+		for (int i = 0; i < Math.min(howMany, ending.size()); i++) {
+			left.remove(ending.get(i));
+			ranOut.add(ending.get(i));
+		}
 		if (!ending.isEmpty()) version++;
 	}
 
@@ -183,6 +196,14 @@ public final class EffectTimers {
 		}
 		Long was = left.put(consumable, millis);
 		if (was == null || Math.abs(was - millis) > SAVE_CHANGE_MILLIS) version++;
+	}
+
+	// ended at 0 or by a count drop, since the last call
+	public List<Consumable> takeRanOut() {
+		if (ranOut.isEmpty()) return List.of();
+		List<Consumable> out = List.copyOf(ranOut);
+		ranOut.clear();
+		return out;
 	}
 
 	// effects.json

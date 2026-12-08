@@ -5,6 +5,8 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
+import dev.skysurveyor.detection.ShaftEvent.PickaxeAbility;
+import dev.skysurveyor.detection.ShaftEvent.ShaftEntered;
 import dev.skysurveyor.detection.TextPatterns;
 import dev.skysurveyor.journal.JournalStats.SessionSummary;
 
@@ -21,7 +23,8 @@ class PausesTest {
 	private final List<BreakEntry> saved = new ArrayList<>();
 	private final Journal journal = new Journal(TextPatterns.defaults(), () -> true, entry -> {
 	});
-	private final Pauses pauses = new Pauses(journal::activeSession, saved::add);
+	private boolean inMines = true;
+	private final Pauses pauses = new Pauses(() -> inMines, journal::activeSession, saved::add);
 
 	@Test
 	void spawnSpotFromTheRecordings() {
@@ -63,6 +66,90 @@ class PausesTest {
 		assertTrue(pauses.paused(), "not near spawn, still paused");
 		assertFalse(pauses.toggle(4 * MINUTE));
 		assertEquals(List.of(new BreakEntry(1, 0, MINUTE, 4 * MINUTE, Pauses.MANUAL)), saved);
+	}
+
+	// "paused, mined w/o unpausing, time stood still" (0.28.4-design)
+	@Test
+	void miningEndsTheManualPause() {
+		journal.newSession(0);
+		pauses.toggle(MINUTE);
+		assertTrue(pauses.onBlockHit(3 * MINUTE));
+		assertFalse(pauses.paused());
+		assertFalse(pauses.manual());
+		assertEquals(List.of(new BreakEntry(1, 0, MINUTE, 3 * MINUTE, Pauses.MANUAL)), saved);
+		assertFalse(pauses.onBlockHit(4 * MINUTE), "once");
+		assertEquals(1, saved.size());
+	}
+
+	@Test
+	void abilityEndsTheManualPause() {
+		journal.newSession(0);
+		pauses.toggle(MINUTE);
+		assertTrue(pauses.onEvent(new PickaxeAbility("Mining Speed Boost"), 2 * MINUTE));
+		assertEquals(List.of(new BreakEntry(1, 0, MINUTE, 2 * MINUTE, Pauses.MANUAL)), saved);
+	}
+
+	@Test
+	void shaftEntryEndsTheManualPause() {
+		journal.newSession(0);
+		pauses.toggle(MINUTE);
+		assertTrue(pauses.onEvent(new ShaftEntered(null), 2 * MINUTE));
+		assertFalse(pauses.paused());
+		assertEquals(List.of(new BreakEntry(1, 0, MINUTE, 2 * MINUTE, Pauses.MANUAL)), saved);
+	}
+
+	@Test
+	void hitOutsideTheMinesKeepsThePause() {
+		journal.newSession(0);
+		pauses.toggle(MINUTE);
+		inMines = false;
+		assertFalse(pauses.onBlockHit(2 * MINUTE), "not mining, same as MiningClock");
+		assertTrue(pauses.paused());
+	}
+
+	@Test
+	void hitLeavesTheSpawnPause() {
+		journal.newSession(0);
+		pauses.tick(MINUTE, true);
+		pauses.tick(MINUTE + 10 * SECOND, true);
+		assertFalse(pauses.onBlockHit(2 * MINUTE));
+		assertTrue(pauses.paused());
+		assertTrue(saved.isEmpty());
+	}
+
+	@Test
+	void hitEndsManualButSpawnStillHolds() {
+		journal.newSession(0);
+		pauses.tick(MINUTE, true);
+		pauses.tick(MINUTE + 10 * SECOND, true);
+		pauses.toggle(2 * MINUTE);
+		assertTrue(pauses.onBlockHit(3 * MINUTE));
+		assertFalse(pauses.manual());
+		assertTrue(pauses.paused(), "spawn holds it");
+		assertTrue(saved.isEmpty(), "spawn kind, no split");
+	}
+
+	@Test
+	void hitsWithoutAPauseDoNothing() {
+		journal.newSession(0);
+		assertFalse(pauses.onBlockHit(MINUTE));
+		assertFalse(pauses.onEvent(new ShaftEntered(null), 2 * MINUTE));
+		assertFalse(pauses.paused());
+		assertTrue(saved.isEmpty());
+	}
+
+	@Test
+	void noSessionHitDoesNothing() {
+		pauses.toggle(MINUTE);
+		assertFalse(pauses.onBlockHit(2 * MINUTE));
+		assertFalse(pauses.onEvent(new ShaftEntered(null), 3 * MINUTE));
+		assertTrue(saved.isEmpty());
+	}
+
+	@Test
+	void endedTextSaysWhy() {
+		assertEquals("§e[Surveyor] You started mining, so your pause is off.", Pauses.endedText(false, false));
+		assertTrue(Pauses.endedText(true, true).contains("You entered a shaft") && Pauses.endedText(true, true).contains("Base Camp spawn"));
 	}
 
 	@Test

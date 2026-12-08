@@ -13,7 +13,7 @@ public final class ChatWatch {
 	private static final Pattern DIGITS = Pattern.compile("\\d[\\d,.]*");
 	// not chat: scoreboard, tab, footer, screens, lore, action bar, recorders rank finder
 	// effect.screen_name alone matches any line ending in II
-	private static final List<String> NOT_CHAT = List.of("scoreboard.", "tab.", "effect.", "fossil.", "consumable.duration", "recorder.");
+	private static final List<String> NOT_CHAT = List.of("scoreboard.", "tab.", "effect.", "fossil.", "consumable.duration", "recorder.", "deployable.stand", "deployable.item");
 
 	private final List<String> words;
 	private final TextPatterns patterns;

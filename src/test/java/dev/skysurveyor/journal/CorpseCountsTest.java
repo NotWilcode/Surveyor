@@ -42,6 +42,21 @@ class CorpseCountsTest {
 		return new JournalFile(path, Runnable::run).load().join();
 	}
 
+	// session card: same counts as the column, added up
+	@Test
+	void sessionSumsEveryShaft() throws Exception {
+		List<JournalEntry> entries = realJournal();
+		Map<String, CorpseCount> sum = CorpseCounts.of(entries);
+		for (String type : sum.keySet()) {
+			int looted = entries.stream().mapToInt(e -> CorpseCounts.of(e).getOrDefault(type, new CorpseCount(0, 0)).looted()).sum();
+			int total = entries.stream().mapToInt(e -> CorpseCounts.of(e).getOrDefault(type, new CorpseCount(0, 0)).total()).sum();
+			assertEquals(new CorpseCount(looted, total), sum.get(type), type);
+			assertEquals(looted, entries.stream().mapToInt(e -> CorpseCounts.looted(e, type)).sum(), type);
+		}
+		assertEquals(JournalStats.ordered(sum.keySet()), List.copyOf(sum.keySet()));
+		assertTrue(sum.containsKey("Lapis"));
+	}
+
 	@Test
 	void lootedBeforeTheTabListFlipped() {
 		JournalEntry aqua = aqua2();

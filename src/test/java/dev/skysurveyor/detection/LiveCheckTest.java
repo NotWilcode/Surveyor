@@ -3,6 +3,7 @@ package dev.skysurveyor.detection;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Stream;
 
@@ -10,8 +11,12 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import org.junit.jupiter.api.Test;
 
+import dev.skysurveyor.detection.RecordingReplay.Entry;
+import dev.skysurveyor.detection.RecordingReplay.EntryRow;
+import dev.skysurveyor.detection.RecordingReplay.Feed;
 import dev.skysurveyor.detection.RecordingReplay.LiveCheck;
 import dev.skysurveyor.recorder.RecordingFiles;
+import dev.skysurveyor.util.Guard;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -114,21 +119,77 @@ class LiveCheckTest {
 		assertFalse(RecordingReplay.liveCheck(records("{\"t\":0,\"type\":\"start\"}", "{\"t\":12,\"type\":\"world_change\"}")).hasLive());
 	}
 
-	// every rec w/ live lines must replay the same
+	// every rec w/ live lines must replay the same, events + entries
 	@Test
 	void recordingsMatchLive() throws IOException {
-		assumeTrue(Files.isDirectory(RecordingReplay.RECORDINGS), "No recordings");
-		List<Path> files;
-		try (Stream<Path> list = Files.list(RecordingReplay.RECORDINGS)) {
-			files = list.filter(RecordingFiles::isRecording).sorted().toList();
-		}
+		List<Path> files = logs();
+		assumeTrue(!files.isEmpty(), "No recordings");
 		for (Path file : files) {
-			LiveCheck check = RecordingReplay.liveCheck(RecordingReplay.read(file));
+			List<JsonObject> records = RecordingReplay.read(file);
+			LiveCheck check = RecordingReplay.liveCheck(records);
 			if (!check.hasLive()) continue;
+			String run = ", run ./gradlew replay --args=\"" + file + "\"";
 			int diff = check.firstDifference();
-			assertEquals(-1, diff, file.getFileName() + " differs at live event " + (diff + 1)
-					+ ", run ./gradlew replay --args=\"" + file.getFileName() + "\"");
+			assertEquals(-1, diff, file.getFileName() + " differs at live event " + (diff + 1) + run);
+			long errors = Guard.errorCount();
+			Feed feed = Feed.of(records).all(records);
+			assertEquals(errors, Guard.errorCount(), file.getFileName() + " threw in the journal run" + run);
+			for (EntryRow row : RecordingReplay.entryCheck(records, feed.entries())) {
+				assertTrue(row.ok(), file.getFileName() + " live entry " + row.live() + " replayed as " + row.replayed() + run);
+			}
 		}
+	}
+
+	// ../Recordings + nicks game logs folder (surveyorGameLogs in ~/.gradle/gradle.properties)
+	private static List<Path> logs() throws IOException {
+		List<Path> files = new ArrayList<>();
+		String gameLogs = System.getProperty("skysurveyor.gameLogs");
+		for (Path folder : gameLogs == null ? List.of(RecordingReplay.RECORDINGS) : List.of(RecordingReplay.RECORDINGS, Path.of(gameLogs))) {
+			if (!Files.isDirectory(folder)) continue;
+			try (Stream<Path> list = Files.list(folder)) {
+				files.addAll(list.filter(RecordingFiles::isRecording).sorted().toList());
+			}
+		}
+		return files;
+	}
+
+	private static final String ENTRY_START = "{\"t\":0,\"type\":\"start\",\"live\":true,\"version\":\"%s\"}";
+	private static final String LIVE_ENTRY = "{\"t\":%d,\"type\":\"live_entry\",\"shaft\":\"%s\",\"entered\":%d,\"search\":%d}";
+
+	// 2 shafts of nicks 12-07 log, replayed 2 ms early + spawn 2 s short on the 1st
+	@Test
+	void entriesMatchWithinTolerance() {
+		List<JsonObject> records = records(ENTRY_START.formatted("0.28.4-alpha.7"), LIVE_ENTRY.formatted(869_708, "JASP_1", 113_714, 109_293),
+				LIVE_ENTRY.formatted(1_900_000, "ONYX_1", 1_000_000, 90_000));
+		List<EntryRow> rows = RecordingReplay.checkEntries(records, List.of(entry("JASP_1", 113_712, 107_000L), entry("ONYX_1", 999_998, 90_004L)));
+		assertFalse(rows.get(0).spawnChecked());
+		assertTrue(rows.get(1).spawnChecked());
+		assertTrue(rows.stream().allMatch(EntryRow::ok));
+	}
+
+	@Test
+	void entryOffByMoreFails() {
+		List<JsonObject> records = records(ENTRY_START.formatted("0.28.4-alpha.7"), LIVE_ENTRY.formatted(869_708, "JASP_1", 113_714, 109_293),
+				LIVE_ENTRY.formatted(1_900_000, "ONYX_1", 1_000_000, 90_000));
+		assertFalse(RecordingReplay.checkEntries(records, List.of(entry("JASP_1", 113_708, 109_293L), entry("ONYX_1", 1_000_000, 90_000L)))
+				.get(0).ok());
+		assertFalse(RecordingReplay.checkEntries(records, List.of(entry("JASP_1", 113_714, 109_293L), entry("ONYX_1", 1_000_000, 90_006L)))
+				.get(1).ok());
+		assertFalse(RecordingReplay.checkEntries(records, List.of(entry("JASP_1", 113_714, 109_293L))).get(1).ok());
+	}
+
+	// spawn rule changed in 0.28.1-alpha.4, older live spawn times were that days code
+	@Test
+	void olderLogsSkipTheSpawnTime() {
+		List<JsonObject> records = records(ENTRY_START.formatted("0.28.0-alpha.22"), LIVE_ENTRY.formatted(10, "JASP_1", 1, 1),
+				LIVE_ENTRY.formatted(20, "ONYX_1", 1_000, 90_000));
+		EntryRow second = RecordingReplay.checkEntries(records, List.of(entry("JASP_1", 1, 1L), entry("ONYX_1", 1_000, 70_000L))).get(1);
+		assertFalse(second.spawnChecked());
+		assertTrue(second.ok());
+	}
+
+	private static Entry entry(String shaft, long entered, Long search) {
+		return new Entry(shaft, entered, search);
 	}
 
 	private static List<JsonObject> records(String... lines) {

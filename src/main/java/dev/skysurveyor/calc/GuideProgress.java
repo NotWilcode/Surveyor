@@ -52,7 +52,7 @@ public record GuideProgress(int spawns, boolean spawnsIn, int mined, boolean min
 				"§7Corpse odds: " + state(shaftsIn, shafts >= Learner.MIN_SHAFTS, shaftCount()),
 				"§8Spawns count in the range at the top",
 				"§8A mined shaft is " + minutes + " minutes on its own gem",
-				"§8Until mining is in, the entry title shows no verdict",
+				"§8Until mining is in, the entry title says so instead of a verdict",
 				"§8Typing your own number counts too");
 	}
 

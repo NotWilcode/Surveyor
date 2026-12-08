@@ -28,7 +28,22 @@ record ConfigSection<T>(String key, Function<Settings, T> get, BiFunction<Settin
 	static final ConfigSection<BadgeSettings> BADGES = gson("badges", BadgeSettings.class, Settings::badges, Settings::withBadges,
 			BadgeSettings::repaired);
 	// key + load order, new ones last
-	static final List<ConfigSection<?>> ALL = List.of(MONEY, JOURNAL, SUMMARY, PERSONAL_BESTS, DEV, ENTRY_TITLE, WAYPOINTS, CALCULATOR, BADGES);
+	static final ConfigSection<MiningSettings> MINING = gson("mining", MiningSettings.class, Settings::mining, Settings::withMining,
+			MiningSettings::repaired);
+	static final ConfigSection<SoundSettings> SOUNDS = gson("sounds", SoundSettings.class, Settings::sounds, Settings::withSounds,
+			SoundSettings::repaired);
+	// whole: only in the file once a title differs
+	static final ConfigSection<TitleSettings> TITLES = new ConfigSection<>("titles", Settings::titles, Settings::withTitles, json -> {
+		TitleSettings loaded = ConfigFile.GSON.fromJson(json, TitleSettings.class);
+		return loaded == null ? null : loaded.repaired();
+	}, true);
+	static final ConfigSection<JournalLayout> JOURNAL_LAYOUT = new ConfigSection<>("journalLayout", Settings::journalLayout,
+			Settings::withJournalLayout, JournalLayout::read, true);
+	static final ConfigSection<LooksSettings> LOOKS = gson("looks", LooksSettings.class, Settings::looks, Settings::withLooks,
+			LooksSettings::repaired);
+	// new ones last
+	static final List<ConfigSection<?>> ALL = List.of(MONEY, JOURNAL, SUMMARY, PERSONAL_BESTS, DEV, ENTRY_TITLE, WAYPOINTS, CALCULATOR, BADGES,
+			MINING, SOUNDS, TITLES, JOURNAL_LAYOUT, LOOKS);
 
 	private static <T> ConfigSection<T> gson(String key, Class<T> type, Function<Settings, T> get, BiFunction<Settings, T, Settings> with,
 			UnaryOperator<T> repaired) {

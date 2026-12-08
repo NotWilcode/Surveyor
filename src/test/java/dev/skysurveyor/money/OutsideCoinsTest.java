@@ -91,27 +91,24 @@ class OutsideCoinsTest {
 		return entry;
 	}
 
+	// its coins in SessionMoneyTest.plainSessionAsBefore
 	@Test
-	void recordedHourCountsOutsideCoins() {
+	void recordedHourKeepsItsOwnMining() {
 		List<JournalEntry> entries = List.of(shaft(START + 60_000, 60_000, 30_000_000), shaft(LAST_EXIT - 600_000, 600_000, 25_580_000));
 		List<MiningEntry> mining = List.of(outside(START, START + 30_000, 24_090_000), outside(START, LAST_EXIT - 600_000, 1_690_000),
 				outside(9, 10, 5_000_000));
 		SessionSummary session = JournalStats.sessions(entries, mining, List.of()).getFirst();
 		assertEquals(2, session.mining().size(), "other sessions mining left out");
 		assertEquals(LAST_EXIT, session.end());
-		assertEquals(55_580_000, MoneyStats.coins(session.entries(), shafts::get), 1e-6);
-		assertEquals(81_360_000, MoneyStats.session(session, shafts::get, outside::get), 1e-6);
-		// 81.4M and 71.6M / h in the design doc
-		assertEquals(71_560_225, MoneyStats.perHour(session, shafts::get, outside::get), 1);
 	}
 
+	// its coins / h in SessionMoneyTest.miningAfterTheLastShaftCounts
 	@Test
 	void sessionEndsAtItsLastActivity() {
 		List<JournalEntry> entries = List.of(shaft(START + 60_000, 60_000, 30_000_000), shaft(LAST_EXIT - 600_000, 600_000, 25_580_000));
 		List<MiningEntry> mining = List.of(outside(START, START + 30_000, 24_090_000), outside(START, LAST_EXIT + 600_000, 2_000_000));
 		SessionSummary session = JournalStats.sessions(entries, mining, List.of()).getFirst();
 		assertEquals(LAST_EXIT + 600_000, session.end(), "tunnels after the last shaft count w/ their time");
-		assertEquals(81_670_000 * 3_600_000.0 / (LAST_EXIT + 600_000 - START), MoneyStats.perHour(session, shafts::get, outside::get), 1e-3);
 		assertEquals(LAST_EXIT + 600_000 - START, JournalStats.allTime(entries, mining, List.of()).timeMillis());
 		assertEquals(LAST_EXIT - START, JournalStats.allTime(entries).timeMillis(), "w/o mining like before");
 	}
@@ -141,7 +138,7 @@ class OutsideCoinsTest {
 		assertTrue(tile.contains("§fOutside shafts §6+1.2M"), tile.toString());
 		assertTrue(tile.contains("  §7§5Flawless Jade Gemstone §8x0.1 §6+1.1M"), tile.toString());
 		assertTrue(tile.contains("§7Earned §6+31.2M"), tile.toString());
-		assertTrue(tile.contains("§7Per shaft §6+30.0M §8(shafts only)"), tile.toString());
+		assertFalse(tile.stream().anyMatch(l -> l.contains("Per shaft")), tile.toString());
 		assertTrue(tile.contains("§7Per hour §6+40.0M"), tile.toString());
 		List<String> shift = CoinBreakdown.sessionShort(money, 40_000_000.0, 0, null, NO_TAX);
 		assertTrue(shift.contains("§fOutside shafts §6+1.2M"), shift.toString());
@@ -150,7 +147,7 @@ class OutsideCoinsTest {
 
 		List<String> shaftOnly = CoinBreakdown.session(MoneyStats.of(entries, shafts::get, false), null, 0, null, NO_TAX, 1000);
 		assertEquals(List.of("§fCoins this session", "", "§fShafts §6+30.0M", "  §7Mined gems §6+30.0M", "", "§7Earned §6+30.0M", "",
-				"§7Per hour §8after 5 minutes", "§7Per shaft §6+30.0M", "", "§7Gems as Flawless, insta-sell", "", CoinBreakdown.SHIFT_HINT),
+				"§7Per hour §8after 5 minutes", "", "§7Gems as Flawless, insta-sell", "", CoinBreakdown.SHIFT_HINT),
 				shaftOnly);
 	}
 
@@ -188,17 +185,17 @@ class OutsideCoinsTest {
 		for (int i = 0; i < 5; i++) entries.add(shaft(START + i * 120_000L, 60_000, 1_000_000));
 		List<MiningEntry> mining = List.of(outside(START, START + 30_000, 4_000_000));
 		List<SessionSummary> sessions = JournalStats.sessions(entries, mining, List.of());
-		PersonalBests.Coins coins = PersonalBests.Coins.of(e -> shafts.get(e).net(), outside::get);
+		SessionMoney coins = new SessionMoney(Valuer.ofNets(e -> shafts.get(e).net(), outside::get), Excluded.NONE);
 		assertEquals(9_000_000, best("session_coins", null, entries, sessions, coins).value(), 1e-6);
 		// 9M over 9 min
 		assertEquals(60_000_000, best("session_coin_rate", null, entries, sessions, coins).value(), 1e-6);
 		// one shaft type = only those shafts
 		assertNull(best("session_coins", "JASP", entries, sessions, coins).value());
-		assertEquals(5_000_000, best("session_coins", null, entries, sessions, e -> shafts.get(e).net()).value(), 1e-6);
+		assertEquals(5_000_000, best("session_coins", null, entries, sessions, new SessionMoney(Valuer.ofNets(e -> shafts.get(e).net(), m -> null), Excluded.NONE)).value(), 1e-6);
 	}
 
 	private static PersonalBests.Result best(String stat, String shaft, List<JournalEntry> entries, List<SessionSummary> sessions,
-			PersonalBests.Coins coins) {
+			SessionMoney coins) {
 		return PersonalBests.best(new PersonalBests.Def(stat, shaft, null, null), entries, sessions, coins);
 	}
 }

@@ -76,8 +76,10 @@ Saves every shaft automatically:
 - sessions grouped by day: length, shafts, avg spawn, shafts/h, powder, Lapis, coins and coins/h
 - every shaft in a session, with its loot and coin breakdown
 - sessions start and end automatically (15 min without mining ends one)
-- session time pauses while you stand on the Base Camp spawn, `/sv pause` pauses it anywhere
+- session time pauses while you stand on the Base Camp spawn, `/sv session pause` pauses it anywhere
 - `/sv session new` starts a new session
+- right-drag over sessions or shafts to add them up, archive old sessions
+- right-click a shaft to leave it out of your coins
 
 </td>
 <td width="50%" valign="top">
@@ -119,6 +121,8 @@ Saves every shaft automatically:
 - colour rules, f.e. spawn timer red above your avg
 - snapping, boxes that stick to each other, presets, undo and redo
 - custom text with `&` colour codes and `{tags}`
+- alerts with your own sounds: pickaxe ability ready, Hold your boost, pity stuck, effects and Will-o'-wisp running out
+- Christmas look in December: snow or garland, a snowman and falling snow
 
 </td>
 </tr>
@@ -157,10 +161,11 @@ Coming from the older private mod ShaftJournal? Remove the old jar. Your data an
 | `/sv settings` | settings |
 | `/sv hud` | HUD editor |
 | `/sv session new` | starts a new session |
-| `/sv pause` | pauses your session |
+| `/sv session pause` | pauses your session |
+| `/sv calc` | quick calculator, for sums with your HUD values |
 | `/sv report` | makes a bug report |
 
-The journal can also get a hotkey in Controls, under Surveyor.
+The journal and the quick calculator can also get a hotkey in Controls, under Surveyor.
 
 ## More info
 

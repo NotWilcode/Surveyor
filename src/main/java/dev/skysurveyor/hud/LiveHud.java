@@ -12,6 +12,7 @@ import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -32,7 +33,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import dev.skysurveyor.Surveyor;
-import dev.skysurveyor.calc.FreezeClock;
+import dev.skysurveyor.ability.AbilityTimer;
 import dev.skysurveyor.calc.GuideText;
 import dev.skysurveyor.calc.NumberId;
 import dev.skysurveyor.calc.ShaftModel;
@@ -41,6 +42,7 @@ import dev.skysurveyor.calc.YourNumbers;
 import dev.skysurveyor.data.CorpseType;
 import dev.skysurveyor.data.ItemNames;
 import dev.skysurveyor.data.ShaftNames;
+import dev.skysurveyor.deployable.DeployableTimers;
 import dev.skysurveyor.detection.LiveTracker;
 import dev.skysurveyor.detection.Shaft;
 import dev.skysurveyor.detection.TabListParser;
@@ -54,9 +56,9 @@ import dev.skysurveyor.journal.Breaks;
 import dev.skysurveyor.journal.CorpseCounts;
 import dev.skysurveyor.journal.Journal;
 import dev.skysurveyor.journal.JournalEntry;
+import dev.skysurveyor.journal.JournalRun;
 import dev.skysurveyor.journal.JournalStats;
 import dev.skysurveyor.journal.JournalStats.CorpseCount;
-import dev.skysurveyor.journal.LiveJournal;
 import dev.skysurveyor.journal.MetalYield;
 import dev.skysurveyor.journal.MiningEntry;
 import dev.skysurveyor.journal.PersonalBests;
@@ -66,11 +68,13 @@ import dev.skysurveyor.money.Coins;
 import dev.skysurveyor.money.DropList;
 import dev.skysurveyor.money.LiveMoney;
 import dev.skysurveyor.money.MoneyStats;
+import dev.skysurveyor.money.SessionMoney;
 import dev.skysurveyor.money.ShaftValue;
 import dev.skysurveyor.screen.ModScreen;
 import dev.skysurveyor.settings.LiveSettings;
 import dev.skysurveyor.settings.SummarySettings;
 import dev.skysurveyor.util.DataFolder;
+import dev.skysurveyor.util.Guard;
 import dev.skysurveyor.util.MissingNote;
 
 public final class LiveHud {
@@ -87,11 +91,16 @@ public final class LiveHud {
 	private static final String MOD_VERSION = Surveyor.modVersion();
 
 	private final LiveTracker tracker;
-	private final LiveJournal journal;
+	private final JournalRun journal;
 	private final LiveMoney money;
 	private final LiveSettings settings;
 	private final Supplier<Map<Consumable, Long>> consumables;
 	private final BooleanSupplier effectsMissing;
+	private final Supplier<AbilityTimer.View> ability;
+	private final BooleanSupplier abilityMissing;
+	private final Supplier<DeployableTimers.Shown> deployable;
+	// last ability text drawn, a new second redraws right away
+	private String abilityShown;
 	private HudLayout layout = HudLayout.firstStart();
 	// movable shaft toast, client thread only
 	private ToastText toast;
@@ -107,10 +116,10 @@ public final class LiveHud {
 	private Totals lastShaft;
 	private JournalEntry lastEntry;
 	private int moneyChanges = -1;
+	private int seenViews;
 	private List<JournalEntry> sessionEntries = List.of();
-	private Double sessionCoins;
 	private Double lastShaftCoins;
-	private Double outsideSession;
+	private List<MiningEntry> sessionMining = List.of();
 	private int outsideCount = -1;
 	private MiningEntry outsideFirst;
 	// the shaft ur in, redone when it changes
@@ -135,6 +144,7 @@ public final class LiveHud {
 	private List<Prepared> prepared;
 	private int preparedWidth;
 	private int preparedHeight;
+	private int preparedLook;
 	// own single thread, saves in order + never wait behind sums
 	private final ExecutorService fileIo = thread("Surveyor HUD file");
 	private final ExecutorService sumsIo = thread("Surveyor HUD");
@@ -163,10 +173,14 @@ public final class LiveHud {
 	private record Prepared(Box box, HudRenderer.Measured measured, HudRenderer.Bounds bounds) {
 	}
 
-	public LiveHud(LiveTracker tracker, LiveJournal journal, LiveMoney money, LiveSettings settings,
-			Supplier<Map<Consumable, Long>> consumables, BooleanSupplier effectsMissing) {
+	public LiveHud(LiveTracker tracker, JournalRun journal, LiveMoney money, LiveSettings settings,
+			Supplier<Map<Consumable, Long>> consumables, BooleanSupplier effectsMissing, Supplier<AbilityTimer.View> ability,
+			BooleanSupplier abilityMissing, Supplier<DeployableTimers.Shown> deployable) {
 		this.consumables = consumables;
+		this.deployable = deployable;
 		this.effectsMissing = effectsMissing;
+		this.ability = ability;
+		this.abilityMissing = abilityMissing;
 		for (WidgetNote note : WidgetNote.values()) notes.put(note, new MissingNote());
 		this.tracker = tracker;
 		this.journal = journal;
@@ -174,7 +188,7 @@ public final class LiveHud {
 		this.settings = settings;
 		sums = new HudSums(new HudSums.Journal(journal::entryCount, journal::firstEntry, journal::entries, journal::miningCount,
 				journal::firstMining, journal::mining, journal::breakCount, journal::breaks),
-				new HudSums.Money(money::value, money::lines, money::compute, money::computeLines), sumsIo,
+				new HudSums.Money(money::valuer, money::freshValuer, money::excluded), sumsIo,
 				task -> Minecraft.getInstance().execute(task));
 	}
 
@@ -289,7 +303,11 @@ public final class LiveHud {
 	}
 
 	public void onTick(Minecraft client) {
-		if (++tick % REFRESH_TICKS != 0) return;
+		AbilityTimer.View abilityView = ability.get();
+		String abilityText = HudData.abilityText(abilityView);
+		boolean abilityMoved = !Objects.equals(abilityText, abilityShown);
+		if (++tick % REFRESH_TICKS != 0 && !abilityMoved) return;
+		abilityShown = abilityText;
 		// hypixel pack check via models, kinda hacky. null till the loading overlay is gone
 		if (client.gui.overlay() == null) {
 			ItemNames.iconsLoaded(!(client.getModelManager().getItemModel(HYPIXEL_GEM) instanceof MissingItemModel));
@@ -307,6 +325,22 @@ public final class LiveHud {
 		TextPatterns patterns = TextPatterns.defaults();
 		// read once, io thread bumps it
 		int changes = money.changes();
+		// archived sessions moved: all again, counts can go down. both only go up, so the sum does too
+		int views = journal.views();
+		if (views != seenViews) {
+			seenViews = views;
+			totalsSession = null;
+			totalsEntries = -1;
+			totalsFirst = null;
+			lastEntry = null;
+			lastShaft = null;
+			outsideCount = -1;
+			dryEntries = -1;
+			spawnEntries = -1;
+			todayEntries = -1;
+			usualCount = -1;
+		}
+		changes += views;
 		boolean revalue = changes != moneyChanges;
 		moneyChanges = changes;
 		boolean newSession = session != totalsSession;
@@ -315,12 +349,11 @@ public final class LiveHud {
 			sessionEntries = journal.sessionEntries(session);
 			totals = SessionTotals.of(sessionEntries, patterns);
 		}
-		if (newSession || revalue) sessionCoins = MoneyStats.coins(sessionEntries, money::value);
 		JournalEntry last = lastEntry;
 		if (journal.entryCount() != totalsEntries) {
 			// only new ones, all again if the file loaded in front of them
 			JournalEntry first = journal.firstEntry();
-			boolean again = first != totalsFirst;
+			boolean again = first != totalsFirst || totalsEntries < 0;
 			List<JournalEntry> added = journal.entries(again ? 0 : totalsEntries);
 			allTime = (again ? Totals.NONE : allTime).plus(Totals.of(added, patterns));
 			totalsFirst = first;
@@ -330,11 +363,11 @@ public final class LiveHud {
 				lastShaft = Totals.of(List.of(lastEntry), patterns);
 			}
 		}
-		if (lastEntry != last || revalue) lastShaftCoins = lastEntry == null ? null : MoneyStats.net(money.value(lastEntry));
+		if (lastEntry != last || revalue) lastShaftCoins = lastEntry == null ? null : money.valuer().net(lastEntry);
 		sums.update(changes);
 		int miningCount = journal.miningCount();
-		if (newSession || revalue || miningCount != outsideCount || journal.firstMining() != outsideFirst) {
-			outsideSession = MoneyStats.outside(journal.sessionMining(session), money::value);
+		if (newSession || miningCount != outsideCount || journal.firstMining() != outsideFirst) {
+			sessionMining = journal.sessionMining(session);
 			outsideCount = miningCount;
 			outsideFirst = journal.firstMining();
 		}
@@ -343,7 +376,6 @@ public final class LiveHud {
 		Double shaftCoins = shaft != null ? MoneyStats.net(live) : lastShaftCoins;
 		int metalTier = money.settings().metalTierUsed().tier();
 		List<BreakEntry> breaks = journal.sessionBreaks(session, now);
-		long breakMillis = session == null ? 0 : Breaks.counted(breaks, session.id(), now);
 		HudSums.AllTime coins = sums.allTime();
 		// editor shows every pb in its value list
 		boolean wantPbs = pbsDrawn || client.gui.screen() instanceof EditHudScreen;
@@ -353,23 +385,27 @@ public final class LiveHud {
 		YourNumbers numbers = guide == null ? null : Surveyor.GUIDE.cachedNumbers();
 		if (Surveyor.GUIDE.cachedNumbers() != null) closeCall = Surveyor.GUIDE.cachedNumbers().get(NumberId.CLOSE_CALL);
 		notes.get(WidgetNote.EFFECTS).update(now, effectsMissing.getAsBoolean());
-		data = HudData.live(totals.withBreaks(breaks), allTime, thisShaft, journal.spawnTimerMillis(now), shaft, now, ShaftNames.defaults(),
+		notes.get(WidgetNote.ABILITY).update(now, abilityMissing.getAsBoolean());
+		SessionTotals withBreaks = totals.withBreaks(breaks);
+		data = HudData.live(withBreaks, allTime, thisShaft, journal.spawnTimerMillis(now), shaft, now, ShaftNames.defaults(),
 				metalTier)
 				.lastShaft(lastEntry, ShaftNames.defaults())
-				.money(new HudData.Money(shaftCoins, sessionCoins, coins.coins(), coins.shafts(), outsideSession, coins.outside(),
-						session == null ? null : session.id(), breakMillis, shaft != null ? shaftCoins : null))
+				.money(HudData.Money.live(money.sessionMoney(), session == null ? null : session.id(), sessionEntries, sessionMining, breaks, now,
+						shaft != null ? shaftCoins : null, shaftCoins, coins.worth()))
 				.extra(extra(session, shaft, now, changes, wantPbs, metalTier, breaks))
-				.paused(journal.paused())
+				.paused(journal.paused(now))
 				.onBreak(journal.onBreak(now))
 				.pity(pity)
 				.efficiency(journal.efficiency(now))
-				.freezeIn(freezeIn(shaft, now))
+				.freezeIn(Surveyor.GUIDE.freezeIn(shaft, now))
 				.shaftGain(shaftGain(shaft, guide, numbers))
 				.campfireGain(campfireGain(shaft, guide, numbers))
 				.keyCorpses(keyCorpses(shaft, now, guide, numbers))
 				.efficiencyTrack(journal.efficiencyTrack(now), shaft == null || shaft.id() == null ? null : usualEfficiency().get(shaft.id().type()))
 				.recentSpawns(recentSpawns())
 				.consumables(consumables.get())
+				.ability(abilityView)
+				.deployable(deployable.get())
 				.notes(notesOn())
 				.closeCall(closeCall)
 				.game(game(client, now));
@@ -411,14 +447,6 @@ public final class LiveHud {
 		if (shaft == null) return null;
 		Verdict verdict = Verdict.of(guide, numbers, shaft.id(), shaft.corpses());
 		return verdict == null ? null : verdict.gain();
-	}
-
-	// null = not in a shaft, or too few cold changes to tell
-	private Long freezeIn(Shaft shaft, long now) {
-		if (shaft == null) return null;
-		// the guide's prior, so hud + math screen agree
-		Long at = FreezeClock.freezeAt(shaft.coldSteps(), Surveyor.GUIDE.cachedColdPace());
-		return at == null ? null : Math.max(0, shaft.enteredAt() + at - now);
 	}
 
 	// type -> median, the line charts dashes. redone when entries change
@@ -463,30 +491,26 @@ public final class LiveHud {
 		}
 		if (wantSession) {
 			data.drops(HudValue.Range.SESSION, sessionDrops.get(() -> {
-				DropList.Lines in = new DropList.Lines();
-				for (JournalEntry entry : sessionEntries) in.shaft(money.value(entry));
-				if (shaft != null) in.shaft(live);
-				for (MiningEntry entry : journal.sessionMining(session)) in.outside(money.lines(entry));
-				return list(in);
+				return list(HudSums.sessionLines(money.sessionMoney(), money.valuer(), sessionEntries, shaft != null ? live : null, sessionMining));
 			}, sessionEntries, session, shaft, live, changes, miningCount, journal.firstMining()));
 		}
 		if (wantShaft) {
 			data.drops(HudValue.Range.SHAFT, shaftDrops.get(() -> {
 				DropList.Lines in = new DropList.Lines();
 				if (shaft != null) in.shaft(live);
-				else if (lastEntry != null) in.shaft(money.value(lastEntry));
+				else if (lastEntry != null) in.shaft(money.valuer().value(lastEntry));
 				return list(in);
 			}, shaft, live, lastEntry, changes));
 		}
 		if (wantAllTime) {
 			DropList.Lines shafts = sums.allTime().shaftLines();
 			DropList.Lines outside = sums.allTime().outsideLines();
-			// shaft ur in counts like in all-time coins
+			// shaft ur in + the running sessions mining count like in all-time coins
 			if (shafts != null && outside != null) {
+				List<MiningEntry> running = SessionMoney.runningMining(sessionEntries, sessionMining);
 				data.drops(HudValue.Range.ALL_TIME, allTimeDrops.get(() -> {
-					DropList.Lines in = shafts.plus(outside);
-					return list(shaft == null ? in : in.plus(new DropList.Lines().shaft(live)));
-				}, shafts, outside, shaft, live, changes));
+					return list(HudSums.allTimeLines(money.valuer(), shafts.plus(outside), shaft != null, live, running));
+				}, shafts, outside, shaft, live, running, changes));
 			}
 		}
 	}
@@ -596,11 +620,19 @@ public final class LiveHud {
 		if (client.gui.hud.isHidden() || client.gui.screen() instanceof EditHudScreen) return;
 		int width = graphics.guiWidth();
 		int height = graphics.guiHeight();
-		if (prepared == null || width != preparedWidth || height != preparedHeight) {
+		HudLook look = HudRenderer.look();
+		if (prepared == null || width != preparedWidth || height != preparedHeight || look.version() != preparedLook) {
+			preparedLook = look.version();
 			prepared = prepare(client, width, height);
 			preparedWidth = width;
 			preparedHeight = height;
 		}
+		List<HudLook.Drawn> looked = new ArrayList<>();
+		for (Prepared box : prepared) {
+			if (box.measured().looked()) looked.add(HudRenderer.drawn(box.box(), box.measured(), box.bounds()));
+		}
+		// own guard, a broken look leaves plain boxes
+		if (!looked.isEmpty()) Guard.run("hud look", () -> look.paint(graphics, looked, null, true));
 		for (Prepared box : prepared) HudRenderer.draw(graphics, client.font, box.box(), box.measured(), box.bounds());
 		if (!modScreen) drawToast(graphics, client, width, height);
 	}

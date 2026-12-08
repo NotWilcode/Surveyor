@@ -82,7 +82,7 @@ public final class CoinBreakdown {
 		gap(lines);
 		lines.add("§7Per hour " + (perHour == null ? "§8after " + JournalStats.MIN_RATE_MILLIS / 60_000 + " minutes" : coins(perHour)));
 		if (perHour != null && breakMillis > 0) lines.add("§8Breaks left out: " + Format.duration(breakMillis));
-		if (money.perShaft() != null) lines.add("§7Per shaft " + coins(money.perShaft()) + (outside ? " §8(shafts only)" : ""));
+		// no per shaft, nobody used it (nick, 12-08). hud line keeps it
 		gap(lines);
 		lines.add(pricing(settings));
 		if (tax != null && Math.round(tax) > 0) lines.add(taxLine(tax));

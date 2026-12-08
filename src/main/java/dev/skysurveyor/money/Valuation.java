@@ -8,17 +8,20 @@ import dev.skysurveyor.journal.JournalEntry;
 import dev.skysurveyor.journal.MiningEntry;
 import dev.skysurveyor.settings.MoneySettings;
 import dev.skysurveyor.settings.MoneySettings.OldShafts;
+import dev.skysurveyor.settings.MoneySettings.SellPrice;
 
 // one shafts coins from todays prices + its saved ones. LiveMoney + the report reader share it
 // today null = no prices yet
-public record Valuation(ShaftValue.Prices today, MoneySettings settings, ItemIds ids) {
+public record Valuation(ShaftValue.Prices today, MoneySettings settings, ItemIds ids) implements Valuer {
 	// null = no prices yet
+	@Override
 	public ShaftValue value(JournalEntry entry) {
 		ShaftValue.Prices prices = prices(entry.prices());
 		return prices == null ? null : ShaftValue.of(entry, prices, settings, ids, TextPatterns.defaults());
 	}
 
 	// null = no prices yet
+	@Override
 	public List<ShaftValue.Line> lines(MiningEntry entry) {
 		ShaftValue.Prices prices = prices(entry.prices());
 		return prices == null ? null : MiningValue.lines(entry, prices, settings, ids, TextPatterns.defaults());
@@ -28,6 +31,22 @@ public record Valuation(ShaftValue.Prices today, MoneySettings settings, ItemIds
 	public Double value(MiningEntry entry) {
 		List<ShaftValue.Line> lines = lines(entry);
 		return lines == null ? null : MiningValue.total(lines);
+	}
+
+	@Override
+	public Valuation untaxed() {
+		MoneySettings untaxed = untaxedSettings(settings);
+		return untaxed == null ? null : new Valuation(today, untaxed, ids);
+	}
+
+	@Override
+	public boolean ironman() {
+		return settings.isIronman();
+	}
+
+	// null = no tax line. w/o tax bazaar can beat npc, no honest tax line then
+	static MoneySettings untaxedSettings(MoneySettings settings) {
+		return settings.isIronman() || settings.bazaarTax() == 0 || settings.sellPrice() == SellPrice.BEST ? null : settings.withBazaarTax(0);
 	}
 
 	ShaftValue.Prices prices(Map<String, ItemPrice> saved) {

@@ -2,44 +2,67 @@ package dev.skysurveyor.settings;
 
 // new part = record + field here + ConfigSection
 public record Settings(MoneySettings money, JournalSettings journal, SummarySettings summary, PersonalBestSettings personalBests,
-		DevSettings dev, EntryTitleSettings entryTitle, WaypointSettings waypoints, CalculatorSettings calculator, BadgeSettings badges) {
+		DevSettings dev, EntryTitleSettings entryTitle, WaypointSettings waypoints, CalculatorSettings calculator, BadgeSettings badges,
+		MiningSettings mining, SoundSettings sounds, TitleSettings titles, JournalLayout journalLayout,
+		LooksSettings looks) {
 	public static final Settings DEFAULTS = new Settings(MoneySettings.DEFAULTS, JournalSettings.DEFAULTS, SummarySettings.DEFAULTS,
 			PersonalBestSettings.DEFAULTS, DevSettings.DEFAULTS, EntryTitleSettings.DEFAULTS,
-			WaypointSettings.DEFAULTS, CalculatorSettings.DEFAULTS, BadgeSettings.DEFAULTS);
+			WaypointSettings.DEFAULTS, CalculatorSettings.DEFAULTS, BadgeSettings.DEFAULTS, MiningSettings.DEFAULTS,
+			SoundSettings.DEFAULTS, TitleSettings.DEFAULTS, JournalLayout.DEFAULTS, LooksSettings.DEFAULTS);
 
 	public Settings withMoney(MoneySettings value) {
-		return new Settings(value, journal, summary, personalBests, dev, entryTitle, waypoints, calculator, badges);
+		return new Settings(value, journal, summary, personalBests, dev, entryTitle, waypoints, calculator, badges, mining, sounds, titles, journalLayout, looks);
 	}
 
 	public Settings withJournal(JournalSettings value) {
-		return new Settings(money, value, summary, personalBests, dev, entryTitle, waypoints, calculator, badges);
+		return new Settings(money, value, summary, personalBests, dev, entryTitle, waypoints, calculator, badges, mining, sounds, titles, journalLayout, looks);
 	}
 
 	public Settings withSummary(SummarySettings value) {
-		return new Settings(money, journal, value, personalBests, dev, entryTitle, waypoints, calculator, badges);
+		return new Settings(money, journal, value, personalBests, dev, entryTitle, waypoints, calculator, badges, mining, sounds, titles, journalLayout, looks);
 	}
 
 	public Settings withPersonalBests(PersonalBestSettings value) {
-		return new Settings(money, journal, summary, value, dev, entryTitle, waypoints, calculator, badges);
+		return new Settings(money, journal, summary, value, dev, entryTitle, waypoints, calculator, badges, mining, sounds, titles, journalLayout, looks);
 	}
 
 	public Settings withEntryTitle(EntryTitleSettings value) {
-		return new Settings(money, journal, summary, personalBests, dev, value, waypoints, calculator, badges);
+		return new Settings(money, journal, summary, personalBests, dev, value, waypoints, calculator, badges, mining, sounds, titles, journalLayout, looks);
 	}
 
 	public Settings withWaypoints(WaypointSettings value) {
-		return new Settings(money, journal, summary, personalBests, dev, entryTitle, value, calculator, badges);
+		return new Settings(money, journal, summary, personalBests, dev, entryTitle, value, calculator, badges, mining, sounds, titles, journalLayout, looks);
 	}
 
 	public Settings withDev(DevSettings value) {
-		return new Settings(money, journal, summary, personalBests, value, entryTitle, waypoints, calculator, badges);
+		return new Settings(money, journal, summary, personalBests, value, entryTitle, waypoints, calculator, badges, mining, sounds, titles, journalLayout, looks);
 	}
 
 	public Settings withCalculator(CalculatorSettings value) {
-		return new Settings(money, journal, summary, personalBests, dev, entryTitle, waypoints, value, badges);
+		return new Settings(money, journal, summary, personalBests, dev, entryTitle, waypoints, value, badges, mining, sounds, titles, journalLayout, looks);
 	}
 
 	public Settings withBadges(BadgeSettings value) {
-		return new Settings(money, journal, summary, personalBests, dev, entryTitle, waypoints, calculator, value);
+		return new Settings(money, journal, summary, personalBests, dev, entryTitle, waypoints, calculator, value, mining, sounds, titles, journalLayout, looks);
+	}
+
+	public Settings withMining(MiningSettings value) {
+		return new Settings(money, journal, summary, personalBests, dev, entryTitle, waypoints, calculator, badges, value, sounds, titles, journalLayout, looks);
+	}
+
+	public Settings withSounds(SoundSettings value) {
+		return new Settings(money, journal, summary, personalBests, dev, entryTitle, waypoints, calculator, badges, mining, value, titles, journalLayout, looks);
+	}
+
+	public Settings withTitles(TitleSettings value) {
+		return new Settings(money, journal, summary, personalBests, dev, entryTitle, waypoints, calculator, badges, mining, sounds, value, journalLayout, looks);
+	}
+
+	public Settings withJournalLayout(JournalLayout value) {
+		return new Settings(money, journal, summary, personalBests, dev, entryTitle, waypoints, calculator, badges, mining, sounds, titles, value, looks);
+	}
+
+	public Settings withLooks(LooksSettings value) {
+		return new Settings(money, journal, summary, personalBests, dev, entryTitle, waypoints, calculator, badges, mining, sounds, titles, journalLayout, value);
 	}
 }

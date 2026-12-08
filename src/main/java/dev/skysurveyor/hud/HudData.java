@@ -10,9 +10,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import dev.skysurveyor.ability.AbilityTimer;
 import dev.skysurveyor.data.CorpseType;
 import dev.skysurveyor.data.ItemNames;
 import dev.skysurveyor.data.ShaftNames;
+import dev.skysurveyor.deployable.DeployableTimers;
+import dev.skysurveyor.deployable.Deployables;
 import dev.skysurveyor.detection.CorpseLoot;
 import dev.skysurveyor.detection.Shaft;
 import dev.skysurveyor.detection.TabListParser;
@@ -29,10 +32,12 @@ import dev.skysurveyor.journal.JournalStats.CorpseCount;
 import dev.skysurveyor.journal.JournalStats.SessionSummary;
 import dev.skysurveyor.journal.LootSummary;
 import dev.skysurveyor.journal.MetalYield;
+import dev.skysurveyor.journal.MiningEntry;
 import dev.skysurveyor.journal.PersonalBests;
 import dev.skysurveyor.money.Coins;
 import dev.skysurveyor.money.DropList;
-import dev.skysurveyor.money.MoneyStats;
+import dev.skysurveyor.money.SessionMoney;
+import dev.skysurveyor.money.Worth;
 import dev.skysurveyor.util.Format;
 
 public final class HudData {
@@ -334,38 +339,32 @@ public final class HudData {
 		return data;
 	}
 
-	// net coins, null = no prices yet. session + allTime = shafts only
-	// outside = mined outside shafts. sessionStart null = none
-	// breakMillis = break time not counted per hour
-	// inside = unsaved shaft, in session + all-time, not per shaft
-	public record Money(Double shaft, Double session, Double allTime, long allTimeShafts, Double outsideSession,
-			Double outsideAllTime, Long sessionStart, long breakMillis, Double inside) {
+	// shaft = own coins of the shaft ur in, else the last one. null = no prices yet
+	// session + allTime = SessionMoney worths, both w/ the shaft ur in
+	public record Money(Double shaft, Worth session, Worth allTime) {
+		// running session up to now. start null = none yet, inside = own coins of the shaft ur in, null = not in one
+		// allTime = saved entries only (HudSums), the running session goes on top
+		public static Money live(SessionMoney money, Long start, List<JournalEntry> saved, List<MiningEntry> mining, List<BreakEntry> breaks,
+				long now, Double inside, Double shaft, Worth allTime) {
+			Worth session = money.live(start == null ? now : start, saved, mining, breaks, now, inside);
+			return new Money(shaft, session, money.allTime(allTime, saved, mining, inside));
+		}
 	}
 
 	public HudData money(Money money) {
-		Double sessionCoins = MoneyStats.plus(MoneyStats.plus(money.session(), money.outsideSession()), money.inside());
-		Double allTimeCoins = MoneyStats.plus(MoneyStats.plus(money.allTime(), money.outsideAllTime()), money.inside());
+		Worth session = money.session();
+		Worth allTime = money.allTime();
 		put(HudValue.COINS, Range.SHAFT, money.shaft());
-		real(HudValue.COINS, Range.SESSION, sessionCoins);
-		real(HudValue.COINS, Range.ALL_TIME, allTimeCoins);
-		real(HudValue.OUTSIDE_COINS, Range.SESSION, money.outsideSession());
-		real(HudValue.OUTSIDE_COINS, Range.ALL_TIME, money.outsideAllTime());
-		real(HudValue.COINS, Range.PER_HOUR, perHour(sessionCoins, money));
-		real(HudValue.OUTSIDE_COINS, Range.PER_HOUR, perHour(money.outsideSession(), money));
-		if (money.session() != null && session.shafts() > 0) {
-			put(HudValue.COINS_PER_SHAFT, Range.SESSION, money.session() / session.shafts());
-		}
-		if (money.allTime() != null && money.allTimeShafts() > 0) {
-			put(HudValue.COINS_PER_SHAFT, Range.ALL_TIME, money.allTime() / money.allTimeShafts());
-		}
+		real(HudValue.COINS, Range.SESSION, session.coins());
+		real(HudValue.COINS, Range.ALL_TIME, allTime.coins());
+		real(HudValue.OUTSIDE_COINS, Range.SESSION, session.outside());
+		real(HudValue.OUTSIDE_COINS, Range.ALL_TIME, allTime.outside());
+		real(HudValue.COINS, Range.PER_HOUR, session.perHour());
+		real(HudValue.OUTSIDE_COINS, Range.PER_HOUR, session.outsidePerHour());
+		// shafts only
+		put(HudValue.COINS_PER_SHAFT, Range.SESSION, session.perShaft());
+		put(HudValue.COINS_PER_SHAFT, Range.ALL_TIME, allTime.perShaft());
 		return this;
-	}
-
-	private Double perHour(Double amount, Money money) {
-		if (amount == null) return null;
-		if (session.summary() != null) return session.summary().perHour(amount, now);
-		Long start = money.sessionStart();
-		return start == null ? null : JournalStats.perHour(amount, now - start - money.breakMillis());
 	}
 
 	// coins w/o shafts arent an example
@@ -451,6 +450,42 @@ public final class HudData {
 		return this;
 	}
 
+	// null = none out, no line
+	public HudData deployable(DeployableTimers.Shown shown) {
+		String text = deployableText(shown);
+		return text == null ? this : put(HudValue.DEPLOYABLE, text);
+	}
+
+	// name in the stands colour, display choice
+	static String deployableText(DeployableTimers.Shown shown) {
+		if (shown == null) return null;
+		long seconds = Math.max(0, up(shown.millis()));
+		return paint(shown.kind().color(), shown.kind().name()) + ": " + HudFormat.format(HudValue.Kind.TIME, 0, seconds * 1000);
+	}
+
+	// null = nothing known, no line
+	public HudData ability(AbilityTimer.View view) {
+		String text = abilityText(view);
+		return text == null ? this : put(HudValue.PICKAXE_ABILITY, text);
+	}
+
+	// counts down rounded up, like most timers. colours display choice
+	static String abilityText(AbilityTimer.View view) {
+		if (view == null) return null;
+		Long ms = view.millis();
+		String state = switch (view.phase()) {
+			case ACTIVE -> paint('e', ms == null ? "active" : "active " + up(ms) + "s");
+			case COOLDOWN -> ms == null ? "..." : up(ms) + "s";
+			case READY -> ms == null ? paint('a', "Ready") : paint('c', "Ready " + ms / 1000 + "s");
+			case HOLD -> paint('6', "Hold for spawn");
+		};
+		return view.ability() + ": " + state;
+	}
+
+	private static long up(long ms) {
+		return (ms + 999) / 1000;
+	}
+
 	// null = no pity widget
 	public HudData pity(TabListParser.Pity pity) {
 		if (pity == null) return this;
@@ -534,8 +569,8 @@ public final class HudData {
 	static String corpses(Map<String, CorpseCount> counts) {
 		if (counts.isEmpty()) return null;
 		List<String> painted = new ArrayList<>();
-		for (String type : counts.keySet()) painted.add(paint(CorpseType.of(type) == null ? null : CorpseType.color(type).charAt(1), type));
-		return CorpseCounts.looted(counts) + "/" + CorpseCounts.total(counts) + " " + String.join(", ", painted);
+		for (CorpseCounts.Part part : CorpseCounts.parts(counts)) painted.add(paint(part.color(), part.text()));
+		return String.join(" ", painted);
 	}
 
 	private static HudData example() {
@@ -543,6 +578,7 @@ public final class HudData {
 		example.inShaft = true;
 		return example
 				.put(HudValue.SESSION_SHAFTS, 6L)
+				.put(HudValue.PICKAXE_ABILITY, "Mining Speed Boost: 23s")
 				.put(HudValue.SESSION_SHAFTS, Range.ALL_TIME, 412L)
 				.put(HudValue.SHAFTS_PER_HOUR, 19.4)
 				.put(HudValue.AVERAGE_SPAWN, 85_000L)
@@ -598,7 +634,7 @@ public final class HudData {
 				.pb("drystreak_jasp", "9 (longest 18)")
 				.shaftType(ShaftNames.defaults(), "JADE", "1")
 				.put(HudValue.SHAFT_TIME, 134_000L)
-				.put(HudValue.SHAFT_CORPSES, "2/4 " + paint('9', "Lapis") + ", " + paint('6', "Umber"))
+				.put(HudValue.SHAFT_CORPSES, paint('9', "2/2 L") + " " + paint('8', "0/2 U"))
 				.cold(-12)
 				.put(HudValue.SHAFT_CAMPFIRES, 1L)
 				.put(HudValue.COINS, Range.SHAFT, 2_431_000.0)
@@ -625,6 +661,7 @@ public final class HudData {
 								source("Corpse loot", 0.2, gem("Citrine", 6, 0.2)), source("Suspicious Scrap", 0.14, item("Suspicious Scrap", 1, 0.14)))))
 				.consumables(Map.of(Consumable.PRISTINE_POTATO, 2_532_000L, Consumable.FILET_O_FORTUNE, 2_528_000L,
 						Consumable.COLD_RESISTANCE, 1_814_000L, Consumable.FIESTA_FLASK, 712_000L))
+				.deployable(new DeployableTimers.Shown(Deployables.defaults().byName("Will-o'-wisp"), 252_000L, true))
 				.put(HudValue.FPS, 144L)
 				.put(HudValue.PING, 42L)
 				.put(HudValue.TPS, 19.9);

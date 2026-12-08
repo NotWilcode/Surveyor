@@ -62,9 +62,21 @@ public final class Scrub {
 		if (element.isJsonObject()) {
 			JsonObject object = element.getAsJsonObject();
 			names.apply(object);
+			ownSoundFiles(object);
 			return plain(GSON.toJson(object));
 		}
 		return line(json);
+	}
+
+	// config.json: own .ogg names are the players own words
+	private static void ownSoundFiles(JsonObject object) {
+		if (!(object.get("sounds") instanceof JsonObject sounds)) return;
+		for (String key : List.copyOf(sounds.keySet())) {
+			JsonElement value = sounds.get(key);
+			if (value.isJsonPrimitive() && value.getAsJsonPrimitive().isString() && value.getAsString().startsWith("file:")) {
+				sounds.addProperty(key, "file:(custom)");
+			}
+		}
 	}
 
 	// one json object per line

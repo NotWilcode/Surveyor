@@ -7,6 +7,9 @@ import org.junit.jupiter.api.Test;
 import dev.skysurveyor.journal.JournalEntry;
 import dev.skysurveyor.journal.PersonalBests;
 import dev.skysurveyor.journal.PersonalBests.Def;
+import dev.skysurveyor.money.Excluded;
+import dev.skysurveyor.money.SessionMoney;
+import dev.skysurveyor.money.Valuer;
 
 import static dev.skysurveyor.journal.EntryBuilder.entry;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -52,12 +55,12 @@ class EfficiencyStatsTest {
 	@Test
 	void personalBestNeedsFiveMinutesOfMining() {
 		Def def = new Def("shaft_efficiency", null, null, null);
-		PersonalBests.Result best = PersonalBests.best(def, ENTRIES, List.of(), entry -> null);
+		PersonalBests.Result best = PersonalBests.best(def, ENTRIES, List.of(), new SessionMoney(Valuer.ofNets(e -> null, m -> null), Excluded.NONE));
 		assertEquals(0.70, best.value(), 0.005);
 		assertEquals("JASP_1", best.entry().shaftId());
 		// the 200 s jade at 40% and the 20 s ruby dont count
 		assertNull(Efficiency.record(ENTRIES.get(6).mining()));
-		assertNull(PersonalBests.best(def, List.of(ENTRIES.get(5), ENTRIES.get(6)), List.of(), entry -> null).value());
+		assertNull(PersonalBests.best(def, List.of(ENTRIES.get(5), ENTRIES.get(6)), List.of(), new SessionMoney(Valuer.ofNets(e -> null, m -> null), Excluded.NONE)).value());
 		assertEquals("70%", dev.skysurveyor.hud.HudData.pbText(def, best, 1));
 	}
 }

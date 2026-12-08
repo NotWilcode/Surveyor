@@ -7,7 +7,6 @@ import java.util.Map;
 import java.util.function.Function;
 
 import dev.skysurveyor.journal.JournalEntry;
-import dev.skysurveyor.journal.JournalStats.SessionSummary;
 import dev.skysurveyor.journal.MiningEntry;
 import dev.skysurveyor.money.ShaftValue.CorpseValue;
 import dev.skysurveyor.money.ShaftValue.Part;
@@ -49,7 +48,7 @@ public record MoneyStats(Double coins, int valued, Map<Part, Double> parts, Map<
 	}
 
 	public Double perShaft() {
-		return coins == null || valued == 0 ? null : coins / valued;
+		return Worth.perShaft(coins, valued);
 	}
 
 	// shafts + outside
@@ -81,33 +80,9 @@ public record MoneyStats(Double coins, int valued, Map<Part, Double> parts, Map<
 		return value == null ? null : value.net();
 	}
 
-	// null = none has a value
-	public static Double coins(List<JournalEntry> entries, Function<JournalEntry, ShaftValue> values) {
-		Double total = null;
-		for (JournalEntry entry : entries) total = plus(total, net(values.apply(entry)));
-		return total;
-	}
-
 	public static Double plus(Double a, Double b) {
 		if (a == null) return b;
 		return b == null ? a : a + b;
-	}
-
-	// null = none has a value
-	public static Double outside(List<MiningEntry> mining, Function<MiningEntry, Double> values) {
-		Double total = null;
-		for (MiningEntry entry : mining) total = plus(total, values.apply(entry));
-		return total;
-	}
-
-	// shafts + outside
-	public static Double session(SessionSummary session, Function<JournalEntry, ShaftValue> values, Function<MiningEntry, Double> outside) {
-		return plus(coins(session.entries(), values), outside(session.mining(), outside));
-	}
-
-	public static Double perHour(SessionSummary session, Function<JournalEntry, ShaftValue> values, Function<MiningEntry, Double> outside) {
-		Double coins = session(session, values, outside);
-		return coins == null ? null : session.perHour(coins, session.end());
 	}
 
 	public static MoneyStats of(List<JournalEntry> entries, Function<JournalEntry, ShaftValue> values, boolean ironman) {

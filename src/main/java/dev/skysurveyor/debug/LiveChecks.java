@@ -69,7 +69,7 @@ public final class LiveChecks {
 		Checks.Input in = new Checks.Input(now - started, skyblockSeen, areaSeen, shaftsEntered, shaftsWithCorpses, blocks,
 				firstBlock < 0 ? 0 : now - firstBlock, sacks, Surveyor.EVENT_LOG.unmatched(), TextPatterns.overrides().size(),
 				book.bazaarAt() <= 0 ? -1 : now - book.bazaarAt(), book.binsAt() <= 0 ? -1 : now - book.binsAt(), Surveyor.MONEY.lastPriceFailure(), unpriced(),
-				Surveyor.JOURNAL.skippedLines().values().stream().mapToInt(Integer::intValue).sum(), Surveyor.SETTINGS.saveError(),
+				Surveyor.journalSkippedLines().values().stream().mapToInt(Integer::intValue).sum(), Surveyor.SETTINGS.saveError(),
 				Guard.errorCount(), errors.size(), Surveyor.SETTINGS.get().dev().autoRecord() == DevSettings.AutoRecord.MINING_AREAS,
 				progress.shows() ? TextPatterns.strip(progress.line()) : null, Surveyor.GUIDE.cachedNumbers() != null);
 		List<Checks.Check> checks = new java.util.ArrayList<>(Checks.run(in));
@@ -81,7 +81,8 @@ public final class LiveChecks {
 	// items w/o a price in the newest session, as the journal values them
 	// same journal + prices = same count, settings pages ask often
 	private int unpriced() {
-		long key = (long) Surveyor.JOURNAL.entryCount() << 32 | Surveyor.MONEY.changes();
+		// views + changes only go up, so their sum does too
+		long key = (long) Surveyor.JOURNAL.entryCount() << 32 | (Surveyor.MONEY.changes() + Surveyor.JOURNAL.views());
 		// entries only get added, a reload swaps the 1st one
 		JournalEntry first = Surveyor.JOURNAL.firstEntry();
 		if (key != unpricedKey || first != unpricedFirst) {
@@ -97,7 +98,7 @@ public final class LiveChecks {
 		if (newest == null) return 0;
 		int count = 0;
 		for (JournalEntry entry : newest.entries()) {
-			ShaftValue value = Surveyor.MONEY.value(entry);
+			ShaftValue value = Surveyor.MONEY.valuer().value(entry);
 			if (value != null) count += value.unpriced().size();
 		}
 		return count;

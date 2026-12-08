@@ -2,6 +2,7 @@ package dev.skysurveyor.money;
 
 import java.nio.file.Path;
 import java.util.AbstractMap;
+import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
@@ -18,6 +19,7 @@ import java.util.function.Function;
 import com.google.gson.JsonObject;
 
 import dev.skysurveyor.data.ItemNames;
+import dev.skysurveyor.data.SkyblockItems;
 import dev.skysurveyor.detection.Shaft;
 import dev.skysurveyor.detection.ShaftEvent;
 import dev.skysurveyor.detection.TextPatterns;
@@ -25,8 +27,8 @@ import dev.skysurveyor.journal.JournalEntry;
 import dev.skysurveyor.journal.MiningEntry;
 import dev.skysurveyor.settings.LiveSettings;
 import dev.skysurveyor.settings.MoneySettings;
-import dev.skysurveyor.settings.MoneySettings.SellPrice;
 import dev.skysurveyor.util.Guard;
+import dev.skysurveyor.util.SmallFile;
 
 // refresh on shaft entry + journal open, no timer, no traffic when idle
 public final class LiveMoney {
@@ -42,6 +44,8 @@ public final class LiveMoney {
 	});
 	private final AtomicBoolean refreshing = new AtomicBoolean();
 	private final AtomicInteger changes = new AtomicInteger();
+	// toggles redraw too but keep the value caches
+	private final AtomicInteger excludedChanges = new AtomicInteger();
 	private final LiveSettings config;
 	// io thread
 	private volatile Consumer<JsonObject> election = json -> {
@@ -61,6 +65,33 @@ public final class LiveMoney {
 	private int liveVersion;
 	private int liveAt = -1;
 	private ShaftValue liveValue;
+	// set on the client thread, read anywhere
+	private volatile Excluded excluded = Excluded.NONE;
+	// null = not loaded yet, or a broken file still there
+	private volatile Path excludedFile;
+
+	private final Valuer cachedUntaxed = Valuer.of(this::untaxed, this::untaxedLines);
+	private final Valuer cached = new Valuer() {
+		@Override
+		public ShaftValue value(JournalEntry entry) {
+			return LiveMoney.this.value(entry);
+		}
+
+		@Override
+		public List<ShaftValue.Line> lines(MiningEntry entry) {
+			return LiveMoney.this.lines(entry);
+		}
+
+		@Override
+		public Valuer untaxed() {
+			return taxed() ? cachedUntaxed : null;
+		}
+
+		@Override
+		public boolean ironman() {
+			return settings().isIronman();
+		}
+	};
 
 	public LiveMoney(LiveSettings config) {
 		this.config = config;
@@ -80,6 +111,58 @@ public final class LiveMoney {
 			ItemNames.use(itemNames());
 			changes.incrementAndGet();
 		});
+		Path file = folder.resolve(Excluded.FILE);
+		run(() -> {
+			Excluded read = SmallFile.read(file, Excluded::fromJson, Excluded.NONE, "excluded shafts");
+			if (read == null) return;
+			excluded = read;
+			excludedFile = file;
+			excludedChanges.incrementAndGet();
+		});
+	}
+
+	public Excluded excluded() {
+		return excluded;
+	}
+
+	// what a session, day or range is worth. cached values, client thread only
+	public SessionMoney sessionMoney() {
+		return new SessionMoney(cached, excluded);
+	}
+
+	// cached, client thread only. saved entries only
+	public Valuer valuer() {
+		return cached;
+	}
+
+	// uncached, any thread
+	public Valuer freshValuer() {
+		return valuation(settings());
+	}
+
+	// false till excluded.json loaded
+	public boolean canExclude(JournalEntry entry) {
+		return excludedFile != null && Excluded.canExclude(entry);
+	}
+
+	// client thread. saved in order on the io thread
+	public void toggleExcluded(JournalEntry entry) {
+		if (Excluded.canExclude(entry)) setExcluded(List.of(entry), !excluded.has(entry));
+	}
+
+	// picked shafts all in or all out, one save
+	public void setExcluded(List<JournalEntry> entries, boolean out) {
+		Path file = excludedFile;
+		if (file == null) return;
+		Excluded now = excluded;
+		for (JournalEntry entry : entries) {
+			if (Excluded.canExclude(entry) && now.has(entry) != out) now = now.toggle(entry);
+		}
+		if (now == excluded) return;
+		Excluded saved = now;
+		excluded = saved;
+		excludedChanges.incrementAndGet();
+		run(() -> SmallFile.write(file, saved.toJson()));
 	}
 
 	public void refresh() {
@@ -122,8 +205,13 @@ public final class LiveMoney {
 		if (event instanceof ShaftEvent.ShaftEntered) refresh();
 	}
 
-	// goes up on price or setting change, screens redraw on it
+	// goes up on price, setting or excluded change, screens redraw on it
 	public int changes() {
+		return changes.get() + excludedChanges.get();
+	}
+
+	// prices + settings only, for what keeps excluded shafts (calculator)
+	public int priceChanges() {
 		return changes.get();
 	}
 
@@ -143,6 +231,13 @@ public final class LiveMoney {
 	public PriceRules rules() {
 		PriceBook book = book();
 		return book.isEmpty() ? null : new PriceRules(book::get, settings(), ids(), TextPatterns.defaults());
+	}
+
+	// every name we know, bundled wins
+	public Map<String, String> allItemIds() {
+		Map<String, String> out = new HashMap<>(feed == null ? Map.of() : feed.names());
+		out.putAll(SkyblockItems.defaults().ids());
+		return out;
 	}
 
 	public ItemIds ids() {
@@ -187,32 +282,30 @@ public final class LiveMoney {
 	}
 
 	// null = no prices yet. saved entries only, cached
+	// = valuer().value, gametest ScreenShots still calls it
 	public ShaftValue value(JournalEntry entry) {
 		return cached(values, entry, e -> compute(e, settings()));
 	}
 
 	// cached
-	public ShaftValue untaxed(JournalEntry entry) {
+	private ShaftValue untaxed(JournalEntry entry) {
 		MoneySettings untaxed = untaxedSettings();
 		return untaxed == null ? value(entry) : cached(untaxedValues, entry, e -> compute(e, untaxed));
 	}
 
-	public List<ShaftValue.Line> untaxedLines(MiningEntry entry) {
+	private List<ShaftValue.Line> untaxedLines(MiningEntry entry) {
 		MoneySettings untaxed = untaxedSettings();
 		return untaxed == null ? lines(entry) : cached(untaxedMining, entry, e -> computeLines(e, untaxed));
 	}
 
 	// false = no tax line
-	public boolean taxed() {
+	private boolean taxed() {
 		return untaxedSettings() != null;
 	}
 
 	// null = no tax
 	private MoneySettings untaxedSettings() {
-		MoneySettings settings = settings();
-		// w/o tax bazaar can beat npc, no honest tax line
-		return settings.isIronman() || settings.bazaarTax() == 0 || settings.sellPrice() == SellPrice.BEST ? null
-				: settings.withBazaarTax(0);
+		return Valuation.untaxedSettings(settings());
 	}
 
 	// containsKey bc null is cached too
@@ -235,27 +328,8 @@ public final class LiveMoney {
 	}
 
 	// null = no prices yet. saved entries only, cached
-	public Double value(MiningEntry entry) {
-		return total(lines(entry));
-	}
-
-	// null = no prices yet. saved entries only, cached
-	public List<ShaftValue.Line> lines(MiningEntry entry) {
+	private List<ShaftValue.Line> lines(MiningEntry entry) {
 		return cached(miningValues, entry, e -> computeLines(e, settings()));
-	}
-
-	// uncached, any thread
-	public Double compute(MiningEntry entry) {
-		return total(computeLines(entry, settings()));
-	}
-
-	// uncached, any thread
-	public List<ShaftValue.Line> computeLines(MiningEntry entry) {
-		return computeLines(entry, settings());
-	}
-
-	private static Double total(List<ShaftValue.Line> lines) {
-		return lines == null ? null : MiningValue.total(lines);
 	}
 
 	private List<ShaftValue.Line> computeLines(MiningEntry entry, MoneySettings settings) {
@@ -274,8 +348,7 @@ public final class LiveMoney {
 		return liveValue;
 	}
 
-	// uncached, any thread
-	public ShaftValue compute(JournalEntry entry) {
+	private ShaftValue compute(JournalEntry entry) {
 		return compute(entry, settings());
 	}
 

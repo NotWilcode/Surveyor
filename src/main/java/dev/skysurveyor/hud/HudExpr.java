@@ -19,7 +19,7 @@ public final class HudExpr {
 	}
 
 	public static final class Error extends RuntimeException {
-		Error(String message) {
+		public Error(String message) {
 			super(message, null, false, false);
 		}
 	}
@@ -60,6 +60,13 @@ public final class HudExpr {
 
 	public record Parsed(Node node, String error) {
 	}
+
+	// quick calc only, hud lines never get prices. side "" = plain, throws Error on a bad name
+	public interface Prices {
+		double price(String name, String side);
+	}
+
+	public static final List<String> SIDES = List.of("buy", "npc", "bin");
 
 	public static final Values NONE = (value, range, target) -> null;
 	private static final List<String> NUMBER_FORMATS = Stream
@@ -116,6 +123,15 @@ public final class HudExpr {
 		return HudValue.PERSONAL_BEST.defaultTarget() + "\n" + src;
 	}
 
+	// not cached, prices move
+	public static Parsed parse(String src, Prices prices) {
+		try {
+			return new Parsed(new Parser(src, prices).parse(), null);
+		} catch (Error e) {
+			return new Parsed(null, e.getMessage());
+		}
+	}
+
 	public static Node parseOrThrow(String src) {
 		Parsed parsed = parse(src);
 		if (parsed.error() != null) throw new Error(parsed.error());
@@ -127,6 +143,7 @@ public final class HudExpr {
 
 	private static final class Parser {
 		private final String src;
+		private final Prices prices;
 		private final List<Token> tokens = new ArrayList<>();
 		private int p;
 		private int depth;
@@ -137,8 +154,13 @@ public final class HudExpr {
 		private final List<Format> formats = new ArrayList<>();
 
 		Parser(String src) {
+			this(src, null);
+		}
+
+		Parser(String src, Prices prices) {
 			if (src.length() > MAX_CHARS) throw new Error("too long");
 			this.src = src;
+			this.prices = prices;
 			tokenize();
 		}
 
@@ -181,6 +203,10 @@ public final class HudExpr {
 					i = m.end();
 					continue;
 				}
+				if (c == '"' && prices != null) {
+					i = price(i);
+					continue;
+				}
 				if ("+-*/".indexOf(c) >= 0) {
 					tokens.add(new Token('o', i, null, null, List.of(), c));
 					i++;
@@ -200,6 +226,27 @@ public final class HudExpr {
 				throw new Error("can't read \"" + c + "\"");
 			}
 			if (tokens.size() > MAX_TOKENS) throw new Error("too long");
+		}
+
+		// "name" or "name":buy, a coins number
+		private int price(int i) {
+			int close = src.indexOf('"', i + 1);
+			if (close < 0) throw new Error("a \" has no end");
+			String name = src.substring(i + 1, close).strip();
+			if (name.isEmpty()) throw new Error("no item name between the \"");
+			int end = close + 1;
+			String side = "";
+			Matcher o = at(OPTIONS, end);
+			if (o != null) {
+				List<String> options = options(o.group());
+				if (options.size() > 1 || !SIDES.contains(options.getFirst())) {
+					throw new Error("\"" + name + "\" has no :" + options.getLast() + ". Try :buy, :npc or :bin");
+				}
+				side = options.getFirst();
+				end = o.end();
+			}
+			tokens.add(new Token('n', i, new Num(prices.price(name, side), Type.COINS, null, null), null, List.of(), ' '));
+			return end;
 		}
 
 		private Matcher at(Pattern pattern, int i) {

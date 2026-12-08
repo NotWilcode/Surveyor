@@ -64,9 +64,9 @@ class JournalRefreshTest {
 	@Test
 	void opensOnTheLiveSession() {
 		List<SessionSummary> sessions = sessions(entries(2, 3));
-		assertEquals(new View(0, 2, true, true, false), JournalRefresh.opened(sessions, 100 * MINUTE));
+		assertEquals(new View(0, -1, true, true, false), JournalRefresh.opened(sessions, 100 * MINUTE));
 		// older one going = not live, overview
-		assertEquals(new View(0, 2, false, false, true), JournalRefresh.opened(sessions, 0L));
+		assertEquals(new View(0, -1, false, false, true), JournalRefresh.opened(sessions, 0L));
 	}
 
 	@Test
@@ -92,14 +92,24 @@ class JournalRefreshTest {
 		List<JournalEntry> old = entries(2);
 		List<SessionSummary> before = sessions(old);
 		View none = JournalRefresh.opened(before, null);
-		assertEquals(new View(0, 1, false, false, false), none);
+		assertEquals(new View(0, -1, false, false, false), none);
 		// block hit starts a session, no shaft yet
 		View started = JournalRefresh.after(before, before, none, 100 * MINUTE, true);
-		assertEquals(new View(0, 1, false, false, true), started);
+		assertEquals(new View(0, -1, false, false, true), started);
 		List<SessionSummary> after = sessions(plus(old, entry(100, 0)));
-		assertEquals(new View(0, 0, true, true, false), JournalRefresh.after(before, after, started, 100 * MINUTE, true));
+		assertEquals(new View(0, -1, true, true, false), JournalRefresh.after(before, after, started, 100 * MINUTE, true));
 		// clicked around meanwhile: stays on the overview
 		assertEquals(false, JournalRefresh.after(before, after, started, 100 * MINUTE, false).viewing());
+	}
+
+	// no shaft picked = card, stays while shafts come in
+	@Test
+	void sessionCardStaysAsTheSessionGrows() {
+		List<JournalEntry> old = entries(2, 3);
+		List<SessionSummary> before = sessions(old);
+		View view = new View(0, -1, true, true, false);
+		List<SessionSummary> after = sessions(plus(old, entry(100, 3)));
+		assertEquals(view, JournalRefresh.after(before, after, view, 100 * MINUTE, false));
 	}
 
 	@Test
@@ -115,10 +125,10 @@ class JournalRefreshTest {
 		View opened = JournalRefresh.opened(empty, null);
 		assertEquals(new View(0, -1, false, false, false), opened);
 		List<SessionSummary> loaded = sessions(entries(2, 4));
-		// none going: overview, newest picked for later
-		assertEquals(new View(0, 3, false, false, false), JournalRefresh.after(empty, loaded, opened, null, true));
+		// none going: overview
+		assertEquals(new View(0, -1, false, false, false), JournalRefresh.after(empty, loaded, opened, null, true));
 		// the loaded newest session is the one going on
-		assertEquals(new View(0, 3, true, true, false), JournalRefresh.after(empty, loaded, opened, 100 * MINUTE, true));
+		assertEquals(new View(0, -1, true, true, false), JournalRefresh.after(empty, loaded, opened, 100 * MINUTE, true));
 	}
 
 	@Test

@@ -39,7 +39,6 @@ import dev.skysurveyor.journal.PersonalBests;
 import dev.skysurveyor.journal.PersonalBests.Def;
 import dev.skysurveyor.journal.PersonalBests.Per;
 import dev.skysurveyor.journal.PersonalBests.Stat;
-import dev.skysurveyor.money.MoneyStats;
 
 import static dev.skysurveyor.screen.ScreenParts.applyTooltip;
 import static dev.skysurveyor.screen.ScreenParts.label;
@@ -68,8 +67,6 @@ final class PbPanel {
 	}
 
 	private static final Identifier OPEN_ARROW = Identifier.fromNamespaceAndPath("skysurveyor", "textures/gui/open_arrow.png");
-	private static final PersonalBests.Coins PB_COINS = PersonalBests.Coins.of(entry -> MoneyStats.net(Surveyor.MONEY.value(entry)),
-			Surveyor.MONEY::value);
 	// display choice, text 8 + 2 each side
 	private static final int SMALL_BUTTON = 12;
 	// min, measured past it
@@ -173,7 +170,7 @@ final class PbPanel {
 	}
 
 	private PersonalBests.Result result(Def def) {
-		return cache.computeIfAbsent(def, d -> PersonalBests.best(d, entries, sessions, PB_COINS));
+		return cache.computeIfAbsent(def, d -> PersonalBests.best(d, entries, sessions, Surveyor.MONEY.sessionMoney()));
 	}
 
 	void addTo(FlowLayout totals, List<JournalEntry> entries, List<SessionSummary> sessions) {
@@ -285,7 +282,7 @@ final class PbPanel {
 		keyLabel.horizontalSizing(Sizing.expand());
 		name.child(keyLabel);
 		name.child(label(value == null ? "§8-" : value));
-		applyTooltip(name, List.of(Component.literal("§f" + key), Component.literal("§8Click to change it")));
+		applyTooltip(name, List.of(Component.literal("§f" + key)));
 		name.mouseDown().subscribe((event, doubleClick) -> {
 			draft = new Draft(def, def);
 			rebuild();
@@ -427,6 +424,9 @@ final class PbPanel {
 	private static String builderHint(Def def) {
 		Stat stat = def.type();
 		if (stat.per() == Per.STREAK) return "Shafts since your last one, and your longest run without one";
+		if (stat == Stat.SESSION_COIN_RATE) {
+			return "Sessions with " + JournalStats.MIN_SHAFTS_FOR_RATE_RECORD + "+ shafts that aren't excluded";
+		}
 		if (stat.isRate()) {
 			return "Sessions with " + JournalStats.MIN_SHAFTS_FOR_RATE_RECORD + "+ shafts only";
 		}
@@ -599,7 +599,6 @@ final class PbPanel {
 			row.child(arrow);
 			List<Component> tip = new ArrayList<>(List.of(Component.literal("§f" + key)));
 			if (extra != null) tip.add(Component.literal(extra));
-			tip.add(Component.literal("§8Click to open " + (target == null ? "the shaft" : target)));
 			applyTooltip(row, tip);
 			row.mouseDown().subscribe((event, doubleClick) -> {
 				open.run();

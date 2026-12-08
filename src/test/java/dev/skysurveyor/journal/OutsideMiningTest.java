@@ -14,6 +14,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 import dev.skysurveyor.detection.ItemCount;
 import dev.skysurveyor.detection.RecordingReplay;
+import dev.skysurveyor.detection.RecordingReplay.Feed;
 import dev.skysurveyor.detection.ShaftEvent;
 import dev.skysurveyor.detection.ShaftEvent.PickaxeAbility;
 import dev.skysurveyor.detection.ShaftEvent.Pristine;
@@ -23,6 +24,7 @@ import dev.skysurveyor.detection.ShaftEvent.Supercraft;
 import dev.skysurveyor.detection.ShaftTracker;
 import dev.skysurveyor.detection.TextPatterns;
 import dev.skysurveyor.money.ItemPrice;
+import dev.skysurveyor.util.Guard;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -314,23 +316,11 @@ class OutsideMiningTest {
 	private List<MiningEntry> replayed(String name) throws IOException {
 		Path recording = RecordingReplay.RECORDINGS.resolve(name);
 		assumeTrue(Files.exists(recording), "Recording not available: " + recording);
-		List<ShaftEvent> events = new ArrayList<>();
-		ShaftTracker tracker = new ShaftTracker(TextPatterns.defaults(), events::add);
-		OutsideMining replayed = new OutsideMining(TextPatterns.defaults(), tracker::inMiningArea, journal::activeSession, mining::add);
-		for (JsonObject record : RecordingReplay.read(recording)) {
-			now = RecordingReplay.time(record);
-			events.clear();
-			RecordingReplay.feed(record, tracker, t -> {
-				journal.onBlockHit(t);
-				replayed.onBlockHit(t);
-			});
-			for (ShaftEvent event : events) {
-				journal.onEvent(event, now);
-				replayed.onEvent(event, now);
-			}
-			if (RecordingReplay.type(record).equals("world_change")) replayed.onWorldChange(now);
-		}
-		return mining;
+		long errors = Guard.errorCount();
+		List<JsonObject> records = RecordingReplay.read(recording);
+		List<MiningEntry> replayed = Feed.of(records).all(records).mining();
+		assertEquals(errors, Guard.errorCount());
+		return replayed;
 	}
 
 	// estimated tails or reported

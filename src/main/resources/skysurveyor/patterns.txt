@@ -67,6 +67,14 @@ pristine               ^PRISTINE! You found (?:\p{Co} )?(?<item>.+) x(?<count>[\
 ability.used           ^You used your (?<ability>.+) Pickaxe Ability!$
 # boost only, 9 of 9 uses in rec 6. other abilities unrecorded
 ability.expired        ^Your (?<ability>Mining Speed Boost) has expired!$
+# also right after entering a shaft, it resets there (research/15)
+ability.available      ^(?<ability>.+) is now available!$
+# rounded up. "This ability is on cooldown for 1s." is some other item (recs 11-21 to 12-04)
+ability.on_cooldown    ^Your Pickaxe ability is on cooldown for (?<seconds>\d+)s\.$
+# tab widget, rounded down, hypixel updates it every 3 s (pickaxe-cooldown-design)
+tab.ability_header     ^Pickaxe Ability:$
+tab.ability            ^ (?<ability>.+?): (?:(?<seconds>\d+)s|(?<ready>Available))$
+tab.ability_none       ^ None selected!$
 scrap                  ^EXCAVATOR! You found a Suspicious Scrap!$
 # action bar, not chat. only the last blocks amount, stays up ~1.5s (recs 11-17, 11-21)
 fossil.essence         (?:^|\s)\+(?<amount>\d+) Fossil Essence(?:\s|$)
@@ -172,3 +180,14 @@ effect.screen_time          ^(?:Remaining|Time left|Duration): (?<time>.+)$
 effect.screen_time          ^(?<time>\d+(?::\d\d)+)$
 # scoreboard title, timers pause off skyblock
 scoreboard.skyblock         ^SKYBLOCK
+
+# mining deployables, Docs/0.28.4-design.md slice 3. which names count is deployables.txt
+# name stand "Will-o'-wisp 300s", one count a second. power orbs look alike ("Overflux 60s"), not in the file
+deployable.stand            ^(?<name>\S.*?) (?<seconds>\d+)s$
+# wisp seen (70 + 50 times), lanterns unconfirmed, never logged. the power orbs lines use the same words
+deployable.removed          ^Your previous (?<name>.+) was removed!$
+deployable.despawned        ^Your (?<name>.+) despawned\.$
+# held item lore line 1, all five
+deployable.item             ^Mining Deployable$
+# scoreboard "12/06/26 m25G", the server. a shaft adds its id after it, no match there
+scoreboard.server           ^\d+/\d+/\d+ (?<server>\S+)$

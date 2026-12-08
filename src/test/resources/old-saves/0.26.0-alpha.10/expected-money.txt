@@ -1,0 +1,148 @@
+# nothing excluded
+session 1794413789542 shafts=6 excluded=0 valued=6 shaftCoins=0.0 outside=- coins=0.0 rateMillis=1114070 moneyMillis=1114070 perHour=0.0 outsidePerHour=- perShaft=0.0 hudPerShaft=0.0 tax=0.0
+session 1794428607183 shafts=4 excluded=0 valued=4 shaftCoins=0.0 outside=- coins=0.0 rateMillis=957380 moneyMillis=957380 perHour=0.0 outsidePerHour=- perShaft=0.0 hudPerShaft=0.0 tax=0.0
+session 1794430980131 shafts=12 excluded=0 valued=12 shaftCoins=0.0 outside=- coins=0.0 rateMillis=4216668 moneyMillis=4216668 perHour=0.0 outsidePerHour=- perShaft=0.0 hudPerShaft=0.0 tax=0.0
+session 1794437267037 shafts=2 excluded=0 valued=2 shaftCoins=0.0 outside=- coins=0.0 rateMillis=1107687 moneyMillis=1107687 perHour=0.0 outsidePerHour=- perShaft=0.0 hudPerShaft=0.0 tax=0.0
+session 1794439848110 shafts=1 excluded=0 valued=1 shaftCoins=0.0 outside=- coins=0.0 rateMillis=41216 moneyMillis=41216 perHour=- outsidePerHour=- perShaft=0.0 hudPerShaft=0.0 tax=0.0
+session 1794441350970 shafts=2 excluded=0 valued=2 shaftCoins=0.0 outside=- coins=0.0 rateMillis=346771 moneyMillis=346771 perHour=0.0 outsidePerHour=- perShaft=0.0 hudPerShaft=0.0 tax=0.0
+session 1794510646219 shafts=3 excluded=0 valued=3 shaftCoins=0.0 outside=- coins=0.0 rateMillis=219332 moneyMillis=219332 perHour=- outsidePerHour=- perShaft=0.0 hudPerShaft=0.0 tax=0.0
+session 1794519218749 shafts=2 excluded=0 valued=2 shaftCoins=16617044.9 outside=- coins=16617044.9 rateMillis=1014916 moneyMillis=1014916 perHour=58942180.1 outsidePerHour=- perShaft=8308522.5 hudPerShaft=8308522.5 tax=189068.8
+session 1794523818992 shafts=3 excluded=0 valued=3 shaftCoins=739129.8 outside=- coins=739129.8 rateMillis=554028 moneyMillis=554028 perHour=4802766.5 outsidePerHour=- perShaft=246376.6 hudPerShaft=246376.6 tax=8409.8
+session 1794570228113 shafts=1 excluded=0 valued=1 shaftCoins=13186434.3 outside=- coins=13186434.3 rateMillis=735750 moneyMillis=735750 perHour=64520779.4 outsidePerHour=- perShaft=13186434.3 hudPerShaft=13186434.3 tax=150035.3
+session 1794605156437 shafts=3 excluded=0 valued=3 shaftCoins=14513908.7 outside=- coins=14513908.7 rateMillis=1714892 moneyMillis=1714892 perHour=30468432.6 outsidePerHour=- perShaft=4837969.6 hudPerShaft=4837969.6 tax=165139.3
+session 1794662726153 shafts=2 excluded=0 valued=2 shaftCoins=397822.7 outside=- coins=397822.7 rateMillis=129910 moneyMillis=129910 perHour=- outsidePerHour=- perShaft=198911.3 hudPerShaft=198911.3 tax=4526.4
+session 1794753516221 shafts=1 excluded=0 valued=1 shaftCoins=104358.1 outside=- coins=104358.1 rateMillis=396140 moneyMillis=396140 perHour=948374.8 outsidePerHour=- perShaft=104358.1 hudPerShaft=104358.1 tax=1187.4
+session 1794754944760 shafts=29 excluded=0 valued=29 shaftCoins=43483830.4 outside=- coins=43483830.4 rateMillis=4092778 moneyMillis=4092778 perHour=38248297.2 outsidePerHour=- perShaft=1499442.4 hudPerShaft=1499442.4 tax=613431.3
+session 1794766136469 shafts=4 excluded=0 valued=4 shaftCoins=16281121.2 outside=2522194.3 coins=18803315.4 rateMillis=1048676 moneyMillis=1048676 perHour=64549904.4 outsidePerHour=8658441.1 perShaft=4070280.3 hudPerShaft=4070280.3 tax=213944.2
+session 1794770329994 shafts=6 excluded=0 valued=6 shaftCoins=19479588.5 outside=3070058.7 coins=22549647.2 rateMillis=1209244 moneyMillis=1209244 perHour=67131803.0 outsidePerHour=9139769.5 perShaft=3246598.1 hudPerShaft=3246598.1 tax=294550.8
+session 1794776185033 shafts=8 excluded=0 valued=8 shaftCoins=20337924.8 outside=6030591.2 coins=26368516.0 rateMillis=1527655 moneyMillis=1527655 perHour=62138805.9 outsidePerHour=14211407.8 perShaft=2542240.6 hudPerShaft=2542240.6 tax=370453.0
+session 1794938624628 shafts=2 excluded=0 valued=2 shaftCoins=-26027721.6 outside=88453.1 coins=-25939268.5 rateMillis=201817 moneyMillis=201817 perHour=- outsidePerHour=- perShaft=-13013860.8 hudPerShaft=-13013860.8 tax=211297.8
+session 1794939351699 shafts=7 excluded=0 valued=7 shaftCoins=15228711.8 outside=4997407.0 coins=20226118.8 rateMillis=1991684 moneyMillis=1991684 perHour=36559026.3 outsidePerHour=9032891.3 perShaft=2175530.3 hudPerShaft=2175530.3 tax=230132.8
+session 1794949340292 shafts=14 excluded=0 valued=14 shaftCoins=44122386.2 outside=6742351.0 coins=50864737.2 rateMillis=3138954 moneyMillis=3138954 perHour=58335692.0 outsidePerHour=7732659.8 perShaft=3151599.0 hudPerShaft=3151599.0 tax=687261.1
+session 1794995582499 shafts=14 excluded=0 valued=14 shaftCoins=38629286.4 outside=10866345.7 coins=49495632.1 rateMillis=3005746 moneyMillis=3005746 perHour=59281215.2 outsidePerHour=13014687.4 perShaft=2759234.7 hudPerShaft=2759234.7 tax=711872.7
+session 1795007648960 shafts=19 excluded=0 valued=19 shaftCoins=18200125.9 outside=10173548.4 coins=28373674.3 rateMillis=3035548 moneyMillis=3035548 perHour=33649682.9 outsidePerHour=12065292.4 perShaft=957901.4 hudPerShaft=957901.4 tax=398259.2
+session 1795111426658 shafts=5 excluded=0 valued=5 shaftCoins=24308624.4 outside=3630062.0 coins=27938686.5 rateMillis=1559224 moneyMillis=1559224 perHour=64505979.4 outsidePerHour=8381235.3 perShaft=4861724.9 hudPerShaft=4861724.9 tax=345874.1
+session 1795176103012 shafts=2 excluded=0 valued=2 shaftCoins=641106.1 outside=588199.1 coins=1229305.2 rateMillis=190383 moneyMillis=190383 perHour=- outsidePerHour=- perShaft=320553.1 hudPerShaft=320553.1 tax=13987.0
+session 1795182705215 shafts=2 excluded=0 valued=2 shaftCoins=69610.0 outside=715427.6 coins=785037.6 rateMillis=273649 moneyMillis=273649 perHour=- outsidePerHour=- perShaft=34805.0 hudPerShaft=34805.0 tax=8932.2
+session 1795275193615 shafts=8 excluded=0 valued=8 shaftCoins=16409873.5 outside=12749565.7 coins=29159439.3 rateMillis=2274493 moneyMillis=2274493 perHour=46152694.9 outsidePerHour=20179634.2 perShaft=2051234.2 hudPerShaft=2051234.2 tax=331776.2
+day 2026-11-11 sessions=6 coins=0.0 moneyMillis=7783792 perHour=0.0
+day 2026-11-12 sessions=3 coins=17356174.7 moneyMillis=1788276 perHour=34939924.7
+day 2026-11-13 sessions=2 coins=27700343.0 moneyMillis=2450642 perHour=40691881.9
+day 2026-11-14 sessions=1 coins=397822.7 moneyMillis=129910 perHour=-
+day 2026-11-15 sessions=5 coins=111309667.1 moneyMillis=8274493 perHour=48427716.6
+day 2026-11-17 sessions=3 coins=45151587.5 moneyMillis=5332455 perHour=30482341.6
+day 2026-11-18 sessions=2 coins=77869306.4 moneyMillis=6041294 perHour=46402228.3
+day 2026-11-19 sessions=1 coins=27938686.5 moneyMillis=1559224 perHour=64505979.4
+day 2026-11-20 sessions=2 coins=2014342.8 moneyMillis=464032 perHour=15627444.3
+day 2026-11-21 sessions=1 coins=29159439.3 moneyMillis=2274493 perHour=46152694.9
+range shaftCoins=276723166.2 outside=62174203.8 coins=338897370.0 valued=162 moneyMillis=36098611 perHour=33797160.0 perShaft=1708167.7 income=435222245.1 costs=-96324875.1 tax=4950139.3
+part MINED 290945882.3
+part OTHER 9824386.9
+part CORPSES 64795494.2
+part SCRAP 7482277.9
+part KEYS -87755948.7
+part CAMPFIRES -8568926.4
+type PERI shafts=16 coins=18617030.1 best=14954382.7
+type JADE shafts=11 coins=16347586.5 best=14828091.1
+type AMET shafts=7 coins=803255.7 best=432368.1
+type TITA shafts=12 coins=724854.4 best=441543.5
+type AQUA shafts=11 coins=827062.3 best=397822.7
+type ONYX shafts=8 coins=574610.3 best=279866.5
+type LITT shafts=3 coins=518792.6 best=424580.5
+type AMBE shafts=10 coins=1063103.0 best=309050.8
+type RUBY shafts=9 coins=1068320.3 best=341465.1
+type JASP shafts=15 coins=235492064.3 best=24076333.8
+type TUNG shafts=8 coins=3448761.5 best=1848440.4
+type TOPA shafts=10 coins=1293260.4 best=407828.7
+type FAIR shafts=14 coins=-25618772.7 best=253668.9
+type SAPP shafts=11 coins=17469916.2 best=15778013.9
+type OPAL shafts=2 coins=153249.7 best=108162.7
+type CITR shafts=6 coins=1970544.1 best=1427344.3
+type UMBE shafts=9 coins=1969527.5 best=562722.1
+corpse Lapis corpses=193 loot=23216484.1 keys=0.0
+corpse Umber corpses=8 loot=13685832.8 keys=-27179477.0
+corpse Tungsten corpses=5 loot=9505114.5 keys=-16066475.2
+corpse Vanguard corpses=1 loot=18388062.8 keys=-44509996.5
+mined shaftCoins=- valued=0
+hud allTime shaftCoins=276723166.2 outside=62174203.8 coins=338897370.0 shafts=162 perShaft=1708167.7
+pb shaft_coins value=24076333.8 shaft=1794952013970 session=-
+pb session_coins value=50864737.2 shaft=- session=1794949340292
+pb session_coin_rate value=67131803.0 shaft=- session=1794770329994
+pb shaft_coins_jasp value=24076333.8 shaft=1794952013970 session=-
+pb session_coins_jasp value=41627547.6 shaft=- session=1794949340292
+pb session_coin_rate_jasp value=57208067.4 shaft=- session=1794770329994
+pb session_coins_lowest value=-25939268.5 shaft=- session=1794938624628
+# every 3rd shaft excluded
+session 1794413789542 shafts=6 excluded=2 valued=4 shaftCoins=0.0 outside=- coins=0.0 rateMillis=1114070 moneyMillis=1081530 perHour=0.0 outsidePerHour=- perShaft=0.0 hudPerShaft=0.0 tax=0.0
+session 1794428607183 shafts=4 excluded=2 valued=2 shaftCoins=0.0 outside=- coins=0.0 rateMillis=957380 moneyMillis=302803 perHour=0.0 outsidePerHour=- perShaft=0.0 hudPerShaft=0.0 tax=0.0
+session 1794430980131 shafts=12 excluded=4 valued=8 shaftCoins=0.0 outside=- coins=0.0 rateMillis=4216668 moneyMillis=3426189 perHour=0.0 outsidePerHour=- perShaft=0.0 hudPerShaft=0.0 tax=0.0
+session 1794437267037 shafts=2 excluded=0 valued=2 shaftCoins=0.0 outside=- coins=0.0 rateMillis=1107687 moneyMillis=1107687 perHour=0.0 outsidePerHour=- perShaft=0.0 hudPerShaft=0.0 tax=0.0
+session 1794439848110 shafts=1 excluded=1 valued=0 shaftCoins=- outside=- coins=- rateMillis=41216 moneyMillis=14128 perHour=- outsidePerHour=- perShaft=- hudPerShaft=- tax=0.0
+session 1794441350970 shafts=2 excluded=0 valued=2 shaftCoins=0.0 outside=- coins=0.0 rateMillis=346771 moneyMillis=346771 perHour=0.0 outsidePerHour=- perShaft=0.0 hudPerShaft=0.0 tax=0.0
+session 1794510646219 shafts=3 excluded=1 valued=2 shaftCoins=0.0 outside=- coins=0.0 rateMillis=219332 moneyMillis=199364 perHour=- outsidePerHour=- perShaft=0.0 hudPerShaft=0.0 tax=0.0
+session 1794519218749 shafts=2 excluded=1 valued=1 shaftCoins=16617044.9 outside=- coins=16617044.9 rateMillis=1014916 moneyMillis=1008372 perHour=59324695.3 outsidePerHour=- perShaft=16617044.9 hudPerShaft=16617044.9 tax=189068.8
+session 1794523818992 shafts=3 excluded=1 valued=2 shaftCoins=630967.0 outside=- coins=630967.0 rateMillis=554028 moneyMillis=538053 perHour=4221668.2 outsidePerHour=- perShaft=315483.5 hudPerShaft=315483.5 tax=7179.1
+session 1794570228113 shafts=1 excluded=0 valued=1 shaftCoins=13186434.3 outside=- coins=13186434.3 rateMillis=735750 moneyMillis=735750 perHour=64520779.4 outsidePerHour=- perShaft=13186434.3 hudPerShaft=13186434.3 tax=150035.3
+session 1794605156437 shafts=3 excluded=1 valued=2 shaftCoins=14439112.7 outside=- coins=14439112.7 rateMillis=1714892 moneyMillis=1698584 perHour=30602434.6 outsidePerHour=- perShaft=7219556.4 hudPerShaft=7219556.4 tax=164288.3
+session 1794662726153 shafts=2 excluded=1 valued=1 shaftCoins=0.0 outside=- coins=0.0 rateMillis=129910 moneyMillis=115349 perHour=- outsidePerHour=- perShaft=0.0 hudPerShaft=0.0 tax=0.0
+session 1794753516221 shafts=1 excluded=0 valued=1 shaftCoins=104358.1 outside=- coins=104358.1 rateMillis=396140 moneyMillis=396140 perHour=948374.8 outsidePerHour=- perShaft=104358.1 hudPerShaft=104358.1 tax=1187.4
+session 1794754944760 shafts=29 excluded=10 valued=19 shaftCoins=41576144.1 outside=- coins=41576144.1 rateMillis=4092778 moneyMillis=3988898 perHour=37522673.9 outsidePerHour=- perShaft=2188218.1 hudPerShaft=2188218.1 tax=591725.6
+session 1794766136469 shafts=4 excluded=1 valued=3 shaftCoins=15952937.8 outside=2522194.3 coins=18475132.1 rateMillis=1048676 moneyMillis=1031865 perHour=64456567.1 outsidePerHour=8658441.1 perShaft=5317645.9 hudPerShaft=5317645.9 tax=210210.1
+session 1794770329994 shafts=6 excluded=2 valued=4 shaftCoins=19254814.2 outside=3070058.7 coins=22324873.0 rateMillis=1209244 moneyMillis=1178626 perHour=68189181.9 outsidePerHour=9139769.5 perShaft=4813703.6 hudPerShaft=4813703.6 tax=291993.4
+session 1794776185033 shafts=8 excluded=3 valued=5 shaftCoins=17231892.0 outside=6030591.2 coins=23262483.1 rateMillis=1527655 moneyMillis=1480200 perHour=56576772.9 outsidePerHour=14211407.8 perShaft=3446378.4 hudPerShaft=3446378.4 tax=335112.5
+session 1794938624628 shafts=2 excluded=1 valued=1 shaftCoins=-26121933.7 outside=88453.1 coins=-26033480.6 rateMillis=201817 moneyMillis=191283 perHour=- outsidePerHour=- perShaft=-26121933.7 hudPerShaft=-26121933.7 tax=210225.8
+session 1794939351699 shafts=7 excluded=2 valued=5 shaftCoins=15208274.1 outside=4997407.0 coins=20205681.0 rateMillis=1991684 moneyMillis=1960131 perHour=37109995.1 outsidePerHour=9032891.3 perShaft=3041654.8 hudPerShaft=3041654.8 tax=229900.3
+session 1794949340292 shafts=14 excluded=5 valued=9 shaftCoins=19060154.3 outside=6742351.0 coins=25802505.3 rateMillis=3138954 moneyMillis=2022298 perHour=45932409.1 outsidePerHour=7732659.8 perShaft=2117794.9 hudPerShaft=2117794.9 tax=332762.7
+session 1794995582499 shafts=14 excluded=4 valued=10 shaftCoins=38259938.9 outside=10866345.7 coins=49126284.7 rateMillis=3005746 moneyMillis=2970070 perHour=59545608.3 outsidePerHour=13014687.4 perShaft=3825993.9 hudPerShaft=3825993.9 tax=707670.2
+session 1795007648960 shafts=19 excluded=7 valued=12 shaftCoins=17198101.4 outside=10173548.4 coins=27371649.8 rateMillis=3035548 moneyMillis=2897495 perHour=34007975.6 outsidePerHour=12065292.4 perShaft=1433175.1 hudPerShaft=1433175.1 tax=386858.1
+session 1795111426658 shafts=5 excluded=1 valued=4 shaftCoins=24054955.6 outside=3630062.0 coins=27685017.6 rateMillis=1559224 moneyMillis=1543334 perHour=64578414.9 outsidePerHour=8381235.3 perShaft=6013738.9 hudPerShaft=6013738.9 tax=342987.8
+session 1795176103012 shafts=2 excluded=1 valued=1 shaftCoins=227732.8 outside=588199.1 coins=815931.9 rateMillis=190383 moneyMillis=166293 perHour=- outsidePerHour=- perShaft=227732.8 hudPerShaft=227732.8 tax=9283.7
+session 1795182705215 shafts=2 excluded=1 valued=1 shaftCoins=0.0 outside=715427.6 coins=715427.6 rateMillis=273649 moneyMillis=257626 perHour=- outsidePerHour=- perShaft=0.0 hudPerShaft=0.0 tax=8140.1
+session 1795275193615 shafts=8 excluded=2 valued=6 shaftCoins=15823959.7 outside=12749565.7 coins=28573525.5 rateMillis=2274493 moneyMillis=2238916 perHour=45943971.0 outsidePerHour=20179634.2 perShaft=2637326.6 hudPerShaft=2637326.6 tax=325109.6
+day 2026-11-11 sessions=6 coins=0.0 moneyMillis=6279108 perHour=0.0
+day 2026-11-12 sessions=3 coins=17248011.9 moneyMillis=1745789 perHour=35567209.4
+day 2026-11-13 sessions=2 coins=27625547.0 moneyMillis=2434334 perHour=40853871.9
+day 2026-11-14 sessions=1 coins=0.0 moneyMillis=115349 perHour=-
+day 2026-11-15 sessions=5 coins=105742990.5 moneyMillis=8075729 perHour=47138130.3
+day 2026-11-17 sessions=3 coins=19974705.7 moneyMillis=4173712 perHour=17229013.6
+day 2026-11-18 sessions=2 coins=76497934.5 moneyMillis=5867565 perHour=46934727.5
+day 2026-11-19 sessions=1 coins=27685017.6 moneyMillis=1543334 perHour=64578414.9
+day 2026-11-20 sessions=2 coins=1531359.5 moneyMillis=423919 perHour=13004593.1
+day 2026-11-21 sessions=1 coins=28573525.5 moneyMillis=2238916 perHour=45943971.0
+range shaftCoins=242704888.4 outside=62174203.8 coins=304879092.2 valued=108 moneyMillis=32897755 perHour=33362906.7 perShaft=2247267.5 income=395109727.9 costs=-90230635.7 tax=4493739.0
+part MINED 263520342.3
+part OTHER 8265442.5
+part CORPSES 54320610.4
+part SCRAP 6829129.0
+part KEYS -84410767.9
+part CAMPFIRES -5819867.8
+type JADE shafts=9 coins=15105011.9 best=14828091.1
+type AMET shafts=7 coins=803255.7 best=432368.1
+type AQUA shafts=5 coins=133750.1 best=107463.1
+type ONYX shafts=7 coins=574610.3 best=279866.5
+type TITA shafts=8 coins=517219.9 best=441543.5
+type LITT shafts=2 coins=424580.5 best=424580.5
+type RUBY shafts=7 coins=409277.1 best=341465.1
+type TUNG shafts=3 coins=306587.1 best=227732.8
+type FAIR shafts=9 coins=-25872441.6 best=189176.4
+type SAPP shafts=5 coins=16990940.6 best=15778013.9
+type AMBE shafts=6 coins=590368.9 best=240101.1
+type PERI shafts=11 coins=17542400.8 best=14954382.7
+type JASP shafts=13 coins=211415730.5 best=23994639.9
+type CITR shafts=4 coins=1625943.2 best=1427344.3
+type TOPA shafts=5 coins=954942.9 best=407828.7
+type UMBE shafts=6 coins=1137623.3 best=460225.9
+type OPAL shafts=1 coins=45087.0 best=45087.0
+corpse Lapis corpses=120 loot=14328662.7 keys=0.0
+corpse Umber corpses=8 loot=13685832.8 keys=-27179477.0
+corpse Tungsten corpses=4 loot=7918052.1 keys=-12721294.4
+corpse Vanguard corpses=1 loot=18388062.8 keys=-44509996.5
+mined shaftCoins=- valued=0
+hud allTime shaftCoins=242704888.4 outside=62174203.8 coins=304879092.2 shafts=108 perShaft=2247267.5
+pb shaft_coins value=23994639.9 shaft=1795111466753 session=-
+pb session_coins value=49126284.7 shaft=- session=1794995582499
+pb session_coin_rate value=59545608.3 shaft=- session=1794995582499
+pb shaft_coins_jasp value=23994639.9 shaft=1795111466753 session=-
+pb session_coins_jasp value=39295058.7 shaft=- session=1794754944760
+pb session_coin_rate_jasp value=45246404.0 shaft=- session=1794995582499
+pb session_coins_lowest value=-26033480.6 shaft=- session=1794938624628

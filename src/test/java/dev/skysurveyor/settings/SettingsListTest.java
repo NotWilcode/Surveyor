@@ -124,8 +124,7 @@ class SettingsListTest {
 	@Test
 	void searchFindsCategoryAndSectionNames() {
 		assertEquals(money().settings().size(), money().matching("Coins").settings().size());
-		// ironman names the selling part
-		assertEquals(List.of("Ironman", "Sell price", "Bazaar tax"), names(money().matching("selling")));
+		assertEquals(List.of("Sell price", "Bazaar tax"), names(money().matching("selling")));
 	}
 
 	private static List<String> names(Category category) {
@@ -136,7 +135,7 @@ class SettingsListTest {
 	void defaultTexts() {
 		assertEquals("Insta-sell", named("Sell price").defaultText());
 		assertEquals("Flawless", named("Gem tier").defaultText());
-		assertEquals("On", named("Group by day").defaultText());
+		assertEquals("Off", named("Group by day").defaultText());
 	}
 
 	@Test
@@ -152,8 +151,8 @@ class SettingsListTest {
 	// ids are what code keys on, names can change
 	@Test
 	void categoryIdsAndOrder() {
-		assertEquals(List.of("money", "shaft", "journal", "badges", "dev"), SettingsList.CATEGORIES.stream().map(Category::id).toList());
-		assertEquals(List.of("Coins", "In a shaft", "Journal", "Badges", "Bug reports"),
+		assertEquals(List.of("money", "shaft", "mining", "journal", "badges", "looks", "dev"), SettingsList.CATEGORIES.stream().map(Category::id).toList());
+		assertEquals(List.of("Coins", "In a shaft", "Mining", "Journal", "Badges", "Looks", "Bug reports"),
 				SettingsList.CATEGORIES.stream().map(Category::name).toList());
 		// only bug reports sits under the line
 		assertEquals(List.of("dev"), SettingsList.CATEGORIES.stream().filter(Category::apart).map(Category::id).toList());
@@ -165,21 +164,36 @@ class SettingsListTest {
 		Set<String> all = new HashSet<>();
 		for (Category c : SettingsList.CATEGORIES) c.settings().forEach(s -> all.add(s.name()));
 		for (String name : List.of("Shaft summary", "Toast style", "Toast position", "Toast time", "Entry title", "Title time",
-				"Mine or skip", "Fossil waypoints")) {
+				"Mine or skip", "Fossil waypoints", "Pity stuck alert", "Effect ran out alert", "Deployable alert")) {
 			assertTrue(all.contains(name), name);
 			assertNotNull(SettingsList.preview(named(name)), name);
 		}
 		assertNull(SettingsList.preview(named("Gem tier")));
 	}
 
+	// a renamed setting would lose its i
+	@Test
+	void everyInfoNamesASetting() {
+		Set<String> all = new HashSet<>();
+		for (Category c : SettingsList.CATEGORIES) c.settings().forEach(s -> all.add(s.name()));
+		for (String name : List.of("Ironman", "Gemstone Crystals", "Metal tier", "Keys and campfires", "Mine or skip", "Fossil waypoints",
+				"Toast time", "Ready sound", "Ready title", "Hold your boost", "Pity stuck alert", "Effect ran out alert",
+				"Deployable alert", "Pause at Base Camp spawn", "Mining numbers from", "Yellow up to", "Badge place", "Make a report",
+				"Game logs folder", "Auto-log", "Keep game logs", "Log screens", "Debug overlay")) {
+			assertTrue(all.contains(name), name);
+			assertNotNull(SettingsList.info(named(name)), name);
+		}
+		assertNull(SettingsList.info(named("Gem tier")));
+	}
+
 	// the grey line under a name follows the pick
 	@Test
 	void linesFollowThePick() {
 		Settings chat = Settings.DEFAULTS.withSummary(SummarySettings.DEFAULTS.withShow(SummarySettings.Show.CHAT));
-		assertEquals("A short card for a few seconds.", named("Shaft summary").line(Settings.DEFAULTS));
+		assertEquals("A short card.", named("Shaft summary").line(Settings.DEFAULTS));
 		assertEquals("The full summary in chat.", named("Shaft summary").line(chat));
 		Settings noTitle = Settings.DEFAULTS.withEntryTitle(Settings.DEFAULTS.entryTitle().withShow(false));
-		assertEquals("No title when you enter a shaft.", named("Entry title").line(noTitle));
+		assertEquals("No title.", named("Entry title").line(noTitle));
 		for (Category c : SettingsList.CATEGORIES) {
 			for (Setting s : c.settings()) {
 				assertFalse(s.line(Settings.DEFAULTS).isBlank(), s.name());

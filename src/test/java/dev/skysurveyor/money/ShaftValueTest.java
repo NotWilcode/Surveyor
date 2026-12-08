@@ -356,16 +356,32 @@ class ShaftValueTest {
 		assertTrue(value.lines().stream().anyMatch(l -> l.part() == Part.KEYS && l.count() == 1), "still listed as used");
 		assertEquals(0, value.corpses().get(1).key(), 1e-6);
 		assertEquals(value(MoneySettings.DEFAULTS).net() + 2_800_000 + 2_500_000 + 16 * 900, value.net(), 1e-6);
-		assertTrue(PriceRules.free(none, Part.KEYS, "Tungsten Key"));
-		assertTrue(PriceRules.free(none, Part.CAMPFIRES, "Portable Campfire"));
-		assertTrue(!PriceRules.free(MoneySettings.DEFAULTS, Part.KEYS, "Tungsten Key"));
-		// setting is about ur own metal, skeleton keys stay bought
-		assertTrue(!PriceRules.free(none, Part.KEYS, "Skeleton Key"));
+		assertTrue(PriceRules.free(none, Part.KEYS));
+		assertTrue(PriceRules.free(none, Part.CAMPFIRES));
+		assertTrue(!PriceRules.free(MoneySettings.DEFAULTS, Part.KEYS));
+		assertTrue(!PriceRules.free(none.withOwnMetal(MoneySettings.OwnMetal.CRAFT), Part.KEYS));
+	}
+
+	// noiserat 2026-12-07: dont count skipped the skeleton key
+	@Test
+	void skeletonKeyFollowsTheSetting() {
 		Map<String, ItemPrice> prices = new HashMap<>(PRICES);
 		prices.put("SKELETON_KEY", bz(90_000, 100_000));
-		Double skeleton = new PriceRules(prices::get, none, IDS, PATTERNS).key("Skeleton Key");
-		assertEquals(new PriceRules(prices::get, MoneySettings.DEFAULTS, IDS, PATTERNS).key("Skeleton Key"), skeleton);
-		assertTrue(skeleton != null && skeleton > 0);
+		JournalEntry vanguard = EntryBuilder.entry().durationMillis(600_000)
+				.loots(List.of(new CorpseLoot("Vanguard", false, List.of(new ItemCount("Goblin Egg", 4)), 9_000))).build();
+		MoneySettings none = MoneySettings.DEFAULTS.withOwnMetal(MoneySettings.OwnMetal.DONT_COUNT);
+		ShaftValue free = ShaftValue.of(vanguard, prices::get, none, IDS, PATTERNS);
+		assertEquals(0, free.total(Part.KEYS), 1e-6);
+		assertEquals(0, free.corpses().getFirst().key(), 1e-6);
+		assertTrue(free.lines().stream().anyMatch(l -> l.part() == Part.KEYS && l.item().equals("Skeleton Key") && l.count() == 1),
+				"still listed as used");
+		assertTrue(PriceRules.free(none, Part.KEYS));
+		for (MoneySettings.OwnMetal bought : List.of(MoneySettings.OwnMetal.INSTA_BUY, MoneySettings.OwnMetal.CRAFT)) {
+			ShaftValue value = ShaftValue.of(vanguard, prices::get, MoneySettings.DEFAULTS.withOwnMetal(bought), IDS, PATTERNS);
+			assertEquals(-100_000, value.total(Part.KEYS), 1e-6, bought.name());
+			assertEquals(-100_000, value.corpses().getFirst().key(), 1e-6, bought.name());
+			assertEquals(free.net() - 100_000, value.net(), 1e-6, bought.name());
+		}
 	}
 
 	@Test

@@ -26,6 +26,14 @@ public record GemYield(String gem, long rough, long flawed, long fine, long tail
 		return toFine(rough + tailRough, flawed + tailFlawed, fine);
 	}
 
+	// pristine as mined: fine = flawed the sacks compacted, 80 each (report FXN6, 15 of 15 shafts)
+	// rough compacted to flawed not undone, no log w/ it yet
+	public double flawedShare() {
+		double r = rough + tailRough;
+		double f = flawed + tailFlawed + fine * (double) RECIPE;
+		return r + f <= 0 ? 0 : f / (r + f);
+	}
+
 	public double reportedFine() {
 		return toFine(rough, flawed, fine);
 	}

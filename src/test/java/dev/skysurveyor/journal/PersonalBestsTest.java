@@ -2,6 +2,7 @@ package dev.skysurveyor.journal;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 import org.junit.jupiter.api.Test;
 
@@ -9,6 +10,9 @@ import dev.skysurveyor.data.ShaftNames;
 import dev.skysurveyor.detection.Corpse;
 import dev.skysurveyor.journal.PersonalBests.Def;
 import dev.skysurveyor.journal.PersonalBests.Result;
+import dev.skysurveyor.money.Excluded;
+import dev.skysurveyor.money.SessionMoney;
+import dev.skysurveyor.money.Valuer;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -16,7 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 
 class PersonalBestsTest {
 	// made up
-	private static final PersonalBests.Coins COINS = entry -> entry.exitPowder() * 1000.0;
+	private static final SessionMoney COINS = new SessionMoney(Valuer.ofNets(entry -> entry.exitPowder() * 1000.0, m -> null), Excluded.NONE);
 
 	private static JournalEntry shaft(long session, int minute, String id, long powder, Long spawn, List<Corpse> corpses) {
 		return EntryBuilder.entry().sessionId(session).shaftId(id).enteredAt(session + minute * 60_000L).durationMillis(60_000)
@@ -54,6 +58,26 @@ class PersonalBestsTest {
 		assertEquals(later, best("session_shafts", null, null, entries).session().id());
 		assertEquals(3.0, best("session_shafts", "JASP", null, entries).value(), "only jasper shafts count");
 		assertEquals(0, best("session_spawn", null, null, entries).session().id(), "fastest avg spawn");
+	}
+
+	// coins / h needs 5 shafts in the money, shafts / h every shaft
+	@Test
+	void coinRateCountsShaftsInTheMoney() {
+		List<JournalEntry> entries = new ArrayList<>();
+		for (int i = 0; i < 6; i++) entries.add(shaft(0, i * 2, i < 3 ? "JASP_1" : "JADE_1", 100, 60_000L, List.of()));
+		List<JournalStats.SessionSummary> sessions = JournalStats.sessions(entries);
+		Valuer valuer = Valuer.ofNets(entry -> entry.exitPowder() * 1000.0, m -> null);
+		SessionMoney twoOut = new SessionMoney(valuer, Excluded.of(Set.of(entries.get(0).enteredAt(), entries.get(4).enteredAt())));
+		assertNull(PersonalBests.best(new Def("session_coin_rate", null, null, null), entries, sessions, twoOut).value());
+		assertNull(PersonalBests.best(new Def("session_coin_rate", "JASP", null, null), entries, sessions, twoOut).value(), "a type too");
+		assertEquals(0, PersonalBests.best(new Def("session_rate", null, null, null), entries, sessions, twoOut).session().id());
+		assertEquals(400_000.0, PersonalBests.best(new Def("session_coins", null, null, null), entries, sessions, twoOut).value());
+
+		SessionMoney oneOut = new SessionMoney(valuer, Excluded.of(Set.of(entries.get(0).enteredAt())));
+		// 5 x 100k over 11 min - 1 min inside the excluded one
+		assertEquals(500_000.0 * 6, PersonalBests.best(new Def("session_coin_rate", null, null, null), entries, sessions, oneOut).value(), 1e-6);
+		// any type counts for the 5, only jasper coins
+		assertEquals(200_000.0 * 6, PersonalBests.best(new Def("session_coin_rate", "JASP", null, null), entries, sessions, oneOut).value(), 1e-6);
 	}
 
 	@Test

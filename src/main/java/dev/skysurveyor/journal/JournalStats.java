@@ -12,6 +12,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.ToLongFunction;
 
+import dev.skysurveyor.calc.Learner;
 import dev.skysurveyor.data.CorpseType;
 import dev.skysurveyor.detection.CorpseLoot;
 import dev.skysurveyor.detection.ItemCount;
@@ -90,6 +91,24 @@ public final class JournalStats {
 
 		public Long averageSearchMillis() {
 			return averageSearch(entries);
+		}
+
+		// null = no timed spawn
+		public Long fastestSearchMillis() {
+			return entries.stream().map(JournalEntry::searchMillis).filter(millis -> millis != null).min(Long::compare).orElse(null);
+		}
+
+		public long insideMillis() {
+			return entries.stream().mapToLong(JournalEntry::durationMillis).sum();
+		}
+
+		public int pristineProcs() {
+			return entries.stream().mapToInt(JournalEntry::pristineProcs).sum();
+		}
+
+		// the stats + reports rule
+		public int minedShafts() {
+			return (int) entries.stream().filter(Learner::mined).count();
 		}
 
 		public Double shaftsPerHour() {

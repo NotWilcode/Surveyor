@@ -11,9 +11,9 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import dev.skysurveyor.detection.RecordingReplay;
-import dev.skysurveyor.detection.ShaftEvent;
-import dev.skysurveyor.detection.ShaftTracker;
+import dev.skysurveyor.detection.RecordingReplay.Feed;
 import dev.skysurveyor.detection.TextPatterns;
+import dev.skysurveyor.util.Guard;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -108,24 +108,10 @@ class StashTest {
 	void recordingFive() throws IOException {
 		Path recording = RecordingReplay.RECORDINGS.resolve("2026-11-15_16-10-29.jsonl");
 		assumeTrue(Files.exists(recording), "Recording not available: " + recording);
-		List<ShaftEvent> events = new ArrayList<>();
-		ShaftTracker tracker = new ShaftTracker(TextPatterns.defaults(), events::add);
-		Journal replayJournal = new Journal(TextPatterns.defaults(), tracker::inMiningArea, e -> {
-		});
-		Stash replayed = new Stash(TextPatterns.defaults(), tracker::inMiningArea, replayJournal::activeSession, stashed::add);
-		for (JsonObject record : RecordingReplay.read(recording)) {
-			long now = RecordingReplay.time(record);
-			events.clear();
-			RecordingReplay.feed(record, tracker, t -> {
-				replayJournal.onBlockHit(t);
-				replayed.onBlockHit(t);
-			});
-			for (ShaftEvent event : events) {
-				replayJournal.onEvent(event, now);
-				replayed.onEvent(event, now);
-			}
-			if (RecordingReplay.type(record).equals("chat")) replayed.onChat(now, record.get("legacy").getAsString());
-		}
+		long errors = Guard.errorCount();
+		List<JsonObject> records = RecordingReplay.read(recording);
+		List<StashEntry> stashed = Feed.of(records).all(records).stashed();
+		assertEquals(errors, Guard.errorCount());
 		assertEquals(189_998, stashed.stream().mapToLong(StashEntry::grew).sum());
 		assertEquals(1, stashed.stream().map(StashEntry::sessionId).distinct().count());
 	}

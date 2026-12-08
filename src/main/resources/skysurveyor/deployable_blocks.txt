@@ -1,0 +1,13 @@
+# blocks that count as mining for the "No <name>" title, 0.28.4-alpha.5 (nick 12-07: gems + tungsten + umber only,
+# he digs thru stone + wool to the corpses before placing). ids as minecraft names them, no namespace
+# suffix = any block ending in it, block = that one block
+# gems: block + pane (rec 7, mining/PityStall). 18 colours broken in his logs, f.e. green_stained_glass 13,946 times
+suffix _stained_glass
+suffix _stained_glass_pane
+# tungsten + umber: nick confirmed these 12-07. no break of them in his 58 game logs, he never mines metal
+# list from calc-prototype/spawn_cycles.py
+block clay
+block infested_cobblestone
+block terracotta
+block brown_terracotta
+block smooth_red_sandstone

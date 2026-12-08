@@ -37,8 +37,8 @@ class LiveSettingsTest {
 		assertNull(live.saveError());
 		live.reloadIfChanged();
 		// nothing to save to yet, memory stays
-		Settings asked = live.change(s -> s.withJournal(JournalSettings.DEFAULTS.withByDay(false)));
-		assertFalse(asked.journal().byDay());
+		Settings asked = live.change(s -> s.withJournal(JournalSettings.DEFAULTS.withByDay(true)));
+		assertTrue(asked.journal().byDay());
 		assertEquals(Settings.DEFAULTS, live.get());
 	}
 
@@ -127,8 +127,8 @@ class LiveSettingsTest {
 	void failedSaveIsReported(@TempDir Path tmp) throws Exception {
 		LiveSettings live = started(tmp);
 		Files.writeString(tmp.resolve("config.json"), "{\"money\": {");
-		live.change(s -> s.withJournal(JournalSettings.DEFAULTS.withByDay(false)));
-		assertFalse(live.get().journal().byDay(), "memory still changes");
+		live.change(s -> s.withJournal(JournalSettings.DEFAULTS.withByDay(true)));
+		assertTrue(live.get().journal().byDay(), "memory still changes");
 		assertEquals("{\"money\": {", Files.readString(tmp.resolve("config.json")));
 		assertTrue(live.saveError() != null);
 	}

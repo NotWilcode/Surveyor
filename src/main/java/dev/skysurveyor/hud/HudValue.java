@@ -74,7 +74,11 @@ public enum HudValue {
 	// calculators yellow up to, for colour rules. no add line
 	CLOSE_CALL("close_call", "Yellow up to", Group.GUIDE, Kind.COINS, "Yellow up to: "),
 	// empty row. older layouts use a blank fps line
-	GAP("gap", "Gap", Group.OTHER, Kind.TEXT, "");
+	GAP("gap", "Gap", Group.OTHER, Kind.TEXT, ""),
+	// name + cooldown, f.e. Pickobulus: 23s. docs/pickaxe-cooldown-design.md
+	PICKAXE_ABILITY("pickaxe_ability", "Pickaxe ability", Group.OTHER, Kind.TEXT, ""),
+	// name + time left, f.e. Will-o'-wisp: 4:12. 0.28.4 design slice 3
+	DEPLOYABLE("deployable", "Deployable", Group.CONSUMABLES, Kind.TEXT, "");
 
 	// picker headings, display only. SHAFT = followsShaft
 	public enum Group {
@@ -190,10 +194,10 @@ public enum HudValue {
 		static final List<String> SHAFTS = shafts();
 		static final List<String> CORPSES = CorpseType.ORDER.stream().map(HudValue::targetTag).toList();
 		// Add line order, docs/hud-rethink.md
-		static final List<HudValue> LISTED = List.of(SPAWN_TIMER, AVERAGE_SPAWN, EFFICIENCY, SINCE_LAST_SHAFT, DRYSTREAK, PITY, SESSION_SHAFTS,
+		static final List<HudValue> LISTED = List.of(SPAWN_TIMER, AVERAGE_SPAWN, EFFICIENCY, PICKAXE_ABILITY, SINCE_LAST_SHAFT, DRYSTREAK, PITY, SESSION_SHAFTS,
 				SHAFTS_PER_HOUR, SHAFTS_TODAY, SESSION_POWDER, SESSION_CORPSE_FINE, MINED_METAL, FOSSIL_ESSENCE, CORPSES_LOOTED, SHAFT_NAME, SHAFT_TYPE,
 				SHAFT_TIME, SHAFT_CORPSES, SHAFT_COLD, SHAFT_CAMPFIRES, FREEZE_IN, SHAFT_GAIN, CAMPFIRE_GAIN, KEY_CORPSES, CLOSE_CALL, COINS, COINS_PER_SHAFT, OUTSIDE_COINS, DROPS, PRISTINE_POTATO, FILET_O_FORTUNE,
-				COLD_RESISTANCE, FIESTA_FLASK, SESSION_TIME,
+				COLD_RESISTANCE, FIESTA_FLASK, DEPLOYABLE, SESSION_TIME,
 				PERSONAL_BEST, FPS, PING, TPS, CLOCK, MOD_VERSION, MINECRAFT_VERSION, GAP);
 
 		private static List<String> shafts() {
@@ -426,6 +430,11 @@ public enum HudValue {
 		};
 	}
 
+	// no line while its off, a box w/ none takes no room (nick, 2026-11-22)
+	public boolean hidesWhenOff() {
+		return consumable() != null || this == PICKAXE_ABILITY || this == DEPLOYABLE;
+	}
+
 	// shows the last shaft outside one, or - if the line asks
 	public boolean followsShaft(Range range) {
 		return group == Group.SHAFT || range == Range.SHAFT;
@@ -555,8 +564,8 @@ public enum HudValue {
 			case SHAFT_TYPE -> "The type of the shaft you're in, or the last one, like Jade, in its own colour.";
 			case SHAFT_NAME -> "The shaft you're in, or the last one, with its layout, like Jade 1, in its own colour.";
 			case SHAFT_TIME -> "How long you've been in this shaft, or how long you were in the last one.";
-			case SHAFT_CORPSES -> "Corpses looted out of all corpses in this shaft (or the last one), each type in its own colour. From the "
-					+ "tab list.";
+			case SHAFT_CORPSES -> "Corpses looted out of all corpses in this shaft (or the last one), per type: L Lapis, U Umber, T Tungsten, "
+					+ "V Vanguard. A type turns its own colour once one is looted. From the tab list.";
 			case SHAFT_COLD -> "Your Cold in this shaft, from the scoreboard. After leaving, the Cold you left with.";
 			case SHAFT_CAMPFIRES -> "Portable Campfires you placed in this shaft, or in the last one.";
 			case KEY_CORPSES -> "Each Umber and Tungsten corpse you haven't looted: what looting it makes, key paid. Worth less "
@@ -584,6 +593,10 @@ public enum HudValue {
 			case MINECRAFT_VERSION -> "The Minecraft version you're running.";
 			case CLOSE_CALL -> "The Calculator's Yellow up to, from Settings. For colour rules, like {shaft_gain} < {close_call} &e.";
 			case GAP -> "An empty row.";
+			case PICKAXE_ABILITY -> "Your pickaxe ability's cooldown, from the tab list's Pickaxe Ability widget and chat. "
+					+ "Mining Speed Boost shows how long it's active first. Ready counts up in red while you mine with it ready.";
+			case DEPLOYABLE -> "Time left on your Will-o'-wisp or lantern, read from its countdown. In a shaft anyone's Will-o'-wisp "
+					+ "or Glacite Lantern counts, the other lanterns within 30 blocks. Hidden while none is out.";
 		};
 	}
 

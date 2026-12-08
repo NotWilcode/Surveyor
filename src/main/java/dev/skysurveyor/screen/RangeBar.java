@@ -78,7 +78,7 @@ final class RangeBar {
 				StatsRange range = ranges[next++];
 				boolean on = range == picked;
 				row.child(chip(range.displayName(), on,
-						List.of("§f" + range.displayName(), "§7" + range.description(), on ? "§8In use" : "§8Click to use it"), () -> {
+						List.of("§f" + range.displayName(), "§7" + range.description()), () -> {
 							if (!on) pick.accept(range);
 						}));
 			}

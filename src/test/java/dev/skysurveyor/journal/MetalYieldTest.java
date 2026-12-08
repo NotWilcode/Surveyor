@@ -12,6 +12,9 @@ import org.junit.jupiter.api.io.TempDir;
 import dev.skysurveyor.data.Ladder;
 import dev.skysurveyor.detection.ShaftTracker;
 import dev.skysurveyor.detection.TextPatterns;
+import dev.skysurveyor.money.Excluded;
+import dev.skysurveyor.money.SessionMoney;
+import dev.skysurveyor.money.Valuer;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -105,7 +108,7 @@ class MetalYieldTest {
 	}
 
 	private static PersonalBests.Result best(String stat, List<JournalEntry> entries) {
-		return PersonalBests.best(new PersonalBests.Def(stat, null, null, null), entries, JournalStats.sessions(entries), e -> null);
+		return PersonalBests.best(new PersonalBests.Def(stat, null, null, null), entries, JournalStats.sessions(entries), new SessionMoney(Valuer.ofNets(e -> null, m -> null), Excluded.NONE));
 	}
 
 	// same numbers as before the ladder

@@ -141,7 +141,7 @@ class GuideBacktestNickTest {
 			// the app, the app w/ his typed numbers, the rule till alpha.24
 			for (int rule : new int[] {minedShafts, 0}) {
 				for (Map<String, Double> set : List.of(Map.<String, Double>of(), typed)) {
-					if (rule == 0 && !set.isEmpty()) continue;
+					if (rule == 0 && set == typed) continue; // by ref, typed can be empty
 					YourNumbers n = numbers(entry.enteredAt(), RANGE, set, files.entries(), this::outside, rule);
 					ShaftModel.Guide guide = LiveGuide.run(n, rules);
 					ShaftModel.Shaft cell = guide.row(entry.shaftType(), entry.variant()).lapis().get(looted);

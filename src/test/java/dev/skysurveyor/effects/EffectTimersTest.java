@@ -147,6 +147,32 @@ class EffectTimersTest {
 		assertEquals(90_000L, timers.left(Consumable.FILET_O_FORTUNE));
 	}
 
+	// ran out alert takes these
+	@Test
+	void ranOutAtZeroOrByACountDrop() {
+		timers.restore(Map.of("pristine_potato", 3_000L, "filet_o_fortune", 20_000L));
+		assertEquals(List.of(), timers.takeRanOut(), "a load isnt running out");
+		timers.tick(0, true);
+		timers.tick(3_000, true);
+		assertEquals(List.of(Consumable.PRISTINE_POTATO), timers.takeRanOut());
+		assertEquals(List.of(), timers.takeRanOut(), "once");
+		timers.onFooter(4_000, text.footer(FLASK_FOOTER));
+		timers.onFooter(5_000, text.footer(footer(3, "§6Fiesta Flask I§r §f54m")));
+		assertEquals(List.of(Consumable.FILET_O_FORTUNE), timers.takeRanOut());
+	}
+
+	@Test
+	void eatingAgainOrAFixIsNotRunningOut() {
+		timers.onHeld(0, 3, POTATO, 6, () -> POTATO_LORE, false);
+		timers.onHeld(500, 3, POTATO, 5, () -> POTATO_LORE, true);
+		timers.tick(1000, true);
+		timers.tick(1_801_000, true);
+		timers.onHeld(1_802_000, 3, POTATO, 4, () -> POTATO_LORE, true);
+		timers.onTab(1_810_000, true, true, text.widget(TAB));
+		timers.onScreen(Map.of(Consumable.PRISTINE_POTATO, new EffectTime(10 * 60_000, 60_000)));
+		assertEquals(List.of(), timers.takeRanOut());
+	}
+
 	// tab widget, rec 11-29 (effect amount 3)
 	private static final List<String> TAB = List.of("§r               §3§lInfo", "§9§lCommissions:", "§r §fUmber Collector: §aDONE", "",
 			"§a§lActive Effects: §f(38)", "§r §dCookie Buff§f: 4d", "§r §eCentury Cakes§f: 20h (20/20)", "§r §cGod Potion§f: 19h",

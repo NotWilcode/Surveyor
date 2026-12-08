@@ -296,6 +296,14 @@ public final class ShaftRecorder {
 		}
 	}
 
+	// pickaxe ability widget, each change at tick precision (tablist is every 10 ticks). since 0.28.2-alpha.2
+	public void onAbilityWidget(String line) {
+		if (writer == null) return;
+		JsonObject json = event("ability_widget");
+		json.addProperty("line", line);
+		write(json);
+	}
+
 	// /sv debug reload mid recording, empty = built-in only
 	public void onPatterns(List<String> overrides) {
 		if (writer == null) return;

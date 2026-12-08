@@ -126,6 +126,15 @@ public final class ScreenParts {
 		});
 	}
 
+	// a panels close button, the click is left only
+	static FlowLayout closeX(String text, Insets padding, String what, Runnable close) {
+		FlowLayout x = new HoverFlow(Sizing.content(), Sizing.content(), HoverFlow.SMALL);
+		x.padding(padding);
+		x.child(label(text));
+		clickable(x, what, close);
+		return x;
+	}
+
 	static void applyTooltip(UIComponent component, List<Component> tooltip) {
 		component.tooltip(tooltip);
 		if (component instanceof ParentUIComponent parent) {

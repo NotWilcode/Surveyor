@@ -7,7 +7,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.function.BiFunction;
-import java.util.function.Function;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
@@ -18,10 +17,11 @@ import dev.skysurveyor.journal.BreakEntry;
 import dev.skysurveyor.journal.JournalEntry;
 import dev.skysurveyor.journal.JournalStats.SessionSummary;
 import dev.skysurveyor.journal.MiningEntry;
+import dev.skysurveyor.money.Excluded;
 import dev.skysurveyor.money.ItemPrice;
 import dev.skysurveyor.money.PriceRules;
-import dev.skysurveyor.money.ShaftValue;
 import dev.skysurveyor.money.Valuation;
+import dev.skysurveyor.money.Valuer;
 import dev.skysurveyor.report.ReportText.Part;
 import dev.skysurveyor.report.ReportText.Report;
 
@@ -42,7 +42,13 @@ public final class ReportParts {
 
 	// view + journal lines of 1 session + its prices
 	public static List<Part> session(SessionSummary session, SessionView.Shown shown, Prices prices, Scrub scrub) {
+		return session(session, shown, prices, Excluded.NONE, scrub);
+	}
+
+	// + excluded.json whole when any, its tiny
+	public static List<Part> session(SessionSummary session, SessionView.Shown shown, Prices prices, Excluded excluded, Scrub scrub) {
 		List<Part> parts = new ArrayList<>();
+		if (!excluded.isEmpty()) parts.add(new Part("excluded", excluded.toJson()));
 		parts.add(new Part("view", scrub.json(GSON.toJson(shown.view()))));
 		parts.add(new Part("session", lines(scrub, session.entries())));
 		if (!session.mining().isEmpty()) parts.add(new Part("mining", lines(scrub, session.mining())));
@@ -75,9 +81,12 @@ public final class ReportParts {
 	}
 
 	// view for a valuation, mods MONEY::value or the reader's own
-	public static SessionView.Shown shown(SessionSummary session, Function<JournalEntry, ShaftValue> values,
-			Function<MiningEntry, Double> outside) {
-		return SessionView.of(session, values, outside, java.time.ZoneId.systemDefault());
+	public static SessionView.Shown shown(SessionSummary session, Valuer valuer) {
+		return shown(session, valuer, Excluded.NONE);
+	}
+
+	public static SessionView.Shown shown(SessionSummary session, Valuer valuer, Excluded excluded) {
+		return SessionView.of(session, valuer, excluded, java.time.ZoneId.systemDefault());
 	}
 
 	// whole sessions besides the picked one, newest 1st, as many as fit. the calculator reads every shaft

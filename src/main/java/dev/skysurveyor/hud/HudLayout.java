@@ -487,8 +487,8 @@ public final class HudLayout {
 				new Preset("All-time", "Shafts, powder and corpse Fine, all-time", HudLayout::allTimeBox),
 				new Preset("Session profit", "Coins this session, per hour, session length and drops", HudLayout::moneyBox),
 				new Preset("Performance", "FPS, ping and TPS", HudLayout::performanceBox),
-				new Preset("Consumables", "Time left on the Pristine Potato, Filet O' Fortune, Cold Resistance potion and Fiesta Flask. "
-						+ "A line only shows while its effect is on", HudLayout::consumablesBox),
+				new Preset("Consumables", "Time left on the Pristine Potato, Filet O' Fortune, Cold Resistance potion, Fiesta Flask and "
+						+ "your Will-o'-wisp or lantern. A line only shows while it's on", HudLayout::consumablesBox),
 				new Preset("Pity", "Shaft pity from the tab list, with a bar", HudLayout::pityBox));
 	}
 
@@ -584,7 +584,8 @@ public final class HudLayout {
 	private static Box consumablesBox() {
 		// top right = potion icons, right middle = scoreboard
 		Box box = box("consumables", "Consumables", false, true, Background.DARK, Align.LEFT, Anchor.START, 0, Anchor.MIDDLE, 0);
-		for (HudValue value : List.of(HudValue.PRISTINE_POTATO, HudValue.FILET_O_FORTUNE, HudValue.COLD_RESISTANCE, HudValue.FIESTA_FLASK)) {
+		for (HudValue value : List.of(HudValue.PRISTINE_POTATO, HudValue.FILET_O_FORTUNE, HudValue.COLD_RESISTANCE, HudValue.FIESTA_FLASK,
+				HudValue.DEPLOYABLE)) {
 			box.lines.add(new Line(value));
 		}
 		return box;

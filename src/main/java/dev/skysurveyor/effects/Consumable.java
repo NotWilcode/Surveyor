@@ -4,19 +4,26 @@ import dev.skysurveyor.detection.TextPatterns;
 
 // ids saved in effects.json + pattern keys, never rename
 public enum Consumable {
-	PRISTINE_POTATO("pristine_potato"),
-	FILET_O_FORTUNE("filet_o_fortune"),
-	COLD_RESISTANCE("cold_resistance"),
-	FIESTA_FLASK("fiesta_flask");
+	PRISTINE_POTATO("pristine_potato", "Pristine Potato"),
+	FILET_O_FORTUNE("filet_o_fortune", "Filet O' Fortune"),
+	COLD_RESISTANCE("cold_resistance", "Cold Resistance"),
+	FIESTA_FLASK("fiesta_flask", "Fiesta Flask");
 
 	private final String id;
+	// same as the hud lines
+	private final String label;
 
-	Consumable(String id) {
+	Consumable(String id, String label) {
 		this.id = id;
+		this.label = label;
 	}
 
 	public String id() {
 		return id;
+	}
+
+	public String label() {
+		return label;
 	}
 
 	public static Consumable byId(String id) {

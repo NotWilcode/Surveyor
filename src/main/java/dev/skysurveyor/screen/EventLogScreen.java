@@ -79,7 +79,7 @@ public final class EventLogScreen extends BaseOwoScreen<FlowLayout> implements M
 		list.gap(1);
 		List<UIComponent> rows = new ArrayList<>();
 		for (int i = lines.size() - 1; i >= 0; i--) rows.add(label(ScreenParts.clip(font, line(lines.get(i)), textWidth)));
-		if (rows.isEmpty()) rows.add(label("§8Nothing yet. Shaft events, chat Surveyor doesn't know, errors, settings changes and marks show up here."));
+		if (rows.isEmpty()) rows.add(label("§8Nothing yet."));
 		list.children(rows);
 		KeptScroll scroll = new KeptScroll(Sizing.fill(100), Sizing.expand(), list);
 		scroll.surface(ScreenParts.PANEL);

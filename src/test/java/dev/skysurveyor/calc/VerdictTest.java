@@ -121,4 +121,18 @@ class VerdictTest {
 		nums.put(NumberId.EFFICIENCY, new Num(0.65, Source.START, null, 0, null));
 		assertNull(Verdict.of(GUIDE, new YourNumbers(nums, "PERI"), id("PERI"), corpses("Lapis")), "pace not tracked yet");
 	}
+
+	// report 9B46: on, but no line and no reason
+	@Test
+	void saysWhyWhileThePaceIsntYours() {
+		EnumMap<NumberId, Num> nums = new EnumMap<>(NICK.numbers());
+		nums.put(NumberId.EFFICIENCY, new Num(0.65, Source.START, null, 0, null));
+		YourNumbers starting = new YourNumbers(nums, "PERI");
+		assertEquals(true, Verdict.waiting(GUIDE, starting, id("PERI"), corpses("Lapis")));
+		assertEquals("§7Mine or skip: after you mine a shaft for 5 minutes", Verdict.WAITING);
+		assertEquals(false, Verdict.waiting(GUIDE, NICK, id("PERI"), corpses("Lapis")), "own pace = a verdict");
+		assertEquals(false, Verdict.waiting(GUIDE, starting, id("TUNG"), corpses("Lapis")), "not a gem shaft");
+		assertEquals(false, Verdict.waiting(GUIDE, starting, id("PERI"), List.of()), "corpses not known yet");
+		assertEquals(false, Verdict.waiting(null, starting, id("PERI"), corpses("Lapis")), "not built or no prices");
+	}
 }

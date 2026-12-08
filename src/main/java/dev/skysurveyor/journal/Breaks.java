@@ -34,6 +34,11 @@ public final class Breaks {
 	// of breaks ended between from and until. pauses count whole
 	// a pause sits inside a break, so overlap counts once
 	public static long counted(List<BreakEntry> breaks, long from, long until) {
+		return within(spans(breaks, from, until), Long.MIN_VALUE, Long.MAX_VALUE);
+	}
+
+	// the counted time as spans, sorted, no overlap
+	public static List<long[]> spans(List<BreakEntry> breaks, long from, long until) {
 		List<long[]> spans = new ArrayList<>();
 		for (BreakEntry entry : breaks) {
 			if (entry.to() > until) continue;
@@ -41,12 +46,23 @@ public final class Breaks {
 			if (entry.to() > start) spans.add(new long[] {start, entry.to()});
 		}
 		spans.sort(Comparator.comparingLong(span -> span[0]));
-		long total = 0;
+		List<long[]> merged = new ArrayList<>();
 		long end = Long.MIN_VALUE;
 		for (long[] span : spans) {
 			long start = Math.max(span[0], end);
-			if (span[1] > start) total += span[1] - start;
+			if (span[1] > start) merged.add(new long[] {start, span[1]});
 			end = Math.max(end, span[1]);
+		}
+		return merged;
+	}
+
+	// of the spans inside from-to, so cut parts add up
+	public static long within(List<long[]> spans, long from, long to) {
+		long total = 0;
+		for (long[] span : spans) {
+			long start = Math.max(span[0], from);
+			long end = Math.min(span[1], to);
+			if (end > start) total += end - start;
 		}
 		return total;
 	}

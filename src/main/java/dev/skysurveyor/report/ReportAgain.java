@@ -19,6 +19,7 @@ import dev.skysurveyor.journal.JournalEntry;
 import dev.skysurveyor.journal.JournalStats;
 import dev.skysurveyor.journal.JournalStats.SessionSummary;
 import dev.skysurveyor.journal.MiningEntry;
+import dev.skysurveyor.money.Excluded;
 import dev.skysurveyor.money.ItemIds;
 import dev.skysurveyor.money.ItemPrice;
 import dev.skysurveyor.money.PriceRules;
@@ -59,7 +60,9 @@ public final class ReportAgain {
 		long id = shown.getAsJsonObject("session").get("id").getAsLong();
 		SessionSummary session = sessions.stream().filter(s -> s.id() == id).findFirst().orElse(null);
 		if (session == null) return new Result(settings, null, null, List.of("no session in the data"), List.of(), missing);
-		SessionView.Shown again = SessionView.of(session, valuation::value, valuation::value, ZoneId.systemDefault());
+		// no part = none excluded, or a report from before 0.28.4-alpha.4
+		Excluded excluded = report.parts().containsKey("excluded") ? Excluded.fromJson(report.parts().get("excluded")) : Excluded.NONE;
+		SessionView.Shown again = SessionView.of(session, valuation, excluded, ZoneId.systemDefault());
 		List<String> unpriced = new ArrayList<>();
 		for (JournalEntry entry : session.entries()) {
 			ShaftValue value = valuation.value(entry);

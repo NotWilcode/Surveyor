@@ -9,8 +9,6 @@ import org.junit.jupiter.api.Test;
 
 import dev.skysurveyor.journal.EntryBuilder;
 import dev.skysurveyor.journal.JournalEntry;
-import dev.skysurveyor.journal.JournalStats;
-import dev.skysurveyor.journal.JournalStats.SessionSummary;
 import dev.skysurveyor.money.ShaftValue.CorpseValue;
 import dev.skysurveyor.money.ShaftValue.Line;
 import dev.skysurveyor.money.ShaftValue.Part;
@@ -49,14 +47,11 @@ class MoneyStatsTest {
 		entries.add(empty);
 		values.put(empty, new ShaftValue(List.of(), List.of()));
 
-		List<SessionSummary> sessions = JournalStats.sessions(entries);
 		MoneyStats stats = MoneyStats.of(entries, values::get, false);
 		assertEquals(14_000_000, stats.coins(), 1e-6);
 		assertEquals(7, stats.valued(), "the one without prices is left out, the empty one counts");
 		assertEquals(2_000_000, stats.perShaft(), 1e-6);
 		assertEquals(Map.of(Part.MINED, 14_000_000.0), stats.parts(), "lines summed per part");
-		// 5M over 9 min (start to last shafts end)
-		assertEquals(5_000_000 * 60 / 9.0, MoneyStats.perHour(sessions.get(1), values::get, e -> null), 1e-6);
 
 		MoneyStats.CorpseCoins umber = stats.corpses().get("Umber");
 		assertEquals(6, umber.corpses());
@@ -73,7 +68,6 @@ class MoneyStatsTest {
 		MoneyStats stats = MoneyStats.of(entries, e -> null, false);
 		assertNull(stats.coins());
 		assertNull(stats.perShaft());
-		assertNull(MoneyStats.coins(entries, e -> null));
 		assertEquals(3.0, MoneyStats.plus(null, 3.0));
 		assertNull(MoneyStats.plus(null, null));
 	}

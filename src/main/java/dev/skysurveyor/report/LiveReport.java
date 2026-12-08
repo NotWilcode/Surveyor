@@ -34,6 +34,7 @@ import dev.skysurveyor.journal.JournalEntry;
 import dev.skysurveyor.journal.JournalStats;
 import dev.skysurveyor.journal.JournalStats.SessionSummary;
 import dev.skysurveyor.journal.MiningEntry;
+import dev.skysurveyor.money.Excluded;
 import dev.skysurveyor.money.PriceBook;
 import dev.skysurveyor.recorder.NameMask;
 import dev.skysurveyor.recorder.RecordingFiles;
@@ -136,12 +137,13 @@ public final class LiveReport {
 			boolean running = active != null && active.id() == session.id();
 			head.add("Session: " + STARTED.format(java.time.Instant.ofEpochMilli(session.start()).atZone(zone)) + ", " + session.shafts()
 					+ " shafts" + (running ? ", running" : options.session() != null ? ", picked" : ", the newest"));
-			SessionView.Shown shown = SessionView.of(session, Surveyor.MONEY::value, Surveyor.MONEY::value, zone);
+			Excluded excluded = Surveyor.MONEY.excluded();
+			SessionView.Shown shown = SessionView.of(session, Surveyor.MONEY.valuer(), excluded, zone);
 			sections.add(new Section("Session, as shown", shown.session()));
 			sections.add(new Section("Shafts, as shown", shown.shafts()));
 			PriceBook book = Surveyor.MONEY.book();
 			parts.addAll(ReportParts.session(session, shown, new ReportParts.Prices(Surveyor.MONEY::recording,
-					book.bazaarAt(), book.binsAt(), book.isEmpty()), scrub));
+					book.bazaarAt(), book.binsAt(), book.isEmpty()), excluded, scrub));
 		}
 		sections.add(new Section("Marks", marks(session)));
 		sections.add(new Section("Calculator, as shown",
@@ -186,7 +188,7 @@ public final class LiveReport {
 	public static Built build(Gathered gathered, Path folder) {
 		List<Section> sections = new ArrayList<>(gathered.sections());
 		List<String> files = new ArrayList<>(LiveDebug.files(folder));
-		Surveyor.JOURNAL.skippedLines().forEach((file, skipped) -> {
+		Surveyor.journalSkippedLines().forEach((file, skipped) -> {
 			if (skipped > 0) files.add(file + ": " + skipped + " lines couldn't be read");
 		});
 		ReportRecordings.Pick recordings = ReportRecordings.Pick.NONE;
@@ -317,7 +319,7 @@ public final class LiveReport {
 		PriceBook book = Surveyor.MONEY.book();
 		lines.add("Prices: Bazaar " + age(book.bazaarAt(), now) + ", lowest BINs " + age(book.binsAt(), now)
 				+ (Surveyor.MONEY.refreshing() ? ", fetching now" : ""));
-		lines.add("Mining Fiesta: " + FiestaText.debug(Surveyor.FIESTA.reading(now),
+		lines.add("Mining Fiesta: " + FiestaText.debug(Surveyor.JOURNAL.fiesta(now),
 				Surveyor.flaskRunning() ? Surveyor.EFFECTS.left().get(Consumable.FIESTA_FLASK) : null, now));
 		lines.add("Language: " + client.options.languageCode);
 		lines.add("Pattern overrides: " + TextPatterns.overrides().size());

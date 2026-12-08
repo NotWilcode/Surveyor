@@ -9,6 +9,7 @@
 		"ChatComponentMixin",
 		"ClientCommonPacketListenerMixin",
 		"ClientPacketListenerMixin",
+		"HudSidebarMixin",
 		"MultiPlayerGameModeMixin",
 		"PlayerTabOverlayAccessor",
 		"PlayerTabOverlayMixin"

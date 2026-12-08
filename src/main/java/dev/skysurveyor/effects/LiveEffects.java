@@ -1,7 +1,5 @@
 package dev.skysurveyor.effects;
 
-import java.io.IOException;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -11,7 +9,6 @@ import java.util.function.Consumer;
 
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
-import com.google.gson.JsonParseException;
 import com.google.gson.reflect.TypeToken;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -24,19 +21,16 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemLore;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import dev.skysurveyor.detection.LiveTracker;
 import dev.skysurveyor.detection.TextPatterns;
 import dev.skysurveyor.mixin.PlayerTabOverlayAccessor;
 import dev.skysurveyor.util.Guard;
-import dev.skysurveyor.util.SafeWrite;
+import dev.skysurveyor.util.SmallFile;
 import dev.skysurveyor.util.TextUtil;
 
 // client thread
 public final class LiveEffects {
-	private static final Logger LOGGER = LoggerFactory.getLogger("Surveyor");
 	private static final String FILE = "effects.json";
 	private static final Gson GSON = new Gson();
 	// count drop comes a server trip after the click. display choice
@@ -72,25 +66,15 @@ public final class LiveEffects {
 		});
 	}
 
-	// missing = none, unreadable = moved aside + none, null = couldnt move it
+	// null = couldnt move a broken file aside
 	private static Map<String, Long> read(Path file) {
-		if (!Files.isRegularFile(file)) return Map.of();
-		try {
-			JsonObject json = GSON.fromJson(Files.readString(file), JsonObject.class);
+		return SmallFile.read(file, raw -> {
+			JsonObject json = GSON.fromJson(raw, JsonObject.class);
 			Map<String, Long> left = json == null || !json.has("left") ? null
 					: GSON.fromJson(json.get("left"), new TypeToken<LinkedHashMap<String, Long>>() {
 					}.getType());
-			return left == null ? Map.of() : left;
-		} catch (IOException | JsonParseException | IllegalStateException e) {
-			LOGGER.warn("Could not read {}, starting w/o consumable timers: {}", file, e.toString());
-			try {
-				Files.move(file, file.resolveSibling(FILE + "." + System.currentTimeMillis() + ".bad"));
-			} catch (IOException moveFailed) {
-				LOGGER.warn("Could not move {} aside, not saving consumable timers: {}", file, moveFailed.toString());
-				return null;
-			}
-			return Map.of();
-		}
+			return left == null ? Map.<String, Long>of() : left;
+		}, Map.of(), "consumable timers");
 	}
 
 	public Map<Consumable, Long> left() {
@@ -100,6 +84,11 @@ public final class LiveEffects {
 	// null = not running
 	public Long left(Consumable consumable) {
 		return timers.left(consumable);
+	}
+
+	// for the ran out alert
+	public List<Consumable> takeRanOut() {
+		return timers.takeRanOut();
 	}
 
 	// effects widget missing from tab
@@ -193,13 +182,7 @@ public final class LiveEffects {
 		json.add("left", GSON.toJsonTree(timers.saved()));
 		String out = GSON.toJson(json);
 		Path target = file;
-		io.accept(() -> {
-			try {
-				SafeWrite.write(target, out);
-			} catch (IOException e) {
-				LOGGER.warn("Could not save {}: {}", target, e.toString());
-			}
-		});
+		io.accept(() -> SmallFile.write(target, out));
 	}
 
 	// before the io thread closes

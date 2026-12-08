@@ -18,7 +18,7 @@ public final class MiningMeter {
 	// display choices, not game numbers
 	static final int MODE_MIN = 10;
 	static final long PAUSE_MILLIS = 5_000;
-	static final String BOOST = "Mining Speed Boost";
+	public static final String BOOST = "Mining Speed Boost";
 	static final long TICK_MILLIS = 50;
 	// a glance doesnt make it main
 	private static final int TIME_CAP = 40;

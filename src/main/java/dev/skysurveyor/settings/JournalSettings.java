@@ -10,8 +10,8 @@ import dev.skysurveyor.journal.StatsRange;
 // statsRange since 0.27.0-alpha.39, missing or odd = all-time
 // pauseAtSpawn since 0.28.0-alpha.7, missing = on
 public record JournalSettings(boolean byDay, ChartType spawnChart, ChartType coinChart, StatsRange statsRange, boolean pauseAtSpawn) {
-	// by day, nick 11-12. all-time = what stats always opened on. pause on, nick 11-28
-	public static final JournalSettings DEFAULTS = new JournalSettings(true, ChartType.BARS, ChartType.BARS, StatsRange.ALL_TIME, true);
+	// by day off, nick 12-08. all-time = what stats always opened on. pause on, nick 11-28
+	public static final JournalSettings DEFAULTS = new JournalSettings(false, ChartType.BARS, ChartType.BARS, StatsRange.ALL_TIME, true);
 
 	public JournalSettings {
 		if (statsRange == null) statsRange = StatsRange.ALL_TIME;

@@ -30,6 +30,8 @@ final class JournalTable {
 	static final int ROW_HEIGHT = 12;
 	static final int COLUMN_GAP = 6;
 	static final int SPAWN_BAR = 26;
+	// gap + the glyph
+	static final int PLUS_ROOM = 9;
 	private static final Color GREEN = Color.ofArgb(0xCC55FF55);
 	private static final Color GREY = Color.ofArgb(0xCC777777);
 	// null = played order, not saved
@@ -38,19 +40,36 @@ final class JournalTable {
 
 	private final Font font;
 	private final Runnable rebuild;
+	// of the table built last, for the title drag
+	private final List<Title> titles = new ArrayList<>();
+
+	record Title(String key, FlowLayout view) {
+	}
 
 	JournalTable(Font font, Runnable rebuild) {
 		this.font = font;
 		this.rebuild = rebuild;
 	}
 
-	static List<Column> fit(List<Column> columns, int available) {
-		return TableColumns.fit(columns, available, COLUMN_GAP);
+	// the + only where its room is spare, never costs a column
+	static TableColumns.Fit fit(List<Column> columns, List<String> defaults, int available) {
+		TableColumns.Fit fit = TableColumns.fitAll(columns, defaults, available, COLUMN_GAP);
+		if (!hasPlusRoom(fit)) return fit;
+		TableColumns.Fit narrower = TableColumns.fitAll(columns, defaults, available - PLUS_ROOM, COLUMN_GAP);
+		return new TableColumns.Fit(narrower.columns(), fit.dropped(), fit.need(), fit.available());
+	}
+
+	static boolean hasPlusRoom(TableColumns.Fit fit) {
+		return fit.available() - TableColumns.needed(fit.columns(), COLUMN_GAP) >= PLUS_ROOM;
 	}
 
 	// pack fonts are wider, measure
 	List<Column> measured(List<Column> columns, String key, List<String> texts) {
 		return measured(columns, key, widest(texts));
+	}
+
+	Column measure(Column column, int widest) {
+		return TableColumns.measure(column, Math.max(widest, font.width(column.title())));
 	}
 
 	List<Column> measured(List<Column> columns, String key, int widest) {
@@ -71,37 +90,52 @@ final class JournalTable {
 				Surveyor.MONEY.settings().metalTierUsed().tier());
 	}
 
-	// caller owns rows scroll, so it can keep it
-	FlowLayout panel(List<Column> columns, KeptScroll rows, boolean sortable) {
+	// caller owns rows scroll, so it can keep it. edit null = no way in from here (its open)
+	FlowLayout panel(List<Column> columns, KeptScroll rows, boolean sortable, Runnable edit, boolean plus) {
 		FlowLayout table = UIContainers.verticalFlow(Sizing.expand(), Sizing.fill(100));
 		table.surface(ScreenParts.PANEL);
 		table.padding(Insets.of(5));
 		FlowLayout header = tableRow();
+		titles.clear();
 		for (Column column : columns) {
 			List<Component> tips = headerTips(column, sortable);
-			if (sortable) {
-				header.child(sortHeader(column, tips));
-				continue;
-			}
-			LabelComponent title = cell(column, "§7" + column.title());
-			if (tips == null) {
-				header.child(title);
-				continue;
-			}
+			FlowLayout cell = sortable ? sortHeader(column) : plainHeader(column);
 			// both, so whole cell shows it
-			FlowLayout cell = UIContainers.horizontalFlow(Sizing.fixed(column.total()), Sizing.fixed(ROW_HEIGHT));
-			cell.verticalAlignment(VerticalAlignment.CENTER);
-			cell.child(title);
-			cell.tooltip(tips);
-			title.tooltip(tips);
+			if (tips != null) ScreenParts.applyTooltip(cell, tips);
+			cell.mouseDown().subscribe((event, doubleClick) -> {
+				if (event.button() == 1 && edit != null) edit.run();
+				else if (event.button() == 0 && sortable) sortShafts(column.key());
+				else return false;
+				return true;
+			});
+			titles.add(new Title(column.key(), cell));
 			header.child(cell);
 		}
+		if (plus && edit != null) header.child(plusButton(edit));
 		table.child(header);
 		table.child(JournalScreen.divider());
 		rows.margins(Insets.top(2));
 		rows.tag("table");
 		table.child(rows);
 		return table;
+	}
+
+	private static FlowLayout plusButton(Runnable edit) {
+		FlowLayout plus = new HoverFlow(Sizing.fixed(PLUS_ROOM - 3), Sizing.fixed(ROW_HEIGHT), HoverFlow.SMALL);
+		plus.margins(Insets.left(3 - COLUMN_GAP));
+		plus.verticalAlignment(VerticalAlignment.CENTER);
+		plus.horizontalAlignment(HorizontalAlignment.CENTER);
+		plus.child(label("§7+"));
+		ScreenParts.applyTooltip(plus, List.of(Component.literal("§fChange columns")));
+		ScreenParts.clickable(plus, "change columns", edit);
+		return plus;
+	}
+
+	private static FlowLayout plainHeader(Column column) {
+		FlowLayout cell = UIContainers.horizontalFlow(Sizing.fixed(column.total()), Sizing.fixed(ROW_HEIGHT));
+		cell.verticalAlignment(VerticalAlignment.CENTER);
+		cell.child(cell(column, "§7" + column.title()));
+		return cell;
 	}
 
 	// every column, the footer says hover one
@@ -125,21 +159,29 @@ final class JournalTable {
 			case "time" -> List.of("When you entered");
 			case "inside" -> List.of("Time from entering to leaving");
 			case "corpses" -> List.of("Looted / in the shaft", "L Lapis, U Umber, T Tungsten, V Vanguard");
-			case "mined" -> List.of("Gems in Fine, metal as " + SettingsList.label(Surveyor.MONEY.settings().metalTierUsed()));
+			case "mined" -> shafts ? List.of("Gems in Fine, metal as " + SettingsList.label(Surveyor.MONEY.settings().metalTierUsed()))
+					: List.of("Shafts you mined", "A whole shaft of mining on its own gem");
+			case "perShaft" -> List.of("Coins per shaft, from shafts only");
 			case "eff" -> List.of("Blocks you broke against nonstop mining", "From your first gem block, no Gemstone Spread",
 					"Under " + Efficiency.MIN_BLOCKS + " blocks shows -");
 			case "campfire" -> List.of("Campfires you placed, with your Cold at each");
+			case "exit" -> List.of("How you left: by the exit, warped out or frozen");
+			case "mayhem" -> List.of("Your Mineshaft Mayhem buff in this shaft");
+			case "cold" -> List.of("Your Cold when you left");
+			case "pristine" -> List.of("Pristine procs while you mined here");
+			case "scrap" -> List.of("Suspicious Scrap you found");
+			case "blocks" -> List.of("Gem blocks you broke, as Efficiency counts them", "- before 0.26.0 or without mining");
+			case "boost" -> List.of("Share of those blocks you broke in boost", "- before 0.27.0");
 			default -> null;
 		};
 		if (lines == null) return null;
 		List<Component> tips = new ArrayList<>();
 		tips.add(Component.literal("§f" + column.title()));
 		lines.forEach(line -> tips.add(Component.literal("§7" + line)));
-		if (shafts) tips.add(Component.literal("§8Click to sort"));
 		return tips;
 	}
 
-	private FlowLayout sortHeader(Column column, List<Component> tips) {
+	private FlowLayout sortHeader(Column column) {
 		FlowLayout cell = new HoverFlow(Sizing.fixed(column.total()), Sizing.fixed(ROW_HEIGHT), HoverFlow.ROW);
 		cell.verticalAlignment(VerticalAlignment.CENTER);
 		String text = "§7" + column.title();
@@ -154,22 +196,16 @@ final class JournalTable {
 				}
 			}
 		}
-		LabelComponent title = cell(column, text);
-		cell.child(title);
-		// both, so whole cell shows it
-		if (tips != null) {
-			cell.tooltip(tips);
-			title.tooltip(tips);
-		}
-		cell.mouseDown().subscribe((event, doubleClick) -> {
-			sortShafts(column.key());
-			return true;
-		});
+		cell.child(cell(column, text));
 		return cell;
 	}
 
+	List<Title> titles() {
+		return titles;
+	}
+
 	// 3rd click = played order
-	private void sortShafts(String key) {
+	void sortShafts(String key) {
 		if (!key.equals(shaftSort)) {
 			shaftSort = key;
 			shaftSortFlipped = false;

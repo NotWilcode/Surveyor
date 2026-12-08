@@ -60,7 +60,11 @@ public sealed interface Setting permits Setting.Choice, Setting.Number, Setting.
 		return false;
 	}
 
-	record Option<T>(T value, String label, String tip) {
+	// rgb null = no colour square
+	record Option<T>(T value, String label, String tip, Integer rgb) {
+		public Option(T value, String label, String tip) {
+			this(value, label, tip, null);
+		}
 	}
 
 	// fold = sits under its parent, hidden while when. why null = fold only, never dimmed
@@ -110,9 +114,19 @@ public sealed interface Setting permits Setting.Choice, Setting.Number, Setting.
 		}
 	}
 
+	// slider = whole steps of step, no text box
 	record Number(String name, String description, String line, String unit, double min, double max, ToDoubleFunction<Settings> get,
-			BiFunction<Settings, Double, Settings> set, Unused unusedWhen) implements Setting {
+			BiFunction<Settings, Double, Settings> set, Unused unusedWhen, double step) implements Setting {
 		public static final String COINS = " coins";
+
+		public Number(String name, String description, String line, String unit, double min, double max, ToDoubleFunction<Settings> get,
+				BiFunction<Settings, Double, Settings> set, Unused unusedWhen) {
+			this(name, description, line, unit, min, max, get, set, unusedWhen, 0);
+		}
+
+		public boolean slider() {
+			return step > 0;
+		}
 
 		public Number(String name, String description, String line, String unit, double min, double max, ToDoubleFunction<Settings> get,
 				BiFunction<Settings, Double, Settings> set) {

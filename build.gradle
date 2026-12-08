@@ -55,6 +55,13 @@ java {
 
 test {
 	useJUnitPlatform()
+	// nicks game logs for LiveCheckTest, set in ~/.gradle/gradle.properties, skipped w/o it
+	def gameLogs = providers.gradleProperty('surveyorGameLogs').orNull
+	if (gameLogs) {
+		systemProperty 'skysurveyor.gameLogs', gameLogs
+		// a new log runs the tests again
+		inputs.dir(gameLogs).withPropertyName('gameLogs').withPathSensitivity(PathSensitivity.RELATIVE)
+	}
 }
 
 jar {
@@ -102,11 +109,20 @@ tasks.register('cleanGameTestRun', Delete) {
 def freshShots = project.hasProperty('fresh')
 // -Pbadges: only the badge shots
 def badgeShots = project.hasProperty('badges')
+// -Ppity: only the pity alert shots
+def pityShots = project.hasProperty('pity')
+// -Pcalc: only the quick calculator shots
+def calcShots = project.hasProperty('calc')
+// -Ppicked: only the shots of picked sessions + shafts
+def pickedShots = project.hasProperty('picked')
 // -Preport=<dir from ./gradlew report --unpack>: their data at their window size + gui scale
 // gradleProperty bc findProperty finds the report task
 def reportDir = providers.gradleProperty('report').orNull
 def reportShots = new Properties()
 if (reportDir) file("$reportDir/shots.properties").withInputStream { reportShots.load(it) }
+// -Pshots=settings,hud and -Pscales=2: only those (groups in ScreenShots.GROUPS)
+def onlyShots = providers.gradleProperty('shots').orNull
+def onlyScales = providers.gradleProperty('scales').orNull
 // real journal + hud from old-saves, else empty screens
 tasks.register('seedGameTestData', Copy) {
 	if (reportDir) {
@@ -124,10 +140,23 @@ tasks.named('runClientGameTest') {
 	dependsOn 'seedGameTestData'
 	if (freshShots) jvmArgs '-Dskysurveyor.fresh=true'
 	if (badgeShots) jvmArgs '-Dskysurveyor.badges=true'
+	if (pityShots) jvmArgs '-Dskysurveyor.pity=true'
+	if (onlyShots) jvmArgs "-Dskysurveyor.shots=${onlyShots}"
+	if (onlyScales) jvmArgs "-Dskysurveyor.scales=${onlyScales}"
+	if (calcShots) jvmArgs '-Dskysurveyor.calc=true'
+	if (pickedShots) jvmArgs '-Dskysurveyor.picked=true'
 	if (reportDir) {
 		jvmArgs "-Dskysurveyor.report=${reportShots.getProperty('width', '1920')}x${reportShots.getProperty('height', '1080')}"
 		jvmArgs "-Dskysurveyor.report.scale=${reportShots.getProperty('scale', '2')}"
 		if (reportShots.getProperty('session')) jvmArgs "-Dskysurveyor.report.session=${reportShots.getProperty('session')}"
+	}
+}
+
+// hidden client clicked thru nicks speakers
+['runClient', 'runClientGameTest'].each { name ->
+	tasks.named(name) {
+		// wave w/o a file = openal opens no device, game runs w/o sound (log: Failed to open OpenAL device)
+		environment 'ALSOFT_DRIVERS', 'wave'
 	}
 }
 

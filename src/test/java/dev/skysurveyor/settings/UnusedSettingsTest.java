@@ -96,8 +96,7 @@ class UnusedSettingsTest {
 		for (JournalEntry entry : entries()) {
 			out.add(ShaftValue.of(entry, PRICES::get, settings.money(), IDS, PATTERNS));
 			for (ShaftValue.Part part : ShaftValue.Part.values()) {
-				out.add(PriceRules.free(settings.money(), part, "Tungsten Key"));
-				out.add(PriceRules.free(settings.money(), part, "Umber Key"));
+				out.add(PriceRules.free(settings.money(), part));
 			}
 		}
 		return out;

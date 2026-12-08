@@ -5,6 +5,7 @@ import java.util.List;
 import dev.skysurveyor.data.CorpseType;
 import dev.skysurveyor.detection.Corpse;
 import dev.skysurveyor.detection.ShaftId;
+import dev.skysurveyor.mining.Efficiency;
 import dev.skysurveyor.money.Coins;
 
 // calculator-design.md slice 4
@@ -42,6 +43,12 @@ public record Verdict(State state, double gain) {
 		if (row == null || row.perFine() == null) return null;
 		double gain = row.lapis().get(lapis(corpses)).gain();
 		return new Verdict(State.of(gain, guide.band()), gain);
+	}
+
+	// gem shaft w/ corpses, only the pace isnt urs yet. no line at all looked broken (report 9B46)
+	public static boolean waiting(ShaftModel.Guide guide, YourNumbers numbers, ShaftId id, List<Corpse> corpses) {
+		if (guide == null || numbers == null || numbers.ownPace() || id == null || id.type() == null || corpses.isEmpty()) return false;
+		return guide.row(id.type(), id.variant()) != null;
 	}
 
 	// coins vs leaving, null = nothing to say. placed = used already, next adds less
@@ -108,6 +115,8 @@ public record Verdict(State state, double gain) {
 	}
 
 	private static final String OVER = " §7over leaving";
+	// same rule as the calculators hover, a title has none
+	public static final String WAITING = "§7Mine or skip: after you mine a shaft for " + Efficiency.RECORD_MILLIS / 60_000 + " minutes";
 
 	public String text() {
 		return switch (state) {

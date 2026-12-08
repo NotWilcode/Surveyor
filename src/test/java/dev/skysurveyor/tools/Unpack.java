@@ -58,6 +58,7 @@ public final class Unpack {
 			write(dir, "breaks.jsonl", joined(report, "others-breaks", "breaks", "from"), wrote);
 			write(dir, "config.json", report.parts().get("config"), wrote);
 			write(dir, "hud.json", report.parts().get("hud"), wrote);
+			write(dir, "excluded.json", report.parts().get("excluded"), wrote);
 		}
 		Prices prices = prices(report);
 		if (!Files.exists(dir.resolve("prices.json"))) write(dir, "prices.json", GSON.toJson(prices.book()), wrote);

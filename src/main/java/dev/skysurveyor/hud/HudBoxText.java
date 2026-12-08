@@ -240,7 +240,7 @@ public final class HudBoxText {
 		// same as the old blank fps line
 		if (hudValue == HudValue.GAP) return "§" + box.labelColor + (box.labelBold ? "§l" : "");
 		// off = no line, a box w/ none takes no room (nick, 2026-11-22)
-		if (hudValue.consumable() != null && !example && data.get(hudValue, null) == null) return null;
+		if (hudValue.hidesWhenOff() && !example && data.get(hudValue, null) == null) return null;
 		if (line.advancedMode()) {
 			HudExpr.Values values = values(data, example);
 			Map<String, String> colors = HudRules.colors(HudRules.parse(line.advancedRules()), values);

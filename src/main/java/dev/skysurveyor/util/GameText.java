@@ -36,13 +36,19 @@ public final class GameText {
 	}
 
 	public static List<String> tabListLines(Minecraft client) {
+		return tabListEntries(client).stream().map(info -> tabListLine(client, info)).toList();
+	}
+
+	public static List<PlayerInfo> tabListEntries(Minecraft client) {
 		ClientPacketListener connection = client.getConnection();
 		if (connection == null) return List.of();
-		var tabOverlay = client.gui.hud.getTabList();
 		return connection.getListedOnlinePlayers().stream()
 				.sorted(Comparator.comparing((PlayerInfo info) -> info.getTeam() == null ? "" : info.getTeam().getName())
 						.thenComparing(info -> info.getProfile().name(), String.CASE_INSENSITIVE_ORDER))
-				.map(info -> TextUtil.toLegacy(tabOverlay.getNameForDisplay(info)))
 				.toList();
+	}
+
+	public static String tabListLine(Minecraft client, PlayerInfo info) {
+		return TextUtil.toLegacy(client.gui.hud.getTabList().getNameForDisplay(info));
 	}
 }

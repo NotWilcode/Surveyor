@@ -17,6 +17,8 @@ public final class HudRenderer {
 	// vanilla tooltip sprites overhang the text by 12px
 	static final int FRAME_OVERHANG = 12;
 	private static final String HINT = "§7(/sv hud)";
+	// client thread
+	private static HudLook look = HudLook.NONE;
 
 	public record Bounds(int x, int y, int width, int height) {
 		public boolean contains(double px, double py) {
@@ -36,8 +38,9 @@ public final class HudRenderer {
 
 	// unscaled, w/ padding + hint
 	// rim here so bounds + draw use the same one after a pack reload
+	// looked = the look draws the background
 	public record Measured(List<HudRow> rows, int[] textWidths, int[] rightWidths, int width, int height, float hintScale,
-			int hintWidth, FrameRim.Rim rim) {
+			int hintWidth, FrameRim.Rim rim, boolean looked) {
 	}
 
 	private HudRenderer() {
@@ -60,7 +63,9 @@ public final class HudRenderer {
 			width = Math.max(width, text);
 		}
 		int height = HudRow.height(rows, font.lineHeight, LINE_GAP) + 2 * PADDING + hintHeight(font, box, hintScale);
-		return new Measured(rows, textWidths, rightWidths, width + 2 * PADDING, height, hintScale, hintWidth, rim(box));
+		int[] room = look.room(box);
+		FrameRim.Rim rim = room == null ? rim(box) : new FrameRim.Rim(room[0], room[1], room[2], room[3]);
+		return new Measured(rows, textWidths, rightWidths, width + 2 * PADDING, height, hintScale, hintWidth, rim, room != null);
 	}
 
 	public static Bounds bounds(Font font, Box box, List<HudRow> rows, int screenWidth, int screenHeight) {
@@ -96,7 +101,7 @@ public final class HudRenderer {
 		graphics.pose().scale(box.scale, box.scale);
 		FrameRim.Rim rim = measured.rim();
 		graphics.pose().translate(rim.left(), rim.top());
-		switch (box.background) {
+		if (!measured.looked()) switch (box.background) {
 			case DARK -> graphics.fill(0, 0, width, height, DARK);
 			case FRAME -> drawFrame(graphics, width, height, -1);
 			case NONE -> {
@@ -131,6 +136,19 @@ public final class HudRenderer {
 			graphics.pose().popMatrix();
 		}
 		graphics.pose().popMatrix();
+	}
+
+	public static void look(HudLook value) {
+		look = value == null ? HudLook.NONE : value;
+	}
+
+	public static HudLook look() {
+		return look;
+	}
+
+	// looked boxes of a frame, for HudLook.paint
+	public static HudLook.Drawn drawn(Box box, Measured measured, Bounds bounds) {
+		return new HudLook.Drawn(box, bounds, measured.width() + measured.rim().width(), measured.height() + measured.rim().height());
 	}
 
 	private static float alignX(HudLayout.Align align, int room, float width) {

@@ -5,7 +5,6 @@ import java.util.function.Supplier;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gizmos.GizmoStyle;
 import net.minecraft.gizmos.Gizmos;
 import net.minecraft.gizmos.TextGizmo;
@@ -16,6 +15,7 @@ import dev.skysurveyor.data.FossilSpots;
 import dev.skysurveyor.data.FossilSpots.Spot;
 import dev.skysurveyor.detection.Shaft;
 import dev.skysurveyor.detection.ShaftTracker;
+import dev.skysurveyor.mining.BlockWatch;
 import dev.skysurveyor.settings.WaypointSettings;
 
 // through walls ok: fixed spots only (nicks exception)
@@ -44,7 +44,7 @@ public final class FossilWaypointRenderer {
 		if (level == null || !settings.get().isFossil() || ticks++ % CHECK_TICKS != 0) return;
 		Shaft now = shaft.get();
 		mined.update(now, FossilWaypoint.spot(now, FossilSpots.defaults()), (x, y, z) -> ShaftTracker.FOSSIL_BLOCKS
-				.contains(BuiltInRegistries.BLOCK.getKey(level.getBlockState(pos.set(x, y, z)).getBlock()).getPath()));
+				.contains(BlockWatch.id(level.getBlockState(pos.set(x, y, z)).getBlock())));
 	}
 
 	// BEFORE_GIZMOS, inside vanillas frame collector

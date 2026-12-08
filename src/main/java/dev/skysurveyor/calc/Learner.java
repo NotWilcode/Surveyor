@@ -398,7 +398,7 @@ public final class Learner {
 	// a saved break covers last mining or exit till the next block, so a gap w/ one says nothing
 	private static boolean paused(SessionSummary session, long from, long to) {
 		for (BreakEntry pause : session.breaks()) {
-			// a spawn or /sv pause covers only part of it
+			// a spawn or /sv session pause covers only part of it
 			if (!pause.paused() && pause.from() < to && pause.to() > from) return true;
 		}
 		return false;
@@ -500,12 +500,8 @@ public final class Learner {
 		return new Tracked(Stats.median(found), mined.size(), "shafts");
 	}
 
-	// as mined: fine = flawed the sacks compacted, 80 each (report FXN6, 15 of 15 shafts)
-	// rough compacted to flawed not undone, no log w/ it yet
 	static double flawedShare(GemYield gems) {
-		double rough = gems.rough() + gems.tailRough();
-		double flawed = gems.flawed() + gems.tailFlawed() + gems.fine() * (double) GemYield.RECIPE;
-		return rough + flawed <= 0 ? 0 : flawed / (rough + flawed);
+		return gems.flawedShare();
 	}
 
 	// glossy, scrap, fossil + others per min inside. no crystals (crystal shafts only)

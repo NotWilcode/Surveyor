@@ -1,0 +1,49 @@
+package dev.skysurveyor.money;
+
+import dev.skysurveyor.journal.JournalStats;
+
+// what a span is worth (Docs/session-money-design.md). 2 add up, so a day = its sessions
+// shafts = nets of the ones in the money, null = none has a value. outside null = none or no prices
+// inside = the unsaved shaft ur in, live only
+// counted = shafts in the money, valued = those w/ a value, excluded = left out
+// rateMillis = w/o breaks + pauses, moneyMillis = w/o excluded time inside too
+public record Worth(Double shafts, Double outside, Double inside, int counted, int valued, int excluded, long rateMillis,
+		long moneyMillis) {
+	public static final Worth NONE = new Worth(null, null, null, 0, 0, 0, 0, 0);
+
+	public Double coins() {
+		return MoneyStats.plus(MoneyStats.plus(shafts, outside), inside);
+	}
+
+	// null under JournalStats.MIN_RATE_MILLIS
+	public Double perHour() {
+		Double coins = coins();
+		return coins == null ? null : JournalStats.perHour(coins, moneyMillis);
+	}
+
+	// nothing outside is excluded, so its time stays
+	public Double outsidePerHour() {
+		return outside == null ? null : JournalStats.perHour(outside, rateMillis);
+	}
+
+	// shaft coins over shafts in the money w/ a value, the one per shaft rule
+	public Double perShaft() {
+		return perShaft(shafts, valued);
+	}
+
+	// breakdown too
+	static Double perShaft(Double shafts, int valued) {
+		return shafts == null || valued == 0 ? null : shafts / valued;
+	}
+
+	// excluded time inside taken off coins / h
+	public long excludedMillis() {
+		return rateMillis - moneyMillis;
+	}
+
+	public Worth plus(Worth other) {
+		return new Worth(MoneyStats.plus(shafts, other.shafts), MoneyStats.plus(outside, other.outside), MoneyStats.plus(inside, other.inside),
+				counted + other.counted, valued + other.valued, excluded + other.excluded, rateMillis + other.rateMillis,
+				moneyMillis + other.moneyMillis);
+	}
+}

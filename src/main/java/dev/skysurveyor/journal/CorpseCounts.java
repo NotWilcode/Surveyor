@@ -1,9 +1,11 @@
 package dev.skysurveyor.journal;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+import dev.skysurveyor.data.CorpseType;
 import dev.skysurveyor.detection.Corpse;
 import dev.skysurveyor.detection.CorpseLoot;
 import dev.skysurveyor.detection.Shaft;
@@ -41,6 +43,21 @@ public final class CorpseCounts {
 		return result;
 	}
 
+	// per shaft counts added up, type order
+	public static Map<String, CorpseCount> of(List<JournalEntry> entries) {
+		Map<String, int[]> sums = new LinkedHashMap<>();
+		for (JournalEntry entry : entries) {
+			of(entry).forEach((type, count) -> {
+				int[] sum = sums.computeIfAbsent(type, t -> new int[2]);
+				sum[0] += count.looted();
+				sum[1] += count.total();
+			});
+		}
+		Map<String, CorpseCount> result = new LinkedHashMap<>();
+		for (String type : JournalStats.ordered(sums.keySet())) result.put(type, new CorpseCount(sums.get(type)[0], sums.get(type)[1]));
+		return result;
+	}
+
 	// w/o building every type
 	public static int looted(JournalEntry entry, String type) {
 		int tab = 0;
@@ -60,5 +77,19 @@ public final class CorpseCounts {
 
 	public static int total(Map<String, CorpseCount> counts) {
 		return counts.values().stream().mapToInt(CorpseCount::total).sum();
+	}
+
+	// "1/2 L", journal column + hud line. dark grey till one is looted
+	public record Part(char color, String text) {
+	}
+
+	public static List<Part> parts(Map<String, CorpseCount> counts) {
+		List<Part> parts = new ArrayList<>();
+		for (Map.Entry<String, CorpseCount> e : counts.entrySet()) {
+			CorpseCount count = e.getValue();
+			char color = count.looted() > 0 ? CorpseType.color(e.getKey()).charAt(1) : '8';
+			parts.add(new Part(color, count.looted() + "/" + count.total() + " " + e.getKey().charAt(0)));
+		}
+		return parts;
 	}
 }

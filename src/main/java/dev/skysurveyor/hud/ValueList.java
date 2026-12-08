@@ -28,9 +28,7 @@ import static dev.skysurveyor.hud.EditorParts.MENU_SWATCH;
 import static dev.skysurveyor.hud.EditorParts.PANEL;
 import static dev.skysurveyor.hud.EditorParts.RANGE_TEXT;
 import static dev.skysurveyor.hud.EditorParts.section;
-import static dev.skysurveyor.hud.EditorParts.spacer;
 import static dev.skysurveyor.screen.ScreenParts.label;
-import static dev.skysurveyor.screen.ScreenParts.strip;
 
 final class ValueList {
 	// display choice
@@ -71,8 +69,6 @@ final class ValueList {
 		panel.mouseDown().subscribe((click, doubled) -> true);
 		FlowLayout head = UIContainers.horizontalFlow(Sizing.fill(100), Sizing.content());
 		head.child(label("§fValues"));
-		head.child(spacer());
-		head.child(label("§8click to type"));
 		panel.child(head);
 
 		FlowLayout keys = UIContainers.ltrTextFlow(Sizing.fill(100), Sizing.content());
@@ -146,7 +142,7 @@ final class ValueList {
 	}
 
 	private String now(HudValue value, HudValue.Range range, String target) {
-		return strip(HudBoxText.paint(HudBoxText.text(value, range, target, 0, screen.data(), true), "7", ""));
+		return QuickValues.now(value, range, target, screen.data(), true);
 	}
 
 	private void fill() {
@@ -163,11 +159,8 @@ final class ValueList {
 			content.child(section(group.displayName()));
 			for (HudValue value : shown) {
 				HoverRow row = new HoverRow();
-				String nowText = screen.clip("§8" + now(value, value.defaultRange(), null), inner / 3);
-				row.child(label(screen.clip("§f{" + value.tag() + "}", inner - screen.getFont().width(nowText) - 4)));
-				row.child(spacer());
-				row.child(label(nowText));
-				screen.tip(row, "§f" + value.displayName() + "\n§7" + value.description() + "\n§eClick to type {" + value.tag() + "}");
+				QuickValues.row(row, screen.getFont(), "§f{" + value.tag() + "}", "§8" + now(value, value.defaultRange(), null), inner);
+				screen.tip(row, QuickValues.tip(value, "{" + value.tag() + "}", false));
 				row.mouseDown().subscribe((click, doubled) -> {
 					page.typeValue(value.tag());
 					return true;

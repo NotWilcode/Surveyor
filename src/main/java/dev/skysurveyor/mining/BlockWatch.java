@@ -198,7 +198,8 @@ public final class BlockWatch {
 		return blocks;
 	}
 
-	private static String id(Block block) {
+	// id w/o namespace
+	public static String id(Block block) {
 		return BuiltInRegistries.BLOCK.getKey(block).getPath();
 	}
 }

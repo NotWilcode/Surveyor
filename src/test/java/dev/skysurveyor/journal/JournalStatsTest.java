@@ -14,6 +14,9 @@ import dev.skysurveyor.detection.Corpse;
 import dev.skysurveyor.detection.CorpseLoot;
 import dev.skysurveyor.detection.ItemCount;
 import dev.skysurveyor.detection.TextPatterns;
+import dev.skysurveyor.money.Excluded;
+import dev.skysurveyor.money.SessionMoney;
+import dev.skysurveyor.money.Valuer;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -37,6 +40,30 @@ class JournalStatsTest {
 		// 17:16:29 first hit to ONYX_1 exit (17:34:51 + 12.6 s)
 		assertEquals(18 * 60 + 34, session.lengthMillis() / 1000);
 		assertEquals(19.4, session.shaftsPerHour(), 0.05);
+	}
+
+	// card numbers since 0.28.5-panel.4
+	@Test
+	void cardSumsOfTheRealSession() throws Exception {
+		JournalStats.SessionSummary session = JournalStats.sessions(realJournal()).getFirst();
+		// PERI_1 spawned in 8.889 s
+		assertEquals(8_889L, session.fastestSearchMillis());
+		// 6,709+6,519+16,695+25,831+7,377+12,550
+		assertEquals(75_681, session.insideMillis());
+		assertEquals(0, session.pristineProcs());
+		// 0.2.0 saved no mining
+		assertEquals(0, session.minedShafts());
+	}
+
+	@Test
+	void cardSumsSkipWhatWasntTimed() {
+		JournalEntry timed = EntryBuilder.entry().searchMillis(40_000L).durationMillis(5_000).pristineProcs(3).build();
+		JournalEntry untimed = EntryBuilder.entry().searchMillis(null).durationMillis(7_000).pristineProcs(4).build();
+		JournalStats.SessionSummary session = JournalStats.sessions(List.of(timed, untimed)).getFirst();
+		assertEquals(40_000L, session.fastestSearchMillis());
+		assertEquals(12_000, session.insideMillis());
+		assertEquals(7, session.pristineProcs());
+		assertNull(JournalStats.sessions(List.of(untimed)).getFirst().fastestSearchMillis());
 	}
 
 	@Test
@@ -147,7 +174,7 @@ class JournalStatsTest {
 	}
 
 	private static PersonalBests.Result best(String stat, List<JournalEntry> entries) {
-		return PersonalBests.best(new PersonalBests.Def(stat, null, null, null), entries, JournalStats.sessions(entries), e -> null);
+		return PersonalBests.best(new PersonalBests.Def(stat, null, null, null), entries, JournalStats.sessions(entries), new SessionMoney(Valuer.ofNets(e -> null, m -> null), Excluded.NONE));
 	}
 
 	private static JournalEntry entry(long session, long entered, String id, Long search, long exitPowder, List<Corpse> corpses) {

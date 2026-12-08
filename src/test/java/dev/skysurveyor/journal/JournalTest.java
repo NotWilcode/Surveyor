@@ -14,11 +14,13 @@ import org.junit.jupiter.api.io.TempDir;
 
 import dev.skysurveyor.detection.Corpse;
 import dev.skysurveyor.detection.RecordingReplay;
+import dev.skysurveyor.detection.RecordingReplay.Feed;
 import dev.skysurveyor.detection.ShaftEvent;
 import dev.skysurveyor.detection.ShaftTracker;
 import dev.skysurveyor.detection.TextPatterns;
 import dev.skysurveyor.settings.MoneySettings;
 import dev.skysurveyor.util.Format;
+import dev.skysurveyor.util.Guard;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -355,18 +357,14 @@ class JournalTest {
 	void recording4SpawnTimes() throws IOException {
 		Path recording = RecordingReplay.RECORDINGS.resolve("2026-11-11_17-16-21.jsonl");
 		assumeTrue(Files.exists(recording), "Recording not available: " + recording);
-		ShaftTracker replayTracker = new ShaftTracker(TextPatterns.defaults(), event -> journal.onEvent(event, now));
-		inMines = false;
-		for (JsonObject record : RecordingReplay.read(recording)) {
-			now = record.get("t").getAsLong();
-			inMines = replayTracker.inMiningArea();
-			RecordingReplay.feed(record, replayTracker, journal::onBlockHit);
-			if (record.get("type").getAsString().equals("world_change")) journal.onWorldChange(now);
-		}
+		long errors = Guard.errorCount();
+		List<JsonObject> records = RecordingReplay.read(recording);
+		List<JournalEntry> replayed = Feed.of(records).all(records).entries();
+		assertEquals(errors, Guard.errorCount());
 
 		assertEquals(List.of("PERI_1", "JADE_1", "AMET_1", "TITA_1", "AQUA_C", "ONYX_1"),
-				entries.stream().map(JournalEntry::shaftId).toList());
-		List<Long> seconds = entries.stream().map(entry -> Math.round(entry.searchMillis() / 1000.0)).toList();
+				replayed.stream().map(JournalEntry::shaftId).toList());
+		List<Long> seconds = replayed.stream().map(entry -> Math.round(entry.searchMillis() / 1000.0)).toList();
 		assertEquals(List.of(10L, 56L, 38L, 157L, 84L, 164L), seconds);
 	}
 

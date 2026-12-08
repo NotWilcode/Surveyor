@@ -3,8 +3,10 @@ package dev.skysurveyor.screen;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 
 import dev.skysurveyor.data.ShaftNames;
+import dev.skysurveyor.detection.Shaft;
 import dev.skysurveyor.journal.CorpseCounts;
 import dev.skysurveyor.journal.JournalEntry;
 import dev.skysurveyor.journal.JournalStats;
@@ -32,7 +34,7 @@ final class TableColumns {
 		}
 	}
 
-	// width 0 = measured
+	// width 0 = measured. every column there is, JournalLayout picks. keys saved, never rename
 	static final List<Column> SHAFTS = List.of(
 			new Column("number", "#", 14, false, 5), new Column("shaft", "Shaft", 44, false, 0),
 			new Column("time", "Entered", 0, false, 3), new Column("spawn", "Spawn", 66, false, 1),
@@ -40,7 +42,11 @@ final class TableColumns {
 			// 1,000 on most rows, goes before inside (nick 12-03)
 			new Column("powder", "Powder", 44, true, 4), new Column("mined", "Mined", 40, true, 0),
 			new Column("eff", "Eff.", 0, true, 6), new Column("coins", "Coins", 0, true, 0),
-			new Column("campfire", "Campfire", 0, false, 7));
+			// added ones, drop by place not dropOrder
+			new Column("campfire", "Campfire", 0, false, 0), new Column("exit", "Exit", 0, false, 0),
+			new Column("mayhem", "Mayhem", 0, false, 0), new Column("cold", "Cold", 0, true, 0),
+			new Column("pristine", "Pristine", 0, true, 0), new Column("scrap", "Scrap", 0, true, 0),
+			new Column("blocks", "Blocks", 0, true, 0), new Column("boost", "In boost", 0, true, 0));
 
 	// by day: no start column
 	static final List<Column> SESSIONS = List.of(
@@ -48,29 +54,72 @@ final class TableColumns {
 			new Column("length", "Length", 44, true, 4), new Column("shafts", "Shafts", 36, true, 0),
 			new Column("spawn", "Avg spawn", 78, false, 0), new Column("rate", "Shafts / h", 0, true, 3),
 			new Column("powder", "Powder", 58, true, 0), new Column("lapis", "Lapis", 36, true, 6),
-			new Column("coins", "Coins", 0, true, 0), new Column("coinRate", "Coins / h", 0, true, 2));
+			new Column("coins", "Coins", 0, true, 0), new Column("coinRate", "Coins / h", 0, true, 2),
+			// added ones
+			new Column("mined", "Mined", 0, true, 0), new Column("perShaft", "Coins / shaft", 0, true, 0));
+
+	// display choice, the buffs in nicks journal (12-08). others show in full
+	private static final Map<String, String> MAYHEM = Map.of("Mining Fortune", "Fortune", "Suspicious Scrap chance", "Scrap",
+			"Cold Resistance", "Cold Res.", "Pickaxe Ability cooldown", "Cooldown", "Mining Speed", "Speed");
+	static final String NONE = "§8-";
+
+	// need = every picked column, dropped = keys that got no room
+	record Fit(List<Column> columns, List<String> dropped, int need, int available) {
+		boolean full() {
+			return need > available;
+		}
+	}
 
 	private TableColumns() {
 	}
 
-	static List<Column> fit(List<Column> columns, int available, int gap) {
+	static List<String> keys(List<Column> columns) {
+		return columns.stream().map(Column::key).toList();
+	}
+
+	// the layouts columns in its order. ids we dont know skipped, none left = defaults
+	static List<Column> picked(List<Column> catalogue, List<String> ids, List<String> defaults) {
+		List<String> keys = keys(catalogue);
+		// defaults come back unchecked
+		return LayoutEdit.shown(ids, keys, defaults).stream().filter(keys::contains).distinct().map(id -> catalogue.get(keys.indexOf(id))).toList();
+	}
+
+	// eff always did, added ones too. all "-" = no room taken
+	static boolean leavesWhenEmpty(String key, List<String> defaults) {
+		return key.equals("eff") || !defaults.contains(key);
+	}
+
+	// added ones go first, rightmost first. then nicks drop order
+	static Fit fitAll(List<Column> columns, List<String> defaults, int available, int gap) {
 		List<Column> visible = new ArrayList<>(columns);
-		while (visible.stream().mapToInt(Column::width).sum() + gap * (visible.size() - 1) > available) {
-			Column drop = visible.stream().filter(c -> c.dropOrder() > 0)
-					.max(Comparator.comparingInt(Column::dropOrder)).orElse(null);
+		int need = needed(visible, gap);
+		List<String> dropped = new ArrayList<>();
+		while (needed(visible, gap) > available) {
+			Column drop = null;
+			for (Column c : visible) {
+				if (!defaults.contains(c.key())) drop = c;
+			}
+			if (drop == null) {
+				drop = visible.stream().filter(c -> c.dropOrder() > 0).max(Comparator.comparingInt(Column::dropOrder)).orElse(null);
+			}
 			if (drop == null) break;
 			visible.remove(drop);
+			dropped.add(drop.key());
 		}
 		// up to 2x each
-		int spare = available - visible.stream().mapToInt(Column::width).sum() - gap * (visible.size() - 1);
+		int spare = available - needed(visible, gap);
 		int base = visible.stream().filter(c -> !c.tight()).mapToInt(Column::width).sum();
-		if (spare <= 0 || base <= 0) return visible;
+		if (spare <= 0 || base <= 0) return new Fit(visible, dropped, need, available);
 		List<Column> spread = new ArrayList<>();
 		for (Column c : visible) {
 			int extra = c.tight() ? 0 : Math.min(c.width(), spare * c.width() / base);
 			spread.add(new Column(c.key(), c.title(), c.width(), c.right(), c.dropOrder(), c.tight(), extra));
 		}
-		return spread;
+		return new Fit(spread, dropped, need, available);
+	}
+
+	static int needed(List<Column> columns, int gap) {
+		return columns.stream().mapToInt(Column::width).sum() + gap * Math.max(0, columns.size() - 1);
 	}
 
 	// never below fixed, wider fonts grow it
@@ -91,7 +140,7 @@ final class TableColumns {
 
 	// names a-z, spawn fastest, rest biggest first
 	static boolean ascending(String key, boolean flipped) {
-		boolean first = key.equals("shaft") || key.equals("spawn");
+		boolean first = key.equals("shaft") || key.equals("spawn") || key.equals("exit") || key.equals("mayhem");
 		return first != flipped;
 	}
 
@@ -138,7 +187,14 @@ final class TableColumns {
 					: entry.metal() != null ? entry.metal().in(metalTier) : null;
 			case "coins" -> coins;
 			case "eff" -> Efficiency.shown(entry.mining());
-			case "campfire" -> campfires(entry);
+			case "campfire" -> campfires(entry) == 0 ? null : campfires(entry);
+			case "exit" -> exit(entry).substring(2);
+			case "mayhem" -> entry.mayhemBuffs().isEmpty() ? null : mayhem(entry).substring(2);
+			case "cold" -> entry.coldAtExit();
+			case "pristine" -> entry.pristineProcs() == 0 ? null : entry.pristineProcs();
+			case "scrap" -> entry.scrapFound() == 0 ? null : entry.scrapFound();
+			case "blocks" -> mined(entry) ? entry.mining().blocks() : null;
+			case "boost" -> boostShare(entry);
 			default -> index;
 		};
 	}
@@ -152,5 +208,52 @@ final class TableColumns {
 	// placed or used, whichever saw more
 	static int campfires(JournalEntry entry) {
 		return Math.max(entry.campfiresAt().size(), entry.campfireColds() == null ? 0 : entry.campfireColds().size());
+	}
+
+	static String exit(JournalEntry entry) {
+		Shaft.ExitReason exit = entry.exitReason();
+		if (exit == null) return "§8?";
+		return switch (exit) {
+			case BYE -> "§7Left";
+			case WARP -> "§7Warped";
+			case DEATH -> "§bFroze";
+			default -> "§8?";
+		};
+	}
+
+	static String mayhem(JournalEntry entry) {
+		if (entry.mayhemBuffs().isEmpty()) return NONE;
+		return "§e" + String.join(", ", entry.mayhemBuffs().stream().map(buff -> MAYHEM.getOrDefault(buff, buff)).toList());
+	}
+
+	static String cold(JournalEntry entry) {
+		return entry.coldAtExit() == null ? NONE : "§b" + entry.coldAtExit();
+	}
+
+	static String pristine(JournalEntry entry) {
+		return entry.pristineProcs() == 0 ? NONE : "§d" + Format.number(entry.pristineProcs());
+	}
+
+	static String scrap(JournalEntry entry) {
+		return entry.scrapFound() == 0 ? NONE : "§f" + entry.scrapFound();
+	}
+
+	private static boolean mined(JournalEntry entry) {
+		return entry.mining() != null && entry.mining().blocks() > 0;
+	}
+
+	static String blocks(JournalEntry entry) {
+		return mined(entry) ? "§f" + Format.number(entry.mining().blocks()) : NONE;
+	}
+
+	// null before 0.27.0-alpha.3
+	static Double boostShare(JournalEntry entry) {
+		if (!mined(entry) || entry.mining().boostBlocks() == null) return null;
+		return entry.mining().boostBlocks() / (double) entry.mining().blocks();
+	}
+
+	static String boost(JournalEntry entry) {
+		Double share = boostShare(entry);
+		return share == null ? NONE : "§f" + Format.percent(share);
 	}
 }

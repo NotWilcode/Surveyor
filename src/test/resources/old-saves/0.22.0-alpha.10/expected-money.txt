@@ -1,0 +1,62 @@
+# nothing excluded
+session 1794164419171 shafts=2 excluded=0 valued=2 shaftCoins=-1470618.5 outside=- coins=-1470618.5 rateMillis=1202440 moneyMillis=1202440 perHour=-4402903.0 outsidePerHour=- perShaft=-735309.3 hudPerShaft=-735309.3 tax=12841.4
+session 1794174082851 shafts=15 excluded=0 valued=15 shaftCoins=17902733.7 outside=- coins=17902733.7 rateMillis=1828461 moneyMillis=1828461 perHour=35248135.7 outsidePerHour=- perShaft=1193515.6 hudPerShaft=1193515.6 tax=203697.3
+session 1794402836958 shafts=2 excluded=0 valued=2 shaftCoins=1267006.6 outside=- coins=1267006.6 rateMillis=176517 moneyMillis=176517 perHour=- outsidePerHour=- perShaft=633503.3 hudPerShaft=633503.3 tax=14416.0
+day 2026-11-08 sessions=2 coins=16432115.2 moneyMillis=3030901 perHour=19517501.5
+day 2026-11-11 sessions=1 coins=1267006.6 moneyMillis=176517 perHour=-
+range shaftCoins=17699121.8 outside=- coins=17699121.8 valued=19 moneyMillis=3207418 perHour=19865461.4 perShaft=931532.7 income=20298359.6 costs=-2599237.8 tax=230954.8
+part MINED 11329629.4
+part OTHER 454301.1
+part CORPSES 7545373.1
+part SCRAP 969056.0
+part CAMPFIRES -2599237.8
+type AQUA shafts=3 coins=1539519.5 best=1241334.7
+type JASP shafts=1 coins=-1718424.3 best=-1718424.3
+type PERI shafts=1 coins=313104.2 best=313104.2
+type JADE shafts=2 coins=12116394.5 best=12116394.5
+type TOPA shafts=4 coins=2574228.7 best=2179183.6
+type RUBY shafts=2 coins=530438.0 best=330611.8
+type SAPP shafts=1 coins=49454.5 best=49454.5
+type ONYX shafts=2 coins=1999576.6 best=1788197.8
+type TITA shafts=1 coins=67347.7 best=67347.7
+type LITT shafts=1 coins=201810.5 best=201810.5
+type OPAL shafts=1 coins=25671.9 best=25671.9
+corpse Lapis corpses=27 loot=7545373.1 keys=0.0
+mined shaftCoins=- valued=0
+hud allTime shaftCoins=17699121.8 outside=- coins=17699121.8 shafts=19 perShaft=931532.7
+pb shaft_coins value=12116394.5 shaft=1794175163684 session=-
+pb session_coins value=17902733.7 shaft=- session=1794174082851
+pb session_coin_rate value=35248135.7 shaft=- session=1794174082851
+pb shaft_coins_jasp value=-1718424.3 shaft=1794164635495 session=-
+pb session_coins_jasp value=-1718424.3 shaft=- session=1794164419171
+pb session_coin_rate_jasp value=- shaft=- session=-
+pb session_coins_lowest value=-1470618.5 shaft=- session=1794164419171
+# every 3rd shaft excluded
+session 1794164419171 shafts=2 excluded=1 valued=1 shaftCoins=-1718424.3 outside=- coins=-1718424.3 rateMillis=1202440 moneyMillis=1187824 perHour=-5208117.9 outsidePerHour=- perShaft=-1718424.3 hudPerShaft=-1718424.3 tax=10021.9
+session 1794174082851 shafts=15 excluded=5 valued=10 shaftCoins=17384294.8 outside=- coins=17384294.8 rateMillis=1828461 moneyMillis=1755277 perHour=35654464.4 outsidePerHour=- perShaft=1738429.5 hudPerShaft=1738429.5 tax=197798.6
+session 1794402836958 shafts=2 excluded=1 valued=1 shaftCoins=1241334.7 outside=- coins=1241334.7 rateMillis=176517 moneyMillis=163157 perHour=- outsidePerHour=- perShaft=1241334.7 hudPerShaft=1241334.7 tax=14123.9
+day 2026-11-08 sessions=2 coins=15665870.6 moneyMillis=2943101 perHour=19162486.8
+day 2026-11-11 sessions=1 coins=1241334.7 moneyMillis=163157 perHour=-
+range shaftCoins=16907205.3 outside=- coins=16907205.3 valued=12 moneyMillis=3106258 perHour=19594618.0 perShaft=1408933.8 income=19506443.1 costs=-2599237.8 tax=221944.4
+part MINED 11329629.4
+part OTHER 454301.1
+part CORPSES 6753456.6
+part SCRAP 969056.0
+part CAMPFIRES -2599237.8
+type JASP shafts=1 coins=-1718424.3 best=-1718424.3
+type PERI shafts=1 coins=313104.2 best=313104.2
+type TOPA shafts=4 coins=2574228.7 best=2179183.6
+type RUBY shafts=1 coins=330611.8 best=330611.8
+type ONYX shafts=2 coins=1999576.6 best=1788197.8
+type AQUA shafts=2 coins=1291713.8 best=1241334.7
+type JADE shafts=1 coins=12116394.5 best=12116394.5
+corpse Lapis corpses=20 loot=6753456.6 keys=0.0
+mined shaftCoins=- valued=0
+hud allTime shaftCoins=16907205.3 outside=- coins=16907205.3 shafts=12 perShaft=1408933.8
+pb shaft_coins value=12116394.5 shaft=1794175163684 session=-
+pb session_coins value=17384294.8 shaft=- session=1794174082851
+pb session_coin_rate value=35654464.4 shaft=- session=1794174082851
+pb shaft_coins_jasp value=-1718424.3 shaft=1794164635495 session=-
+pb session_coins_jasp value=-1718424.3 shaft=- session=1794164419171
+pb session_coin_rate_jasp value=- shaft=- session=-
+pb session_coins_lowest value=-1718424.3 shaft=- session=1794164419171

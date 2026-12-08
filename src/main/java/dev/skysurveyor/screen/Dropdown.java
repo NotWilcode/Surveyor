@@ -81,6 +81,14 @@ final class Dropdown {
 			root.child(shown);
 		}
 
+		// same one made again, f.e. after a pick that keeps it open
+		void refresh() {
+			if (key == null || root == null || shown == null) return;
+			root.removeChild(shown);
+			shown = list.get();
+			root.child(shown);
+		}
+
 		// false = wasnt open
 		boolean close() {
 			if (key == null) return false;

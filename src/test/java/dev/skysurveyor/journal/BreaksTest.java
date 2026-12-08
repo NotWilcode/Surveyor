@@ -11,13 +11,14 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import dev.skysurveyor.detection.RecordingReplay;
+import dev.skysurveyor.detection.RecordingReplay.Feed;
 import dev.skysurveyor.detection.ShaftEvent;
 import dev.skysurveyor.detection.ShaftEvent.PickaxeAbility;
 import dev.skysurveyor.detection.ShaftEvent.ShaftEntered;
 import dev.skysurveyor.detection.ShaftEvent.ShaftLeft;
-import dev.skysurveyor.detection.ShaftTracker;
 import dev.skysurveyor.detection.TextPatterns;
 import dev.skysurveyor.journal.JournalStats.SessionSummary;
+import dev.skysurveyor.util.Guard;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -214,33 +215,16 @@ class BreaksTest {
 	private static Replayed replay(int pauseAfter) throws IOException {
 		Path recording = RecordingReplay.RECORDINGS.resolve("2026-11-15_16-10-29.jsonl");
 		if (!Files.exists(recording)) return null;
-		List<JournalEntry> entries = new ArrayList<>();
-		List<MiningEntry> mining = new ArrayList<>();
-		List<BreakEntry> breaks = new ArrayList<>();
-		List<ShaftEvent> events = new ArrayList<>();
-		ShaftTracker tracker = new ShaftTracker(TextPatterns.defaults(), events::add);
-		Journal journal = new Journal(TextPatterns.defaults(), tracker::inMiningArea, entries::add);
-		OutsideMining outside = new OutsideMining(TextPatterns.defaults(), tracker::inMiningArea, journal::activeSession, mining::add);
-		Breaks replayed = new Breaks(tracker::inMiningArea, journal::activeSession, breaks::add);
+		long errors = Guard.errorCount();
+		Feed feed = new Feed(TextPatterns.defaults());
 		long offset = 0;
 		for (JsonObject record : RecordingReplay.read(recording)) {
-			if (offset == 0 && entries.size() == pauseAfter && RecordingReplay.type(record).equals("block_hit")) offset = 10 * MINUTE;
-			long now = RecordingReplay.time(record) + offset;
-			record.addProperty("t", now);
-			events.clear();
-			RecordingReplay.feed(record, tracker, t -> {
-				journal.onBlockHit(t);
-				outside.onBlockHit(t);
-				replayed.onBlockHit(t);
-			});
-			for (ShaftEvent event : events) {
-				journal.onEvent(event, now);
-				outside.onEvent(event, now);
-				replayed.onEvent(event, now);
-			}
-			if (RecordingReplay.type(record).equals("world_change")) outside.onWorldChange(now);
+			if (offset == 0 && feed.entries().size() == pauseAfter && RecordingReplay.type(record).equals("block_hit")) offset = 10 * MINUTE;
+			record.addProperty("t", RecordingReplay.time(record) + offset);
+			feed.accept(record);
 		}
-		return new Replayed(entries, mining, breaks);
+		assertEquals(errors, Guard.errorCount());
+		return new Replayed(feed.entries(), feed.mining(), feed.breaks());
 	}
 
 	private Double rate(SessionSummary session, long now) {

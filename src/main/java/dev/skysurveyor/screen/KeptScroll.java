@@ -75,6 +75,26 @@ final class KeptScroll extends ScrollContainer<FlowLayout> {
 		if (pinTop >= 0) applyPin();
 	}
 
+	// screen y into the shown part
+	double clampY(double mouseY) {
+		int top = y + padding.get().top();
+		int bottom = y + height - padding.get().bottom();
+		return bottom <= top ? mouseY : Math.clamp(mouseY, top, bottom - 1);
+	}
+
+	// mouse past an edge while picking, faster further out (display choice)
+	boolean nudge(double mouseY) {
+		int top = y + padding.get().top();
+		int bottom = y + height - padding.get().bottom();
+		double past = mouseY < top ? mouseY - top : mouseY > bottom ? mouseY - bottom : 0;
+		if (past == 0) return false;
+		double step = Math.copySign(Math.clamp(Math.abs(past), 4, 40), past);
+		double next = Math.clamp(scrollOffset + step, 0, maxScroll);
+		if (next == scrollOffset) return false;
+		offset(next);
+		return true;
+	}
+
 	private void applyPin() {
 		offset(Math.clamp(pinTop, 0, maxScroll));
 	}
