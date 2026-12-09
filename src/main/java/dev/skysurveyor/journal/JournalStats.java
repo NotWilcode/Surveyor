@@ -38,14 +38,22 @@ public final class JournalStats {
 	public record CorpseCount(int looted, int total) {
 	}
 
-	// mining empty before 0.24.0-alpha.11, breaks before 0.24.0-alpha.18
-	public record SessionSummary(long id, List<JournalEntry> entries, List<MiningEntry> mining, List<BreakEntry> breaks) {
+	// mining empty before 0.24.0-alpha.11, breaks before 0.24.0-alpha.18. breakAfter = the setting, per hour leaves out past it
+	public record SessionSummary(long id, List<JournalEntry> entries, List<MiningEntry> mining, List<BreakEntry> breaks, long breakAfter) {
+		public SessionSummary(long id, List<JournalEntry> entries, List<MiningEntry> mining, List<BreakEntry> breaks) {
+			this(id, entries, mining, breaks, Breaks.BREAK_MILLIS);
+		}
+
 		public SessionSummary(long id, List<JournalEntry> entries) {
 			this(id, entries, List.of(), List.of());
 		}
 
 		public SessionSummary withBreaks(List<BreakEntry> breaks) {
-			return new SessionSummary(id, entries, mining, breaks);
+			return withBreaks(breaks, breakAfter);
+		}
+
+		public SessionSummary withBreaks(List<BreakEntry> breaks, long breakAfter) {
+			return new SessionSummary(id, entries, mining, breaks, breakAfter);
 		}
 
 		public long start() {
@@ -69,7 +77,7 @@ public final class JournalStats {
 
 		// ended by now
 		public long breakMillis(long now) {
-			return Breaks.counted(breaks, start(), Math.max(end(), now));
+			return Breaks.counted(breaks, start(), Math.max(end(), now), breakAfter);
 		}
 
 		// every per hour rate divides by this
@@ -188,8 +196,13 @@ public final class JournalStats {
 		return sessions(entries, List.of(), List.of());
 	}
 
-	// no shaft = not shown, its mining + breaks neither
+	// default break after, tests + old callers
 	public static List<SessionSummary> sessions(List<JournalEntry> entries, List<MiningEntry> mining, List<BreakEntry> breaks) {
+		return sessions(entries, mining, breaks, Breaks.BREAK_MILLIS);
+	}
+
+	// no shaft = not shown, its mining + breaks neither
+	public static List<SessionSummary> sessions(List<JournalEntry> entries, List<MiningEntry> mining, List<BreakEntry> breaks, long breakAfter) {
 		Map<Long, List<JournalEntry>> bySession = new LinkedHashMap<>();
 		for (JournalEntry entry : entries) {
 			bySession.computeIfAbsent(entry.sessionId(), id -> new ArrayList<>()).add(entry);
@@ -198,7 +211,7 @@ public final class JournalStats {
 		Map<Long, List<BreakEntry>> paused = bySession(breaks, BreakEntry::sessionId, bySession.keySet());
 		List<SessionSummary> sessions = new ArrayList<>();
 		bySession.forEach((id, list) -> sessions.add(new SessionSummary(id, List.copyOf(list), List.copyOf(outside.getOrDefault(id, List.of())),
-				List.copyOf(paused.getOrDefault(id, List.of())))));
+				List.copyOf(paused.getOrDefault(id, List.of())), breakAfter)));
 		sessions.sort(Comparator.comparingLong(SessionSummary::start).reversed());
 		return sessions;
 	}
@@ -230,6 +243,11 @@ public final class JournalStats {
 		return new Campfires(placed, List.copyOf(colds));
 	}
 
+	// placed or used, whichever saw more
+	public static int campfireCount(JournalEntry entry) {
+		return Math.max(entry.campfiresAt().size(), entry.campfireColds() == null ? 0 : entry.campfireColds().size());
+	}
+
 	public static long powder(JournalEntry entry) {
 		return powder(entry.loots(), entry.exitPowder());
 	}
@@ -244,7 +262,11 @@ public final class JournalStats {
 
 	// timeMillis w/o breaks, avg rates divide by it
 	public static AllTime allTime(List<JournalEntry> entries, List<MiningEntry> mining, List<BreakEntry> breaks) {
-		List<SessionSummary> sessions = sessions(entries, mining, breaks);
+		return allTime(entries, mining, breaks, Breaks.BREAK_MILLIS);
+	}
+
+	public static AllTime allTime(List<JournalEntry> entries, List<MiningEntry> mining, List<BreakEntry> breaks, long breakAfter) {
+		List<SessionSummary> sessions = sessions(entries, mining, breaks, breakAfter);
 		List<SessionSummary> oldestFirst = new ArrayList<>(sessions);
 		oldestFirst.sort(Comparator.comparingLong(SessionSummary::start));
 

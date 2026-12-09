@@ -5,6 +5,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 import org.junit.jupiter.api.Test;
 
@@ -70,6 +71,26 @@ class EntryTitleTest {
 	}
 
 	@Test
+	void verdictArrivalRefreshesTitle() {
+		boolean[] ready = {false};
+		EntryTitle withVerdict = new EntryTitle(ShaftNames.defaults(), FossilSpots.defaults()::has,
+				shaft -> ready[0] ? "§cSkip" : null);
+		ShaftTracker live = new ShaftTracker(TextPatterns.defaults(), event -> withVerdict.onEvent(event, now));
+		live.onWorldChange(0);
+		at(0);
+		live.onScoreboard(now, SCOREBOARD);
+		withVerdict.text(now, 2.5);
+		at(1_000);
+		live.onTabList(now, TAB);
+		withVerdict.text(now, 2.5);
+		at(2_000);
+		ready[0] = true;
+		assertEquals("§cSkip", withVerdict.text(now, 2.5).lines().getLast());
+		assertNotNull(withVerdict.text(4_000, 2.5), "the new verdict gets its own display time");
+		assertNull(withVerdict.text(4_501, 2.5));
+	}
+
+	@Test
 	void staysAfterTheLastChangeThenIsDone() {
 		tracker.onWorldChange(0);
 		tracker.onScoreboard(0, SCOREBOARD);
@@ -106,9 +127,36 @@ class EntryTitleTest {
 		tracker.onScoreboard(0, List.of("§711/21/26 §8m113BD PERI_C"));
 		assertEquals("§2Peridot crystal", title.text(0, 5).title());
 		assertEquals(List.of(), title.text(0, 5).lines(), "no fossil in crystal shafts");
-		assertEquals("§f4 corpses: §93 Lapis§7, §7Tungsten", EntryTitle.corpses(List.of(new Corpse("Lapis", false),
+		assertEquals("§f4 corpses: §93 Lapis§7, §7Tungsten", corpseLine(List.of(new Corpse("Lapis", false),
 				new Corpse("Lapis", false), new Corpse("Tungsten", false), new Corpse("Lapis", true))));
-		assertEquals("§f1 corpse: §bVanguard", EntryTitle.corpses(List.of(new Corpse("Vanguard", false))));
+		assertEquals("§f1 corpse: §bVanguard", corpseLine(List.of(new Corpse("Vanguard", false))));
+	}
+
+	private static String corpseLine(List<Corpse> corpses) {
+		EntryShaft shaft = new EntryShaft("JADE", "2", corpses, Map.of(), List.of(), null, null, false, null);
+		return EntryTemplate.line("{corpse_list}", Map.of(), HudData.of(shaft, ShaftNames.defaults()));
+	}
+
+	// a client side chat line once the lines sat still 1 s, once per shaft
+	@Test
+	void chatOnceSettled() {
+		tracker.onWorldChange(0);
+		at(500);
+		tracker.onScoreboard(now, SCOREBOARD);
+		assertNull(title.chat(500), "1st look starts the clock");
+		assertNull(title.chat(1_400));
+		at(1_509);
+		tracker.onChat(now, MAYHEM, List.of());
+		assertNull(title.chat(1_509), "mayhem is news");
+		at(2_004);
+		tracker.onTabList(now, TAB);
+		assertNull(title.chat(2_004), "corpses are news");
+		assertNull(title.chat(2_900));
+		assertEquals("§b[Surveyor] §eTopaz 1§8, §f3 corpses: §9Lapis§7, §6Umber§7, §7Tungsten§8, §dFossil§8, §7Mayhem: §fMining Fortune",
+				title.chat(3_004));
+		assertNull(title.chat(4_000), "once");
+		tracker.onTabList(5_000, TAB_LOOTED);
+		assertNull(title.chat(7_000));
 	}
 
 	// every shaft in rec 11-15 gets its corpses + buff title

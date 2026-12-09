@@ -7,6 +7,8 @@
 # finder gets both
 spawn.found            ^WOW! You found a Glacite Mineshaft portal!$
 spawn.nearby           ^MINESHAFT! A Mineshaft portal spawned nearby!$
+# portal name stand, rec 11-21: "[MVP+] You's Mineshaft Portal", "Click to enter!" 0.4 under it. no rank = no brackets
+portal.stand           ^(?:\[[^\]]+\] )?(?<owner>[A-Za-z0-9_]{1,16})'s Mineshaft Portal$
 
 # f.e. "11/08/26 m113BD PERI_2"
 scoreboard.shaft_id    ^\d+/\d+/\d+ \S+ (?<id>(?<type>[A-Z]{4})_(?<variant>\w))$
@@ -29,6 +31,9 @@ mayhem                 ^MAYHEM! You received a (?:\p{Co} )?(?<buff>.+) buff from
 mayhem                 ^MAYHEM! Your (?<buff>.+) was buffed by your Mineshaft Mayhem perk!$
 mayhem                 ^MAYHEM! Your (?<buff>.+) was reduced from your Mineshaft Mayhem perk!$
 corpse.extra           ^MORE! You have spawned (?<count>\d+) additional Frozen Corpses?!$
+# shaft event banner, centred: FORTUNATE FREEZING, 2X POWDER, BETTER TOGETHER (20 shafts in the logs till 12-09)
+# mines events (GOBLIN RAID, BETTER TOGETHER) use it too, ShaftEventWatch tells them apart by time
+shaft.event            ^(?<name>[A-Z0-9][A-Z0-9 ']*[A-Z0-9]) STARTED!$
 cave_in                ^The mineshaft entrance has caved in\.\.\. it doesn't look like anyone else will be able to get in here\.$
 
 tab.corpses_header     ^Frozen Corpses:$

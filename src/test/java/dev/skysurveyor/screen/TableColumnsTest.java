@@ -21,24 +21,32 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 class TableColumnsTest {
 	private static final int GAP = 6;
 	private static final List<String> DEFAULTS = JournalLayout.SHAFTS;
-	// the default columns
-	private static final List<Column> EVEN = TableColumns.picked(TableColumns.SHAFTS, DEFAULTS, DEFAULTS).stream().map(c -> c.withWidth(10))
-			.toList();
+	// the default columns, all on the left
+	private static final List<Column> EVEN = TableColumns.picked(TableColumns.SHAFTS, DEFAULTS, DEFAULTS).stream()
+			.filter(c -> !TableColumns.free(c)).map(c -> c.withWidth(10)).toList();
 
 	private static List<Column> fit(List<Column> columns, int available) {
 		return TableColumns.fitAll(columns, DEFAULTS, available, GAP).columns();
 	}
 
 	private static List<Column> even(String... keys) {
-		return TableColumns.picked(TableColumns.SHAFTS, List.of(keys), DEFAULTS).stream().map(c -> c.withWidth(10)).toList();
+		return TableColumns.picked(TableColumns.SHAFTS, List.of(keys), DEFAULTS).stream().map(c -> TableColumns.free(c) ? c : c.withWidth(10))
+				.toList();
 	}
 
 	private static List<String> keys(List<Column> columns) {
 		return columns.stream().map(Column::key).toList();
 	}
 
+	// the free room takes none
 	private static int needed(List<Column> columns) {
-		return columns.stream().mapToInt(Column::width).sum() + GAP * (columns.size() - 1);
+		List<Column> real = columns.stream().filter(c -> !TableColumns.free(c)).toList();
+		return real.stream().mapToInt(Column::width).sum() + GAP * (real.size() - 1);
+	}
+
+	// columns w/o the free room
+	private static List<String> real(List<Column> columns) {
+		return keys(columns).stream().filter(key -> !key.equals("right")).toList();
 	}
 
 	@Test
@@ -125,14 +133,14 @@ class TableColumnsTest {
 		ids.add("mined");
 		ids.add("perShaft");
 		List<Column> picked = TableColumns.picked(TableColumns.SESSIONS, ids, JournalLayout.SESSIONS).stream()
-				.map(c -> c.width() == 0 ? c.withWidth(40) : c).toList();
-		int need = TableColumns.needed(picked, 6);
+				.map(c -> c.width() == 0 && !TableColumns.free(c) ? c.withWidth(40) : c).toList();
+		int need = needed(picked);
 		TableColumns.Fit all = TableColumns.fitAll(picked, JournalLayout.SESSIONS, need, 6);
 		assertEquals(List.of(), all.dropped());
 		// what the panel takes off the table while its open
 		TableColumns.Fit narrow = TableColumns.fitAll(picked, JournalLayout.SESSIONS, need - 60, 6);
 		assertEquals(Set.of("perShaft", "mined"), Set.copyOf(narrow.dropped()));
-		assertEquals(JournalLayout.SESSIONS, TableColumns.keys(narrow.columns()));
+		assertEquals(real(TableColumns.picked(TableColumns.SESSIONS, JournalLayout.SESSIONS, List.of())), real(narrow.columns()));
 	}
 
 	@Test
@@ -140,7 +148,8 @@ class TableColumnsTest {
 		assertEquals(JournalLayout.SHAFTS, keys(TableColumns.picked(TableColumns.SHAFTS, JournalLayout.SHAFTS, List.of())));
 		assertEquals(JournalLayout.SESSIONS, keys(TableColumns.picked(TableColumns.SESSIONS, JournalLayout.SESSIONS, List.of())));
 		// panel.1s tables
-		assertEquals(List.of("number", "shaft", "time", "spawn", "inside", "corpses", "powder", "mined", "eff", "coins"), JournalLayout.SHAFTS);
+		assertEquals(List.of("number", "shaft", "time", "spawn", "inside", "corpses", "powder", "mined", "eff", "right", "coins"),
+				JournalLayout.SHAFTS);
 	}
 
 	@Test
@@ -217,8 +226,8 @@ class TableColumnsTest {
 		// widths made up
 		// the default ten, the catalogue has added ones too
 		List<Column> even = TableColumns.picked(TableColumns.SESSIONS, JournalLayout.SESSIONS, JournalLayout.SESSIONS).stream()
-				.map(c -> c.withWidth(10)).toList();
-		List<String> dropped = new ArrayList<>(keys(even));
+				.map(c -> TableColumns.free(c) ? c : c.withWidth(10)).toList();
+		List<String> dropped = new ArrayList<>(real(even));
 		dropped.removeAll(keys(TableColumns.fitAll(even, JournalLayout.SESSIONS, needed(even) - 4 * (10 + GAP), GAP).columns()));
 		assertEquals(Set.of("lapis", "start", "length", "rate"), Set.copyOf(dropped));
 		assertEquals(List.of("date", "shafts", "spawn", "powder", "coins"), keys(TableColumns.fitAll(even, JournalLayout.SESSIONS, 0, GAP).columns()));
@@ -293,5 +302,60 @@ class TableColumnsTest {
 		assertEquals(0, TableColumns.campfires(entry().build()));
 		assertEquals(2, TableColumns.campfires(entry().campfiresAt(List.of(1L, 2L)).campfireColds(List.of(-50)).build()));
 		assertEquals(3, TableColumns.campfires(entry().campfiresAt(List.of(1L)).campfireColds(Arrays.asList(-50, null, -70)).build()));
+	}
+
+	// 0.30 sides, journal 0.30 design section 1
+	@Test
+	void pickedPutsTheFreeRoomAtTheMarker() {
+		assertEquals(List.of("shaft", "right", "coins"), keys(TableColumns.picked(TableColumns.SHAFTS, List.of("shaft", "right", "coins"), DEFAULTS)));
+		// saved before 0.30: all left, no free room
+		assertEquals(List.of("shaft", "coins"), keys(TableColumns.picked(TableColumns.SHAFTS, List.of("shaft", "coins"), DEFAULTS)));
+		assertEquals(List.of("shaft", "right", "coins"), keys(TableColumns.picked(TableColumns.SHAFTS, List.of("shaft", "later", "right", "coins"), DEFAULTS)));
+	}
+
+	@Test
+	void nothingOnTheRightIsTodaysLook() {
+		List<Column> columns = List.of(new Column("shaft", "Shaft", 40, false, 0), new Column("coins", "Coins", 20, true, 0));
+		List<Column> marked = List.of(columns.get(0), columns.get(1), TableColumns.FREE);
+		assertEquals(fit(columns, 1000), fit(marked, 1000));
+		assertEquals(fit(columns, 75), fit(marked, 75));
+	}
+
+	@Test
+	void sidesSpreadAQuarterAndLeaveTheRestFree() {
+		List<Column> columns = List.of(new Column("shaft", "Shaft", 40, false, 0), TableColumns.FREE, new Column("coins", "Coins", 20, true, 0));
+		List<Column> fitted = fit(columns, 1000);
+		assertEquals(List.of("shaft", "right", "coins"), keys(fitted));
+		assertEquals(List.of(10, 0, 5), fitted.stream().map(Column::extra).toList());
+		// everything adds up to the table: 40 + 10 + gap + free + gap + 20 + 5
+		assertEquals(1000 - 40 - 10 - 20 - 5 - 2 * GAP, fitted.get(1).width());
+	}
+
+	@Test
+	void freeRoomGoesFirst() {
+		List<Column> columns = List.of(new Column("shaft", "Shaft", 40, false, 0), TableColumns.FREE, new Column("coins", "Coins", 20, true, 0));
+		// 6 spare: all spread, no free room, sides touch
+		assertEquals(List.of("shaft", "coins"), keys(fit(columns, 40 + 20 + GAP + 6)));
+		// exactly what they need: no spread, no free room
+		List<Column> tight = fit(columns, 40 + 20 + GAP);
+		assertEquals(List.of(0, 0), tight.stream().map(Column::extra).toList());
+		// spread maxed (10 + 5), one gap more = a free room of 0
+		assertEquals(List.of("shaft", "right", "coins"), keys(fit(columns, 40 + 20 + GAP + 15 + GAP)));
+	}
+
+	@Test
+	void tooNarrowDropsInNicksOrderOnBothSides() {
+		List<Column> sided = even("number", "shaft", "time", "spawn", "inside", "corpses", "powder", "mined", "right", "eff", "coins");
+		List<String> shown = real(TableColumns.fitAll(sided, DEFAULTS, needed(sided) - 2 * (10 + GAP), GAP).columns());
+		assertEquals(List.of("shaft", "time", "spawn", "inside", "corpses", "powder", "mined", "coins"), shown);
+		assertEquals(List.of("shaft", "corpses", "mined", "coins"), keys(fit(sided, 0)));
+	}
+
+	@Test
+	void editingShowsTheFreeRoomWithNothingRight() {
+		List<Column> columns = List.of(new Column("shaft", "Shaft", 40, false, 0), new Column("coins", "Coins", 20, true, 0), TableColumns.FREE);
+		List<Column> fitted = TableColumns.fitAll(columns, DEFAULTS, 1000, GAP, true).columns();
+		assertEquals(List.of("shaft", "coins", "right"), keys(fitted));
+		assertEquals(List.of(10, 5, 1000 - 40 - 10 - 20 - 5 - 2 * GAP), fitted.stream().map(c -> TableColumns.free(c) ? c.width() : c.extra()).toList());
 	}
 }

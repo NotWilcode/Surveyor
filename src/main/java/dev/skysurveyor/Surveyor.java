@@ -39,6 +39,7 @@ import dev.skysurveyor.ability.LiveAbility;
 import dev.skysurveyor.badges.LiveBadges;
 import dev.skysurveyor.calc.Fiesta;
 import dev.skysurveyor.calc.LiveGuide;
+import dev.skysurveyor.corpse.LiveCorpses;
 import dev.skysurveyor.debug.ChatWatch;
 import dev.skysurveyor.debug.CrashPickup;
 import dev.skysurveyor.debug.DebugInfo;
@@ -51,6 +52,7 @@ import dev.skysurveyor.debug.PatternOverrides;
 import dev.skysurveyor.deployable.LiveDeployables;
 import dev.skysurveyor.detection.EventText;
 import dev.skysurveyor.detection.LiveTracker;
+import dev.skysurveyor.detection.ShaftEventWatch;
 import dev.skysurveyor.detection.TextPatterns;
 import dev.skysurveyor.effects.Consumable;
 import dev.skysurveyor.effects.LiveEffects;
@@ -69,7 +71,9 @@ import dev.skysurveyor.journal.Pauses;
 import dev.skysurveyor.looks.LiveLooks;
 import dev.skysurveyor.mining.BlockWatch;
 import dev.skysurveyor.mining.LivePityStall;
+import dev.skysurveyor.mining.LiveSwapDrill;
 import dev.skysurveyor.money.LiveMoney;
+import dev.skysurveyor.portal.LivePortal;
 import dev.skysurveyor.recorder.AutoRecorder;
 import dev.skysurveyor.recorder.MarkKey;
 import dev.skysurveyor.recorder.ShaftRecorder;
@@ -104,6 +108,8 @@ public class Surveyor implements ClientModInitializer {
 
 	public static final ShaftRecorder RECORDER = new ShaftRecorder();
 	public static final LiveTracker TRACKER = new LiveTracker();
+	// {event}, client thread
+	public static final ShaftEventWatch SHAFT_EVENTS = new ShaftEventWatch(TextPatterns.defaults());
 	public static final LiveSettings SETTINGS = new LiveSettings();
 	public static final LiveMoney MONEY = new LiveMoney(SETTINGS);
 	// hooks only, readers ask JOURNAL
@@ -119,7 +125,7 @@ public class Surveyor implements ClientModInitializer {
 			(file, why) -> Surveyor.EVENT_LOG.add(System.currentTimeMillis(), EventLog.Kind.ERROR, "Alert sound " + file + " didn't play: " + why));
 	// before ABILITY, static order
 	private static final AlertTitle ALERT_TITLE = new AlertTitle(() -> SETTINGS.get().titles());
-	public static final LiveAbility ABILITY = new LiveAbility(TRACKER, () -> SETTINGS.get().mining().isReadySound(), () -> SETTINGS.get().mining().isReadyTitle(),
+	public static final LiveAbility ABILITY = new LiveAbility(TRACKER, () -> SETTINGS.get().mining().isReadyAlert(),
 			() -> Surveyor.GUIDE.freezeIn(TRACKER.currentShaft(), System.currentTimeMillis()), () -> SETTINGS.get().mining().isHoldBoostAlert(), ALERT_TITLE,
 			RECORDER::onAbilityWidget);
 	public static final LiveHud HUD = new LiveHud(TRACKER, JOURNAL, MONEY, SETTINGS, EFFECTS::left, EFFECTS::tabMissing, ABILITY::view,
@@ -131,12 +137,17 @@ public class Surveyor implements ClientModInitializer {
 	public static final LivePityStall PITY_STALL = new LivePityStall(TRACKER, () -> SETTINGS.get().mining().isPityAlert(), ALERT_TITLE);
 	public static final LiveRanOut RAN_OUT = new LiveRanOut(EFFECTS, Surveyor::inMines, () -> SETTINGS.get().mining().isEffectAlert(),
 			ALERT_TITLE);
+	public static final LiveSwapDrill SWAP_DRILL = new LiveSwapDrill(() -> SETTINGS.get().mining().isSwapDrillAlert(),
+			() -> SETTINGS.get().mining().swapDrillCold(), ALERT_TITLE);
 	// name stands the client has, nothing drawn in the world
 	public static final LiveDeployables DEPLOYABLES = new LiveDeployables(TRACKER, () -> SETTINGS.get().mining().isDeployableAlert(),
 			ALERT_TITLE);
 	private static final EntryTitleOverlay ENTRY_TITLE = new EntryTitleOverlay(() -> SETTINGS.get().entryTitle());
 	private static final FossilWaypointRenderer FOSSIL_WAYPOINT = new FossilWaypointRenderer(TRACKER::currentShaft,
 			() -> SETTINGS.get().waypoints());
+	// portal stands the client has, drawn depth tested
+	public static final LivePortal PORTAL = new LivePortal(() -> SETTINGS.get().portal());
+	public static final LiveCorpses CORPSES = new LiveCorpses(TRACKER::currentShaft, () -> SETTINGS.get().waypoints());
 	public static final EventLog EVENT_LOG = new EventLog();
 	public static final LiveChecks CHECKS = new LiveChecks();
 	public static final LiveGear GEAR = new LiveGear();
@@ -245,6 +256,10 @@ public class Surveyor implements ClientModInitializer {
 				() -> LIVE_JOURNAL.onTick(inMines())));
 		// after effects, flask reads them
 		ClientTickEvents.END_CLIENT_TICK.register(client -> Guard.run("journal tick", () -> LIVE_JOURNAL.tick(atSpawn(client), flaskRunning())));
+		// after the journal, a new session waits for no tick
+		ClientTickEvents.END_CLIENT_TICK.register(client -> Guard.run("consumables tick",
+				() -> MONEY.tickConsumables(runningSession(System.currentTimeMillis()), c -> EFFECTS.left(c) != null)));
+		EFFECTS.onUsed(use -> Guard.run("consumable used", () -> MONEY.used(use.consumable(), use.at(), use.splash(), runningSession(use.at()))));
 		HudRenderer.look(LOOKS);
 		HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, Identifier.fromNamespaceAndPath(MOD_ID, "hud"),
 				(graphics, delta) -> Guard.run("hud render", () -> HUD.render(graphics, delta)));
@@ -257,6 +272,13 @@ public class Surveyor implements ClientModInitializer {
 		}));
 		ClientTickEvents.END_CLIENT_TICK.register(client -> Guard.run("fossil waypoint tick", () -> FOSSIL_WAYPOINT.tick(client)));
 		LevelRenderEvents.BEFORE_GIZMOS.register(context -> Guard.run("fossil waypoint", FOSSIL_WAYPOINT::render));
+		ClientTickEvents.END_CLIENT_TICK.register(client -> Guard.run("portal tick", () -> PORTAL.onTick(client)));
+		LevelRenderEvents.BEFORE_GIZMOS.register(context -> Guard.run("portal waypoint", PORTAL::render));
+		TRACKER.addListener(event -> Guard.run("portal event", () -> PORTAL.onEvent(event)));
+		TRACKER.onWorldChange(() -> Guard.run("portal world", PORTAL::onWorldChange));
+		RECORDER.particlesNear(PORTAL::near);
+		ClientTickEvents.END_CLIENT_TICK.register(client -> Guard.run("corpses tick", () -> CORPSES.onTick(client)));
+		LevelRenderEvents.BEFORE_GIZMOS.register(context -> Guard.run("corpse waypoints", CORPSES::render));
 		HudElementRegistry.attachElementAfter(VanillaHudElements.TITLE_AND_SUBTITLE, Identifier.fromNamespaceAndPath(MOD_ID, "entry_title"),
 				(graphics, delta) -> Guard.run("entry title render", () -> ENTRY_TITLE.render(graphics, delta)));
 		HudElementRegistry.attachElementAfter(VanillaHudElements.TITLE_AND_SUBTITLE, Identifier.fromNamespaceAndPath(MOD_ID, "pity_stall"),
@@ -281,7 +303,13 @@ public class Surveyor implements ClientModInitializer {
 		// 1st, so live lines come before the journals
 		TRACKER.addListener(RECORDER::onLiveEvent);
 		TRACKER.addListener(LIVE_JOURNAL::onEvent);
+		TRACKER.addListener(event -> Guard.run("shaft event", () -> SHAFT_EVENTS.onEvent(event)));
+		TRACKER.addChatListener(legacy -> Guard.run("shaft event chat", () -> SHAFT_EVENTS.onChat(legacy, System.currentTimeMillis())));
+		TRACKER.onWorldChange(() -> Guard.run("shaft event world", () -> SHAFT_EVENTS.onWorldChange(System.currentTimeMillis())));
 		TRACKER.addListener(ENTRY_TITLE::onEvent);
+		ClientTickEvents.END_CLIENT_TICK.register(client -> Guard.run("entry title chat", () -> ENTRY_TITLE.tick(client)));
+		TRACKER.addListener(event -> Guard.run("ability event", () -> ABILITY.onEvent(event)));
+		TRACKER.addListener(event -> Guard.run("corpses event", () -> CORPSES.onEvent(event)));
 		MONEY.onElection(LIVE_JOURNAL::onElection);
 		TRACKER.addPollListener(poll -> LIVE_JOURNAL.onTabList(poll.tab()));
 		TRACKER.addChatListener(LIVE_JOURNAL::onChat);
@@ -325,6 +353,8 @@ public class Surveyor implements ClientModInitializer {
 		TRACKER.addPollListener(poll -> Guard.run("pity stall tab", () -> PITY_STALL.onPoll(poll)));
 		TRACKER.addListener(event -> Guard.run("pity stall event", () -> PITY_STALL.onEvent(event)));
 		TRACKER.onWorldChange(PITY_STALL::onWorldChange);
+		TRACKER.addListener(event -> Guard.run("swap drill event", () -> SWAP_DRILL.onEvent(event)));
+		TRACKER.onWorldChange(() -> Guard.run("swap drill world", SWAP_DRILL::onWorldChange));
 		// lobby swap hides any alert title
 		TRACKER.onWorldChange(ALERT_TITLE::clear);
 		TRACKER.onWorldChange(() -> Guard.run("deployables world", DEPLOYABLES::onWorldChange));
@@ -371,6 +401,8 @@ public class Surveyor implements ClientModInitializer {
 						.then(ClientCommands.literal("log").executes(context -> open(() -> new EventLogScreen(EVENT_LOG))))
 						.then(ClientCommands.literal("reload").executes(this::reloadPatterns)))
 				.then(ClientCommands.literal("report").executes(this::openReport))
+				.then(ClientCommands.literal("bug").executes(this::openReport)
+						.then(ClientCommands.literal("report").executes(this::openReport)))
 				.then(ClientCommands.literal("calc").executes(context -> open(QuickCalcScreen::new)))
 				.then(ClientCommands.literal("session")
 						.then(ClientCommands.literal("new").executes(this::newSession))
@@ -436,6 +468,12 @@ public class Surveyor implements ClientModInitializer {
 		} catch (IOException e) {
 			LOGGER.error("Could not move the recordings folder, still using {}", DataFolder.logs(folder), e);
 		}
+	}
+
+	// null = none. client thread
+	private static Long runningSession(long now) {
+		Journal.Session session = JOURNAL.activeSession(now);
+		return session == null ? null : session.id();
 	}
 
 	// session start + end in the event log

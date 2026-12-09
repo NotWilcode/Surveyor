@@ -347,6 +347,8 @@ public final class HudExpr {
 
 		private Node value(Token t, int index) {
 			HudValue value = HudValue.byTag(t.name());
+			// {corpses:lapis} = the not looted count, {corpses} the old text
+			if (value == HudValue.SHAFT_CORPSES && t.options().stream().anyMatch(HudValue.CORPSES_LEFT::acceptsTarget)) value = HudValue.CORPSES_LEFT;
 			if (value == null) {
 				String guess = near(t.name(), tags());
 				throw new Error("not a value: " + t.name() + (guess != null ? ". Did you mean " + guess + "?" : ""));

@@ -25,8 +25,10 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -63,6 +65,9 @@ public final class ShaftRecorder {
 
 	public static final String EXTENSION = ".jsonl.gz";
 	private static final double ENTITY_SCAN_RADIUS = 48;
+	// extra particles, display choices: a few blocks round the box, small files
+	private static final double PARTICLE_RANGE = 4;
+	private static final int PARTICLES_PER_SECOND = 40;
 	// keeps player chat out of recordings
 	private static final TextPatterns PATTERNS = TextPatterns.defaults();
 
@@ -84,6 +89,10 @@ public final class ShaftRecorder {
 	private boolean extra;
 	// none = nothing to write at start
 	private String lastBossBars = "[]";
+	// extra mode, particles near a portal only. null = none
+	private Near particlesNear;
+	private long particleSecond = -1;
+	private int particlesThisSecond;
 	// static bc describeItem is. client thread only
 	private static boolean skipProfiles;
 	private long lastBlockHit = Long.MIN_VALUE;
@@ -107,7 +116,7 @@ public final class ShaftRecorder {
 		return start(client, null, false);
 	}
 
-	// session != null = auto, stops w/ that session. extra = boss bar + sounds too
+	// session != null = auto, stops w/ that session. extra = boss bar, sounds + particles near a portal too
 	// file opens on the recorder thread, failure shows up in onTick
 	public Path start(Minecraft client, Long session, boolean extra) {
 		stop();
@@ -457,6 +466,33 @@ public final class ShaftRecorder {
 		else addPosition(event, new Vec3(x, y, z));
 		event.addProperty("volume", Math.round(volume * 100) / 100.0);
 		event.addProperty("pitch", Math.round(pitch * 100) / 100.0);
+		write(event);
+	}
+
+	public interface Near {
+		boolean near(double x, double y, double z, double range);
+	}
+
+	public void particlesNear(Near near) {
+		particlesNear = near;
+	}
+
+	// extra mode, packet thread = client thread. near a portal stand only, for hiding them later (design 0.30 7)
+	public void onParticle(ParticleOptions particle, double x, double y, double z, int count, float dx, float dy, float dz, float speed) {
+		if (writer == null || !extra || particlesNear == null || !particlesNear.near(x, y, z, PARTICLE_RANGE)) return;
+		long second = (System.currentTimeMillis() - startMillis) / 1000;
+		if (second != particleSecond) {
+			particleSecond = second;
+			particlesThisSecond = 0;
+		}
+		if (++particlesThisSecond > PARTICLES_PER_SECOND) return;
+		JsonObject event = event("particle");
+		Identifier id = BuiltInRegistries.PARTICLE_TYPE.getKey(particle.getType());
+		event.addProperty("particle", id == null ? "?" : id.toString());
+		addPosition(event, new Vec3(x, y, z));
+		event.addProperty("count", count);
+		event.addProperty("spread", Math.round(Math.max(dx, Math.max(dy, dz)) * 100) / 100.0);
+		event.addProperty("speed", Math.round(speed * 100) / 100.0);
 		write(event);
 	}
 

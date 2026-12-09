@@ -13,10 +13,10 @@ import dev.skysurveyor.money.ShaftValue.Part;
 
 // values null = no prices yet
 // parts all-time in Part order, items per item. ironman = npc only, for wording
-// coins = shafts only, outside null = none or no prices
+// coins = shafts only, outside null = none or no prices. spent = own consumables (SessionMoney adds them)
 public record MoneyStats(Double coins, int valued, Map<Part, Double> parts, Map<String, CorpseCoins> corpses,
 		Map<Part, Map<String, ItemCoins>> items, Map<String, TypeCoins> types, boolean ironman, Double outside,
-		Map<Part, Map<String, ItemCoins>> outsideItems) {
+		Map<Part, Map<String, ItemCoins>> outsideItems, List<Spend.Line> spent) {
 	public record CorpseCoins(int corpses, double loot, double keys, int unpriced, Map<String, ItemCoins> items) {
 		public double net() {
 			return loot + keys;
@@ -51,9 +51,20 @@ public record MoneyStats(Double coins, int valued, Map<Part, Double> parts, Map<
 		return Worth.perShaft(coins, valued);
 	}
 
-	// shafts + outside
+	// shafts + outside + consumables
 	public Double total() {
-		return plus(coins, outside);
+		return plus(plus(coins, outside), spentCoins());
+	}
+
+	// null = none or no price
+	public Double spentCoins() {
+		Double sum = null;
+		for (Spend.Line line : spent) sum = plus(sum, line.coins());
+		return sum;
+	}
+
+	public MoneyStats withSpent(List<Spend.Line> lines) {
+		return new MoneyStats(coins, valued, parts, corpses, items, types, ironman, outside, outsideItems, List.copyOf(lines));
 	}
 
 	// after tax
@@ -64,11 +75,12 @@ public record MoneyStats(Double coins, int valued, Map<Part, Double> parts, Map<
 		return income;
 	}
 
-	// keys, campfires, negative
+	// keys, campfires, consumables, negative
 	public double costs() {
 		double costs = 0;
 		for (double part : parts.values()) if (part < 0) costs += part;
-		return costs;
+		Double spentCoins = spentCoins();
+		return spentCoins == null ? costs : costs + spentCoins;
 	}
 
 	// income + tax = hypixels sell screens
@@ -126,7 +138,7 @@ public record MoneyStats(Double coins, int valued, Map<Part, Double> parts, Map<
 			outsideCoins = plus(outsideCoins, MiningValue.total(lines));
 			for (ShaftValue.Line line : lines) add(outsideItems.computeIfAbsent(line.part(), part -> new LinkedHashMap<>()), line);
 		}
-		return new MoneyStats(coins, valued, parts, corpses, items, types, ironman, outsideCoins, outsideItems);
+		return new MoneyStats(coins, valued, parts, corpses, items, types, ironman, outsideCoins, outsideItems, List.of());
 	}
 
 	private static TypeCoins plus(TypeCoins had, String variant, ShaftValue value) {

@@ -161,7 +161,7 @@ public final class Replay {
 				deployables.onHit(record, now, tracker.inMiningArea());
 			}
 			if (type.equals("world_change")) {
-				ability.onWorldChange();
+				ability.onWorldChange(now);
 				// lobby swap hides the title
 				ranOutAt = Long.MIN_VALUE;
 			}
@@ -217,7 +217,10 @@ public final class Replay {
 	}
 
 	private void print(ShaftEvent event) {
-		if (event instanceof ShaftEntered) shaftEnteredAt = now;
+		if (event instanceof ShaftEntered) {
+			shaftEnteredAt = now;
+			if (ability.onShaftEntered(now)) line("ability alert: dropped, shaft entry");
+		}
 		if (event instanceof Pristine pristine) {
 			if (pristineFrom < 0) pristineFrom = now;
 			pristineTo = now;
@@ -332,6 +335,10 @@ public final class Replay {
 		effectsBefore = after;
 		effectsAt = now;
 		ranOut.onRanOut(effects.takeRanOut());
+		for (EffectTimers.Used use : effects.takeUsed()) {
+			boolean session = run != null && run.activeSession(now) != null;
+			line("consumables.jsonl: " + use.consumable().id() + " used" + (session ? "" : ", waits for the next session"));
+		}
 		boolean showing = ranOutAt != Long.MIN_VALUE && now - ranOutAt < AlertTitle.SHOW_MILLIS;
 		RanOutAlert.Alert alert = ranOut.tick(tracker.inMiningArea() || tracker.current() != null, true, after.keySet(), showing);
 		if (alert != null) {
@@ -381,9 +388,9 @@ public final class Replay {
 		// no guide in a replay, so the freeze needs a few cold changes first
 		Long at = shaft == null ? null : FreezeClock.freezeAt(shaft.coldSteps(), null);
 		Long left = at == null ? null : Math.max(0, shaft.enteredAt() + at - now);
-		BoostHold.Step step = hold.tick(now, left, ability, true);
+		BoostHold.Step step = hold.tick(now, left, ability, true, tracker.inMiningArea() || tracker.current() != null);
 		if (step.title()) line("hold boost: freeze in " + seconds(left) + ", cooldown " + seconds(ability.shaftLength(ability.view(now).ability())));
-		if (step.readyNow()) line("ability alert: ready while mining");
+		if (step.readyNow()) line("ability alert: ready");
 	}
 
 	private static String seconds(long millis) {
@@ -418,7 +425,7 @@ public final class Replay {
 		System.out.println("Spawn times, live vs replay");
 		for (EntryRow row : entries) {
 			String replaySpawn = row.replayed() == null ? "not in replay" : spawn(row.replayed().search());
-			String note = row.ok() ? row.spawnChecked() ? "" : "  (not checked)" : "  DIFFERS";
+			String note = row.beforeLog() ? "  (entered before the log)" : row.ok() ? row.spawnChecked() ? "" : "  (not checked)" : "  DIFFERS";
 			System.out.println(String.format(Locale.ROOT, "  %-8s %-10s %-13s%s", row.live().shaft(), spawn(row.live().search()), replaySpawn, note));
 		}
 	}

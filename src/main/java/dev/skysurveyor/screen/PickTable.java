@@ -1,5 +1,7 @@
 package dev.skysurveyor.screen;
 
+import java.util.ArrayList;
+import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -42,8 +44,16 @@ final class PickTable<K> {
 		rows.put(key, new Row(view, position, index));
 	}
 
+	// same view under several keys = one row (the fold), picked as one
 	void endRows() {
 		order = List.copyOf(rows.keySet());
+		Map<FlowLayout, List<K>> byView = new IdentityHashMap<>();
+		for (Map.Entry<K, Row> e : rows.entrySet()) byView.computeIfAbsent(e.getValue().view(), v -> new ArrayList<>()).add(e.getKey());
+		Map<K, List<K>> together = new LinkedHashMap<>();
+		for (List<K> keys : byView.values()) {
+			if (keys.size() > 1) keys.forEach(key -> together.put(key, List.copyOf(keys)));
+		}
+		picked.together(together);
 	}
 
 	List<K> order() {
@@ -52,6 +62,11 @@ final class PickTable<K> {
 
 	K pressed() {
 		return pressed;
+	}
+
+	// every key on the pressed row
+	List<K> pressedRow() {
+		return pressed == null ? List.of() : picked.row(pressed);
 	}
 
 	void down(K key, boolean ctrl, boolean shift) {

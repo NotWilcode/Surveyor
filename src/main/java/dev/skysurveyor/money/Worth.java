@@ -7,12 +7,21 @@ import dev.skysurveyor.journal.JournalStats;
 // inside = the unsaved shaft ur in, live only
 // counted = shafts in the money, valued = those w/ a value, excluded = left out
 // rateMillis = w/o breaks + pauses, moneyMillis = w/o excluded time inside too
+// spent = own consumables, negative. null = none or no price
 public record Worth(Double shafts, Double outside, Double inside, int counted, int valued, int excluded, long rateMillis,
-		long moneyMillis) {
-	public static final Worth NONE = new Worth(null, null, null, 0, 0, 0, 0, 0);
+		long moneyMillis, Double spent) {
+	public static final Worth NONE = new Worth(null, null, null, 0, 0, 0, 0, 0, null);
+
+	public Worth(Double shafts, Double outside, Double inside, int counted, int valued, int excluded, long rateMillis, long moneyMillis) {
+		this(shafts, outside, inside, counted, valued, excluded, rateMillis, moneyMillis, null);
+	}
 
 	public Double coins() {
-		return MoneyStats.plus(MoneyStats.plus(shafts, outside), inside);
+		return MoneyStats.plus(MoneyStats.plus(MoneyStats.plus(shafts, outside), inside), spent);
+	}
+
+	public Worth plusSpent(Double more) {
+		return more == null ? this : new Worth(shafts, outside, inside, counted, valued, excluded, rateMillis, moneyMillis, MoneyStats.plus(spent, more));
 	}
 
 	// null under JournalStats.MIN_RATE_MILLIS
@@ -44,6 +53,6 @@ public record Worth(Double shafts, Double outside, Double inside, int counted, i
 	public Worth plus(Worth other) {
 		return new Worth(MoneyStats.plus(shafts, other.shafts), MoneyStats.plus(outside, other.outside), MoneyStats.plus(inside, other.inside),
 				counted + other.counted, valued + other.valued, excluded + other.excluded, rateMillis + other.rateMillis,
-				moneyMillis + other.moneyMillis);
+				moneyMillis + other.moneyMillis, MoneyStats.plus(spent, other.spent));
 	}
 }

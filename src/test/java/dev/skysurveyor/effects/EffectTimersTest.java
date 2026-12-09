@@ -107,6 +107,31 @@ class EffectTimersTest {
 		assertEquals(HOUR, timers.left(Consumable.PRISTINE_POTATO));
 	}
 
+	// consumables.jsonl gets one line per own use
+	@Test
+	void ownUsesTaken() {
+		timers.onHeld(0, 3, POTATO, 6, () -> POTATO_LORE, false);
+		timers.onHeld(500, 3, POTATO, 5, () -> POTATO_LORE, true);
+		timers.onHeld(1_802_000, 3, POTATO, 4, () -> POTATO_LORE, true);
+		assertEquals(List.of(new EffectTimers.Used(Consumable.PRISTINE_POTATO, 500, false), new EffectTimers.Used(Consumable.PRISTINE_POTATO, 1_802_000, false)),
+				timers.takeUsed());
+		assertEquals(List.of(), timers.takeUsed());
+		// a dropped one, the footer and a load arent uses
+		timers.onHeld(1_803_000, 3, POTATO, 3, () -> POTATO_LORE, false);
+		timers.onFooter(1_900_000, text.footer(FLASK_FOOTER));
+		timers.restore(Map.of("filet_o_fortune", 60_000L));
+		assertEquals(List.of(), timers.takeUsed());
+	}
+
+	// 12-08 log: BUFF! at 19:05.8, count drop 0.1 s later
+	@Test
+	void splashChatThenDropIsOneUse() {
+		timers.onHeld(0, 2, SPLASH, 1, () -> SPLASH_LORE, false);
+		timers.onChat(5_800, BUFF);
+		timers.onHeld(5_900, 2, null, 0, () -> null, true);
+		assertEquals(List.of(new EffectTimers.Used(Consumable.COLD_RESISTANCE, 5_800, true)), timers.takeUsed());
+	}
+
 	@Test
 	void pausesOffSkyblock() {
 		timers.onHeld(0, 3, POTATO, 6, () -> POTATO_LORE, false);

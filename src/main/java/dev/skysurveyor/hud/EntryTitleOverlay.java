@@ -1,19 +1,24 @@
 package dev.skysurveyor.hud;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.function.Supplier;
 
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.network.chat.Component;
 import net.minecraft.util.ARGB;
 
 import dev.skysurveyor.Surveyor;
+import dev.skysurveyor.calc.Fiesta;
 import dev.skysurveyor.calc.Verdict;
 import dev.skysurveyor.data.FossilSpots;
 import dev.skysurveyor.data.ShaftNames;
 import dev.skysurveyor.detection.Shaft;
 import dev.skysurveyor.detection.ShaftEvent;
+import dev.skysurveyor.screen.ScreenParts;
 import dev.skysurveyor.settings.EntryTitleSettings;
 
 // client thread
@@ -23,15 +28,29 @@ public final class EntryTitleOverlay {
 	private static final float LINE_SCALE = 1.5f;
 	private static final int SIDE_GAP = 10;
 
-	private final EntryTitle title = new EntryTitle(ShaftNames.defaults(), FossilSpots.defaults()::has, this::verdict);
+	private final EntryTitle title = new EntryTitle(this::look);
 	private final Supplier<EntryTitleSettings> settings;
 
 	public EntryTitleOverlay(Supplier<EntryTitleSettings> settings) {
 		this.settings = settings;
 	}
 
-	private String verdict(Shaft shaft) {
-		if (!settings.get().isVerdict()) return null;
+	// verdict once the corpses show, the lapis decide it
+	private EntryTitle.Look look(Shaft shaft) {
+		EntryTitleSettings shown = settings.get();
+		String verdict = shaft.corpses().isEmpty() ? null : verdict(shaft, shown);
+		EntryShaft facts = EntryShaft.atEntry(shaft, FossilSpots.defaults()::has, Surveyor.SHAFT_EVENTS.current(), fiesta(), verdict);
+		return EntryTitle.look(shown.template(), Surveyor.HUD.data(), facts, ShaftNames.defaults());
+	}
+
+	// null = off or unknown
+	public static String fiesta() {
+		Fiesta.State state = Surveyor.fiestaState();
+		return state == null || state == Fiesta.State.NONE ? null : state.displayName();
+	}
+
+	public static String verdict(Shaft shaft, EntryTitleSettings shown) {
+		if (!shown.isVerdict()) return null;
 		// cached, rebuild here stalls a frame
 		Verdict verdict = Verdict.of(Surveyor.GUIDE.cachedGuide(), Surveyor.GUIDE.cachedNumbers(), shaft.id(), shaft.corpses());
 		if (verdict != null) return verdict.text();
@@ -42,14 +61,43 @@ public final class EntryTitleOverlay {
 		title.onEvent(event, System.currentTimeMillis());
 	}
 
+	// chat w/ the title off too
+	public void tick(Minecraft client) {
+		EntryTitleSettings shown = settings.get();
+		if (!shown.isShow() || !shown.showIn().chat() || client.player == null) return;
+		String line = title.chat(System.currentTimeMillis());
+		if (line != null) client.gui.hud.getChat().addClientSystemMessage(Component.literal(line));
+	}
+
 	public void render(GuiGraphicsExtractor graphics, DeltaTracker delta) {
 		Minecraft client = Minecraft.getInstance();
 		EntryTitleSettings shown = settings.get();
-		if (!shown.isShow() || client.gui.hud.isHidden()) return;
+		if (!shown.isShow() || !shown.showIn().title() || client.gui.hud.isHidden()) return;
 		// still counts down behind a screen
 		EntryTitle.Text text = title.text(System.currentTimeMillis(), shown.seconds());
 		if (text == null || LiveHud.modScreenOpen()) return;
 		draw(graphics, client.font, text);
+	}
+
+	// settings preview, made up shaft. verdictOnly = the rest greyed
+	public static EntryTitle.Text example(EntryTitleSettings shown, boolean verdictOnly) {
+		EntryShaft shaft = EntryShaft.examples().getFirst();
+		if (!shown.isVerdict()) shaft = shaft.withVerdict(null);
+		EntryTemplate template = shown.template();
+		EntryTemplate.Rendered rendered = template.render(HudData.EXAMPLE.withShaft(shaft, ShaftNames.defaults()));
+		List<String> lines = new ArrayList<>();
+		for (int i = 0; i < rendered.lines().size(); i++) {
+			String line = rendered.lines().get(i);
+			if (line == null) continue;
+			boolean keep = !verdictOnly || template.lines().get(i).contains("{verdict");
+			lines.add(keep ? line : dim(line));
+		}
+		String head = rendered.title() == null ? "" : verdictOnly ? dim(rendered.title()) : rendered.title();
+		return new EntryTitle.Text(head, lines, 1);
+	}
+
+	private static String dim(String line) {
+		return "§8" + ScreenParts.strip(line);
 	}
 
 	static void draw(GuiGraphicsExtractor graphics, Font font, EntryTitle.Text text) {

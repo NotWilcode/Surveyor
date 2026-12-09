@@ -127,6 +127,24 @@ class JournalTest {
 	}
 
 	@Test
+	void ownSessionGapSplitsFromNowOn() {
+		long[] gap = {5 * 60_000L};
+		Journal own = new Journal(TextPatterns.defaults(), () -> true, e -> {
+		}, () -> gap[0]);
+		own.onBlockHit(0);
+		assertEquals(0, own.activeSession(5 * 60_000L).id());
+		assertNull(own.activeSession(5 * 60_000L + 1));
+		gap[0] = 60 * 60_000L;
+		assertEquals(0, own.activeSession(30 * 60_000L).id(), "read on every ask");
+		own.onBlockHit(30 * 60_000L);
+		assertEquals(0, own.session().id(), "same session");
+		gap[0] = 5 * 60_000L;
+		own.onBlockHit(36 * 60_000L);
+		assertEquals(36 * 60_000L, own.session().id(), "new one after the shorter gap");
+		assertEquals(Journal.SESSION_GAP_MILLIS, TrackingTimes.DEFAULTS.sessionGapMillis());
+	}
+
+	@Test
 	void pickobulusCountsAsMining() {
 		at(0).hit(true);
 		at(35_000).chat("§aYou used your §6Pickobulus §aPickaxe Ability!");

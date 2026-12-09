@@ -51,6 +51,8 @@ public final class LiveEffects {
 	private int lastSlot = -1;
 	private int savedVersion;
 	private long savedAt;
+	private Consumer<EffectTimers.Used> used = u -> {
+	};
 
 	public void start(Path folder, Consumer<Runnable> io) {
 		this.file = folder.resolve(FILE);
@@ -89,6 +91,11 @@ public final class LiveEffects {
 	// for the ran out alert
 	public List<Consumable> takeRanOut() {
 		return timers.takeRanOut();
+	}
+
+	// own use, client thread
+	public void onUsed(Consumer<EffectTimers.Used> listener) {
+		used = listener;
 	}
 
 	// effects widget missing from tab
@@ -133,6 +140,8 @@ public final class LiveEffects {
 			if (footer != null) timers.onFooter(now, text.footer(TextUtil.toLegacy(footer)));
 			screen(client);
 		}
+		// chat starts come between ticks, same list
+		for (EffectTimers.Used use : timers.takeUsed()) used.accept(use);
 		if (loaded && (timers.version() != savedVersion || !timers.isEmpty() && onSkyblock && now - savedAt >= SAVE_EVERY_MILLIS)) {
 			save(now);
 		}

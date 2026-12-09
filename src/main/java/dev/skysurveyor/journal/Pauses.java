@@ -3,6 +3,7 @@ package dev.skysurveyor.journal;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.LongFunction;
+import java.util.function.LongSupplier;
 
 import dev.skysurveyor.detection.ShaftEvent;
 import dev.skysurveyor.detection.ShaftEvent.ShaftEntered;
@@ -19,12 +20,13 @@ public final class Pauses {
 	public static final double SPAWN_Z = 200.5;
 	// display choice
 	public static final double SPAWN_RADIUS = 3;
-	// display choice. u stood 5 to 10 s after landing a few times (recs)
+	// display choice, the settings default. u stood 5 to 10 s after landing a few times (recs)
 	public static final long SPAWN_DELAY_MILLIS = 10_000;
 
 	private final MiningClock clock;
 	private final LongFunction<Journal.Session> session;
 	private final Consumer<BreakEntry> listener;
+	private final LongSupplier delay;
 	private boolean manual;
 	// the session its in, -1 = none
 	private long sessionId = -1;
@@ -35,9 +37,14 @@ public final class Pauses {
 	private String kind;
 
 	public Pauses(BooleanSupplier inMiningArea, LongFunction<Journal.Session> session, Consumer<BreakEntry> listener) {
+		this(inMiningArea, session, listener, () -> SPAWN_DELAY_MILLIS);
+	}
+
+	public Pauses(BooleanSupplier inMiningArea, LongFunction<Journal.Session> session, Consumer<BreakEntry> listener, LongSupplier delay) {
 		this.clock = new MiningClock(MiningClock.Scope.MINES_OR_SHAFT, inMiningArea);
 		this.session = session;
 		this.listener = listener;
+		this.delay = delay;
 	}
 
 	public static boolean nearSpawn(double x, double y, double z) {
@@ -134,7 +141,7 @@ public final class Pauses {
 	}
 
 	private void update(long now) {
-		boolean spawn = atSpawnSince >= 0 && now - atSpawnSince >= SPAWN_DELAY_MILLIS;
+		boolean spawn = atSpawnSince >= 0 && now - atSpawnSince >= delay.getAsLong();
 		boolean paused = sessionId >= 0 && (manual || spawn);
 		String want = spawn ? SPAWN : MANUAL;
 		if (paused && pausedSince < 0) {

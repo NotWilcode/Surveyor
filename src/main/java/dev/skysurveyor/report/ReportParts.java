@@ -17,9 +17,11 @@ import dev.skysurveyor.journal.BreakEntry;
 import dev.skysurveyor.journal.JournalEntry;
 import dev.skysurveyor.journal.JournalStats.SessionSummary;
 import dev.skysurveyor.journal.MiningEntry;
+import dev.skysurveyor.money.ConsumableUse;
 import dev.skysurveyor.money.Excluded;
 import dev.skysurveyor.money.ItemPrice;
 import dev.skysurveyor.money.PriceRules;
+import dev.skysurveyor.money.Spend;
 import dev.skysurveyor.money.Valuation;
 import dev.skysurveyor.money.Valuer;
 import dev.skysurveyor.report.ReportText.Part;
@@ -47,13 +49,20 @@ public final class ReportParts {
 
 	// + excluded.json whole when any, its tiny
 	public static List<Part> session(SessionSummary session, SessionView.Shown shown, Prices prices, Excluded excluded, Scrub scrub) {
+		return session(session, shown, prices, excluded, List.of(), scrub);
+	}
+
+	// + the sessions own consumables.jsonl lines, so the reader takes them off too
+	public static List<Part> session(SessionSummary session, SessionView.Shown shown, Prices prices, Excluded excluded,
+			List<ConsumableUse> consumables, Scrub scrub) {
 		List<Part> parts = new ArrayList<>();
 		if (!excluded.isEmpty()) parts.add(new Part("excluded", excluded.toJson()));
 		parts.add(new Part("view", scrub.json(GSON.toJson(shown.view()))));
 		parts.add(new Part("session", lines(scrub, session.entries())));
 		if (!session.mining().isEmpty()) parts.add(new Part("mining", lines(scrub, session.mining())));
 		if (!session.breaks().isEmpty()) parts.add(new Part("breaks", lines(scrub, session.breaks())));
-		parts.add(new Part("prices", scrub.json(prices(session, prices))));
+		if (!consumables.isEmpty()) parts.add(new Part("consumables", lines(scrub, consumables)));
+		parts.add(new Part("prices", scrub.json(prices(session, consumables, prices))));
 		return parts;
 	}
 
@@ -64,12 +73,14 @@ public final class ReportParts {
 	}
 
 	// todays prices + fetched names the sessions coins ask for, so the reader prices it the same
-	static String prices(SessionSummary session, Prices source) {
+	static String prices(SessionSummary session, List<ConsumableUse> consumables, Prices source) {
 		Map<String, ItemPrice> prices = new LinkedHashMap<>();
 		Map<String, String> names = new HashMap<>();
 		Valuation valuation = source.recording().apply(prices, names);
 		for (JournalEntry entry : session.entries()) valuation.value(entry);
 		for (MiningEntry entry : session.mining()) valuation.value(entry);
+		// todays prices for Today's setting
+		Spend.of(consumables, valuation.settings(), valuation.today());
 		JsonObject json = new JsonObject();
 		json.addProperty("bazaarAt", source.bazaarAt());
 		json.addProperty("binsAt", source.binsAt());

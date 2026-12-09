@@ -49,7 +49,6 @@ import dev.skysurveyor.util.Guard;
 
 // the report screen reads through here. clipboard only on a click, nothing is sent anywhere
 public final class LiveReport {
-	public static final String COPIED = "Copied. Paste it in a Discord DM to @forenick or your GitHub issue.";
 	private static final DateTimeFormatter MADE = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm '(UTC'xxx')'");
 	private static final DateTimeFormatter STARTED = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
 	// no 0/O, 1/I
@@ -128,7 +127,7 @@ public final class LiveReport {
 		List<JournalEntry> entries = Surveyor.JOURNAL.entries();
 		List<MiningEntry> mining = Surveyor.JOURNAL.mining(0);
 		List<BreakEntry> breaks = Surveyor.JOURNAL.breaks();
-		List<SessionSummary> sessions = JournalStats.sessions(entries, mining, breaks);
+		List<SessionSummary> sessions = JournalStats.sessions(entries, mining, breaks, settings.journal().tracking().breakMillis());
 		Journal.Session active = Surveyor.JOURNAL.activeSession(now);
 		SessionSummary session = ReportParts.pick(sessions, options.session() != null ? options.session() : active == null ? null : active.id());
 		if (session == null) {
@@ -138,12 +137,12 @@ public final class LiveReport {
 			head.add("Session: " + STARTED.format(java.time.Instant.ofEpochMilli(session.start()).atZone(zone)) + ", " + session.shafts()
 					+ " shafts" + (running ? ", running" : options.session() != null ? ", picked" : ", the newest"));
 			Excluded excluded = Surveyor.MONEY.excluded();
-			SessionView.Shown shown = SessionView.of(session, Surveyor.MONEY.valuer(), excluded, zone);
+			SessionView.Shown shown = SessionView.of(session, Surveyor.MONEY.valuer(), excluded, Surveyor.MONEY.spend(), zone);
 			sections.add(new Section("Session, as shown", shown.session()));
 			sections.add(new Section("Shafts, as shown", shown.shafts()));
 			PriceBook book = Surveyor.MONEY.book();
 			parts.addAll(ReportParts.session(session, shown, new ReportParts.Prices(Surveyor.MONEY::recording,
-					book.bazaarAt(), book.binsAt(), book.isEmpty()), excluded, scrub));
+					book.bazaarAt(), book.binsAt(), book.isEmpty()), excluded, Surveyor.MONEY.uses(session.id()), scrub));
 		}
 		sections.add(new Section("Marks", marks(session)));
 		sections.add(new Section("Calculator, as shown",

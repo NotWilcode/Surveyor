@@ -5,6 +5,7 @@ import java.nio.file.Path;
 import java.nio.file.attribute.FileTime;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Stream;
 
 import com.google.gson.Gson;
@@ -18,7 +19,12 @@ import org.junit.jupiter.api.io.TempDir;
 
 import dev.skysurveyor.OldSaves;
 import dev.skysurveyor.calc.Layouts;
+import dev.skysurveyor.hud.EntryTemplate;
+import dev.skysurveyor.journal.Breaks;
+import dev.skysurveyor.journal.Journal;
+import dev.skysurveyor.journal.Pauses;
 import dev.skysurveyor.journal.StatsRange;
+import dev.skysurveyor.journal.TrackingTimes;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -39,9 +45,20 @@ class OldConfigTest {
 			ConfigFile config = new ConfigFile(tmp);
 			config.reloadIfChanged();
 			assertEquals(before, Files.readString(file), "loading never rewrites it");
-			// no layout in any old file: panel.1s tables and card
-			assertEquals(JournalLayout.DEFAULTS, config.get().journalLayout(), "old file = default layout");
-			OldSaves.assertKept(old.get("money"), new Gson().toJsonTree(config.get().money()), "money", Map.of());
+			// no layout in old files b4 0.30.0-alpha.4: panel.1s tables and card. that one has nicks own from 0.29.0
+			boolean laid = old.has("journalLayout");
+			if (laid) assertEquals(old.getAsJsonObject("journalLayout").getAsJsonArray("sessions").asList().stream().map(e -> e.getAsString()).toList(),
+					config.get().journalLayout().sessions(), "own layout kept");
+			else assertEquals(JournalLayout.DEFAULTS, config.get().journalLayout(), "old file = default layout");
+			// typed flask + potion prices out since 0.30.0-alpha.17, the file keeps them
+			OldSaves.assertKept(old.get("money"), new Gson().toJsonTree(config.get().money()), "money",
+					Map.of("money", Set.of("flaskPrice", "coldPotionPrice")));
+			// no template b4 0.30.0-alpha.8 = the title it always showed
+			assertEquals(EntryTemplate.DEFAULT, config.get().entryTitle().template(), "old file = default entry title");
+			assertEquals(EntryTitleSettings.ShowIn.TITLE, config.get().entryTitle().showIn());
+			// portal since 0.30.0-alpha.7, its lineFrom + hideAfter are skipped since alpha.11
+			if (old.has("portal") && old.getAsJsonObject("portal").has("labelText"))
+				assertEquals(old.getAsJsonObject("portal").get("labelText").getAsString(), config.get().portal().labelText(), "own label kept");
 
 			boolean byDay = !byDay(config);
 			saveByDay(config, byDay);
@@ -69,6 +86,7 @@ class OldConfigTest {
 			assertEquals(byDay, byDay(again));
 
 			// a layout adds its own key and nothing else, reset takes it out
+			if (laid) return;
 			JsonObject beforeLayout = JsonParser.parseString(Files.readString(file)).getAsJsonObject();
 			JournalLayout layout = JournalLayout.DEFAULTS.withShafts(List.of("shaft", "coins", "exit"));
 			config.save(ConfigSection.JOURNAL_LAYOUT, JournalLayout.DEFAULTS, layout);
@@ -80,6 +98,45 @@ class OldConfigTest {
 			config.save(ConfigSection.JOURNAL_LAYOUT, layout, JournalLayout.DEFAULTS);
 			assertEquals(beforeLayout, JsonParser.parseString(Files.readString(file)).getAsJsonObject(), "reset = the file as it was");
 		}));
+	}
+
+	// own template in, back to default takes the keys out again
+	@Test
+	void entryTitleTemplateSavesAndGoesBack(@TempDir Path tmp) throws Exception {
+		ConfigFile config = new ConfigFile(tmp);
+		config.reloadIfChanged();
+		EntryTitleSettings before = config.get().entryTitle();
+		EntryTemplate own = new EntryTemplate("&e{shaft_name}", List.of("&9{corpses:lapis} Lapis", "{event}"), "{corpses:lapis} >= 3 &a");
+		EntryTitleSettings after = before.withTemplate(own).withShowIn(EntryTitleSettings.ShowIn.BOTH);
+		config.save(ConfigSection.ENTRY_TITLE, before, after);
+		JsonObject saved = JsonParser.parseString(Files.readString(tmp.resolve("config.json"))).getAsJsonObject().getAsJsonObject("entryTitle");
+		assertEquals("&e{shaft_name}", saved.get("title").getAsString());
+		assertEquals("both", saved.get("showIn").getAsString());
+		ConfigFile reloaded = new ConfigFile(tmp);
+		reloaded.reloadIfChanged();
+		assertEquals(own, reloaded.get().entryTitle().template());
+		assertEquals(EntryTitleSettings.ShowIn.BOTH, reloaded.get().entryTitle().showIn());
+
+		config.save(ConfigSection.ENTRY_TITLE, after, after.withTemplate(EntryTemplate.Preset.DEFAULT.template));
+		JsonObject back = JsonParser.parseString(Files.readString(tmp.resolve("config.json"))).getAsJsonObject().getAsJsonObject("entryTitle");
+		assertFalse(back.has("title") || back.has("lines") || back.has("rules"), "default = no template keys");
+		ConfigFile again = new ConfigFile(tmp);
+		again.reloadIfChanged();
+		assertEquals(EntryTemplate.DEFAULT, again.get().entryTitle().template());
+	}
+
+	// a hand edit w/ junk still loads
+	@Test
+	void entryTitleHandEdit(@TempDir Path tmp) throws Exception {
+		Files.writeString(tmp.resolve("config.json"), """
+				{"entryTitle": {"show": true, "lines": ["a", null, "%s"], "showIn": "nope"}}
+				""".formatted("x".repeat(400)));
+		ConfigFile config = new ConfigFile(tmp);
+		config.reloadIfChanged();
+		EntryTitleSettings loaded = config.get().entryTitle();
+		assertEquals(EntryTitleSettings.ShowIn.TITLE, loaded.showIn());
+		assertEquals(EntryTemplate.DEFAULT.title(), loaded.template().title(), "missing title = the default's");
+		assertEquals(List.of("a", "", "x".repeat(EntryTemplate.TEXT_LIMIT)), loaded.template().lines());
 	}
 
 	@Test
@@ -273,7 +330,7 @@ class OldConfigTest {
 		assertFalse(summary.has("style"));
 	}
 
-	// a new install's file. auto-record on + 7 days since 0.28.0 (reports). 0.22.0-alpha.15 first start, key order + layout. new at the end: metalTier 0.23.0, ownMetal 0.24.0, charts 0.24.0-alpha.12, dev 0.26.0-alpha.3, entryTitle alpha.23, waypoints alpha.24, statsRange 0.27.0-alpha.39, pauseAtSpawn 0.28.0-alpha.7, effectAlert 0.28.4-alpha.2, deployableAlert alpha.3, holdBoostAlert 0.29.0-alpha.2, sounds alpha.3, readyTitle alpha.11, looks 0.29.0-christmas.1
+	// a new install's file. auto-record on + 7 days since 0.28.0 (reports). 0.22.0-alpha.15 first start, key order + layout. new at the end: metalTier 0.23.0, ownMetal 0.24.0, charts 0.24.0-alpha.12, dev 0.26.0-alpha.3, entryTitle alpha.23, waypoints alpha.24, statsRange 0.27.0-alpha.39, pauseAtSpawn 0.28.0-alpha.7, effectAlert 0.28.4-alpha.2, deployableAlert alpha.3, holdBoostAlert 0.29.0-alpha.2, sounds alpha.3, readyTitle alpha.11, looks 0.29.0-christmas.1, groupNotMined 0.30.0-alpha.3, swapDrillAlert + swapDrillCold + sounds swapDrill 0.30.0-alpha.4, pauseSeconds + breakSeconds + sessionMinutes 0.30.0-alpha.5, flaskPrice + coldPotionPrice 0.30.0-alpha.6 to alpha.16, entryTitle showIn 0.30.0-alpha.8, portal lineFrom + hideAfter out 0.30.0-alpha.11, waypoints corpse + corpseColor 0.30.0-alpha.13
 	@Test
 	void newFileLooksTheSame(@TempDir Path tmp) throws Exception {
 		new ConfigFile(tmp).reloadIfChanged();
@@ -294,7 +351,11 @@ class OldConfigTest {
 				    "spawnChart": "bars",
 				    "coinChart": "bars",
 				    "statsRange": "all_time",
-				    "pauseAtSpawn": true
+				    "pauseAtSpawn": true,
+				    "groupNotMined": true,
+				    "pauseSeconds": 10,
+				    "breakSeconds": 120,
+				    "sessionMinutes": 15
 				  },
 				  "summary": {
 				    "show": "toast",
@@ -312,11 +373,14 @@ class OldConfigTest {
 				  "entryTitle": {
 				    "show": true,
 				    "seconds": 5.0,
-				    "verdict": true
+				    "verdict": true,
+				    "showIn": "title"
 				  },
 				  "waypoints": {
 				    "fossil": true,
-				    "color": "#FF55FF"
+				    "color": "#FF55FF",
+				    "corpse": true,
+				    "corpseColor": "#55FFFF"
 				  },
 				  "badges": {
 				    "placement": "front"
@@ -327,7 +391,9 @@ class OldConfigTest {
 				    "effectAlert": true,
 				    "deployableAlert": true,
 				    "holdBoostAlert": true,
-				    "readyTitle": true
+				    "readyTitle": true,
+				    "swapDrillAlert": false,
+				    "swapDrillCold": 50
 				  },
 				  "sounds": {
 				    "ready": "pling",
@@ -339,7 +405,9 @@ class OldConfigTest {
 				    "effect": "bass",
 				    "effectVolume": 80,
 				    "deployable": "bass",
-				    "deployableVolume": 80
+				    "deployableVolume": 80,
+				    "swapDrill": "pling",
+				    "swapDrillVolume": 80
 				  },
 				  "looks": {
 				    "look": "auto",
@@ -350,6 +418,25 @@ class OldConfigTest {
 				    "opacity": 85,
 				    "hud": true,
 				    "board": true
+				  },
+				  "portal": {
+				    "show": true,
+				    "line": true,
+				    "lineColor": "#D955FFFF",
+				    "lineWidth": 2,
+				    "lineStyle": "solid",
+				    "box": true,
+				    "boxColor": "#55FFFF",
+				    "boxFill": "#3355FFFF",
+				    "boxWidth": 2,
+				    "beam": false,
+				    "beamColor": "#4055FFFF",
+				    "beamHeight": 30,
+				    "label": true,
+				    "labelText": "\\u0026bPortal \\u0026f{distance}",
+				    "labelSize": "1x",
+				    "labelBacking": "#80000000",
+				    "whose": "yours"
 				  }
 				}""", Files.readString(tmp.resolve("config.json")));
 	}
@@ -500,6 +587,34 @@ class OldConfigTest {
 		assertEquals(List.of("byDay", "later", "coinChart", "statsRange"), List.copyOf(journal.keySet()));
 	}
 
+	// tracking times since 0.30.0-alpha.5: missing or odd = the old constants, a change comes back
+	@Test
+	void trackingTimesDefaultToTheOldConstants(@TempDir Path tmp) throws Exception {
+		assertEquals(TrackingTimes.DEFAULTS, JournalSettings.DEFAULTS.tracking());
+		assertEquals(new TrackingTimes(Pauses.SPAWN_DELAY_MILLIS, Breaks.BREAK_MILLIS, Journal.SESSION_GAP_MILLIS), TrackingTimes.DEFAULTS);
+		assertEquals(new TrackingTimes(10_000, 120_000, 900_000), TrackingTimes.DEFAULTS);
+		Path file = tmp.resolve("config.json");
+		Files.writeString(file, "{\"journal\": {\"byDay\": true}}");
+		ConfigFile config = new ConfigFile(tmp);
+		config.reloadIfChanged();
+		JournalSettings before = config.get().journal();
+		assertEquals(TrackingTimes.DEFAULTS, before.tracking());
+		config.save(ConfigSection.JOURNAL, before, before.withPauseSeconds(5).withBreakSeconds(45).withSessionMinutes(30));
+		ConfigFile reloaded = new ConfigFile(tmp);
+		reloaded.reloadIfChanged();
+		assertEquals(new TrackingTimes(5_000, 45_000, 30 * 60_000), reloaded.get().journal().tracking());
+		assertTrue(reloaded.get().journal().byDay());
+
+		Files.writeString(file, "{\"journal\": {\"pauseSeconds\": 2, \"breakSeconds\": 601, \"sessionMinutes\": \"x\"}}");
+		ConfigFile odd = new ConfigFile(tmp);
+		odd.reloadIfChanged();
+		assertEquals(TrackingTimes.DEFAULTS, odd.get().journal().tracking());
+		Files.writeString(file, "{\"journal\": {\"pauseSeconds\": 7.5, \"breakSeconds\": 30, \"sessionMinutes\": 60}}");
+		ConfigFile edges = new ConfigFile(tmp);
+		edges.reloadIfChanged();
+		assertEquals(new TrackingTimes(10_000, 30_000, 60 * 60_000), edges.get().journal().tracking());
+	}
+
 	// pauseAtSpawn since 0.28.0-alpha.7: missing = on, only written once off
 	@Test
 	void pauseAtSpawnIsOnTillTurnedOff(@TempDir Path tmp) throws Exception {
@@ -529,13 +644,48 @@ class OldConfigTest {
 		config.reloadIfChanged();
 		assertEquals(before, Files.readString(file), "loading never rewrites it");
 		MiningSettings mining = config.get().mining();
-		assertFalse(mining.isReadySound());
+		assertFalse(mining.isReadyAlert());
 		assertTrue(mining.isPityAlert());
 		config.save(ConfigSection.MINING, mining, mining.withPityAlert(false));
 		ConfigFile reloaded = new ConfigFile(tmp);
 		reloaded.reloadIfChanged();
-		assertFalse(reloaded.get().mining().isReadySound(), "ready sound kept");
+		assertFalse(reloaded.get().mining().isReadyAlert(), "ready sound kept");
 		assertFalse(reloaded.get().mining().isPityAlert());
+	}
+
+	// mining as 0.29.0 wrote it, no swap drill keys yet
+	@Test
+	void miningWithoutSwapDrill(@TempDir Path tmp) throws Exception {
+		Path file = tmp.resolve("config.json");
+		Files.writeString(file, "{\n  \"mining\": {\n    \"readySound\": false\n  }\n}");
+		ConfigFile config = new ConfigFile(tmp);
+		config.reloadIfChanged();
+		MiningSettings mining = config.get().mining();
+		assertFalse(mining.isSwapDrillAlert());
+		assertEquals(50, mining.swapDrillCold());
+		config.save(ConfigSection.MINING, mining, mining.withSwapDrillAlert(true).withSwapDrillCold(35));
+		ConfigFile reloaded = new ConfigFile(tmp);
+		reloaded.reloadIfChanged();
+		assertFalse(reloaded.get().mining().isReadyAlert(), "ready sound kept");
+		assertTrue(reloaded.get().mining().isSwapDrillAlert());
+		assertEquals(35, reloaded.get().mining().swapDrillCold());
+		assertEquals(50, new MiningSettings(null, null, null, null, null, null, null, 500).repaired().swapDrillCold(), "out of range = default");
+	}
+
+	// money as 0.30.0-alpha.6 to alpha.16 wrote it, typed consumable prices since gone
+	@Test
+	void moneyWithOldTypedPrices(@TempDir Path tmp) throws Exception {
+		Path file = tmp.resolve("config.json");
+		Files.writeString(file, "{\n  \"money\": {\n    \"ownMetal\": \"dont_count\",\n    \"flaskPrice\": 120000.0,\n    \"coldPotionPrice\": 0.0\n  }\n}");
+		ConfigFile config = new ConfigFile(tmp);
+		config.reloadIfChanged();
+		MoneySettings money = config.get().money();
+		assertEquals(MoneySettings.OwnMetal.DONT_COUNT, money.ownMetal());
+		config.save(ConfigSection.MONEY, money, money.withOwnMetal(MoneySettings.OwnMetal.INSTA_BUY));
+		ConfigFile reloaded = new ConfigFile(tmp);
+		reloaded.reloadIfChanged();
+		assertEquals(MoneySettings.OwnMetal.INSTA_BUY, reloaded.get().money().ownMetal());
+		assertTrue(Files.readString(file).contains("\"flaskPrice\": 120000.0"), "old key kept");
 	}
 
 	// mining as 0.28.4-alpha.2 wrote it, no deployableAlert yet

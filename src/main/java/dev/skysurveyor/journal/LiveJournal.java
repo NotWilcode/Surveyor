@@ -101,7 +101,7 @@ public final class LiveJournal {
 				Minecraft.getInstance().gui.hud.getChat().addClientSystemMessage(Component.literal(Pauses.endedText(shaft, stillPaused)));
 			}
 		};
-		run = new JournalRun(TextPatterns.defaults(), inMiningArea, inShaft, pricer, output);
+		run = new JournalRun(TextPatterns.defaults(), inMiningArea, inShaft, pricer, output, () -> settings.get().journal().tracking());
 	}
 
 	// client thread. the screen archives + restores here

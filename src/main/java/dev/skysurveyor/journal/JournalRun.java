@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.function.BooleanSupplier;
+import java.util.function.Supplier;
 import java.util.function.ToLongFunction;
 
 import com.google.gson.JsonObject;
@@ -66,12 +67,14 @@ public final class JournalRun {
 	// up on every archive change, counts can go down then
 	private int views;
 
-	public JournalRun(TextPatterns patterns, BooleanSupplier inMiningArea, BooleanSupplier inShaft, Pricer pricer, Output output) {
-		journal = new Journal(patterns, inMiningArea, this::onEntry);
+	// times read on every use, a settings change counts from then on
+	public JournalRun(TextPatterns patterns, BooleanSupplier inMiningArea, BooleanSupplier inShaft, Pricer pricer, Output output,
+			Supplier<TrackingTimes> times) {
+		journal = new Journal(patterns, inMiningArea, this::onEntry, () -> times.get().sessionGapMillis());
 		outside = new OutsideMining(patterns, inMiningArea, journal::activeSession, this::onMining);
 		stash = new Stash(patterns, inMiningArea, journal::activeSession, this::onStash);
-		breaks = new Breaks(inMiningArea, journal::activeSession, this::onBreak);
-		pauses = new Pauses(inMiningArea, journal::activeSession, this::onBreak);
+		breaks = new Breaks(inMiningArea, journal::activeSession, this::onBreak, () -> times.get().breakMillis());
+		pauses = new Pauses(inMiningArea, journal::activeSession, this::onBreak, () -> times.get().pauseMillis());
 		meter = new MiningNow(inMiningArea);
 		fiesta = new Fiesta(patterns);
 		this.inMiningArea = inMiningArea;
@@ -284,7 +287,7 @@ public final class JournalRun {
 	}
 
 	public boolean onBreak(long now) {
-		return breaks.current(now) != null;
+		return breaks.onBreak(now);
 	}
 
 	public Fiesta.Reading fiesta(long now) {

@@ -90,6 +90,39 @@ class DeployableTimersTest {
 		assertTrue(changes.contains(new Ended(Deployables.defaults().byName("Will-o'-wisp"), 1, End.REPLACED, true)));
 	}
 
+	// 12-02 JADE_1: own 21287 at 9s t=805997, removed line t=806099, new 22227 t=806996. the old one ended on the line
+	// and the gap gave "No Will-o'-wisp". 1st sighting made up
+	@Test
+	void replacedOwnOneCountsTillTheNewOneShows() {
+		scan(515_000, -146.0, 26.0, -180.0, new Seen(21287, WISP_300, -148.1, 27.6, -181.4));
+		scan(805_997, -137.1, 10.0, -161.3, new Seen(21287, wisp(9), -148.1, 26.3, -181.4));
+		tick(805_997, true);
+		timers.onChat(806_099, REMOVED);
+		tick(806_099, true);
+		assertNotNull(timers.shown(806_099, true), "old one till the new shows");
+		tick(806_500, true);
+		assertNotNull(timers.shown(806_500, true));
+		scan(806_996, -137.1, 10.0, -161.3, new Seen(22227, WISP_300, -144.8, 9.6, -154.7));
+		tick(806_996, true);
+		Shown shown = timers.shown(806_996, true);
+		assertTrue(shown.own());
+		assertEquals(300_000, shown.millis());
+		assertTrue(changes.contains(new Ended(Deployables.defaults().byName("Will-o'-wisp"), 21287, End.REPLACED, true)));
+		assertTrue(changes.stream().noneMatch(c -> c instanceof RanOut));
+	}
+
+	@Test
+	void replacedOwnOneEndsWhenNoNewOneShows() {
+		scan(1_000, 0, 0, 0, new Seen(1, WISP_300, 1, 0, 0));
+		timers.onChat(100_000, REMOVED);
+		tick(103_000, true);
+		assertNotNull(timers.shown(103_000, true));
+		tick(103_001, true);
+		assertNull(timers.shown(103_001, true));
+		assertTrue(changes.contains(new Ended(Deployables.defaults().byName("Will-o'-wisp"), 1, End.REPLACED, true)));
+		assertTrue(changes.stream().noneMatch(c -> c instanceof RanOut));
+	}
+
 	// 12-06 ONYX_1: 39527 at 9s t=1457997, out of view 1458995, back at 1s t=1465997, despawn line t=1466281
 	@Test
 	void countsThroughAnOutOfViewGapThenDespawns() {

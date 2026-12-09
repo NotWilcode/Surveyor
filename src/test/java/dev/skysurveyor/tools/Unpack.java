@@ -59,6 +59,7 @@ public final class Unpack {
 			write(dir, "config.json", report.parts().get("config"), wrote);
 			write(dir, "hud.json", report.parts().get("hud"), wrote);
 			write(dir, "excluded.json", report.parts().get("excluded"), wrote);
+			write(dir, "consumables.jsonl", report.parts().get("consumables"), wrote);
 		}
 		Prices prices = prices(report);
 		if (!Files.exists(dir.resolve("prices.json"))) write(dir, "prices.json", GSON.toJson(prices.book()), wrote);

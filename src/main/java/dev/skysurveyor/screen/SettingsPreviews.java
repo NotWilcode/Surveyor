@@ -69,15 +69,23 @@ final class SettingsPreviews {
 		switch (preview) {
 			case TOAST -> toast(out, settings.summary(), font, width);
 			case TITLE -> title(out, settings.entryTitle(), font, width, focus);
-			case WAYPOINT -> waypoint(out, settings.waypoints().isFossil(), settings.waypoints().colorRgb(), font);
+			case WAYPOINT -> waypoint(out, settings.waypoints().isFossil(), settings.waypoints().colorRgb(), FossilWaypoint.label(23), 40, 24, font);
+			case CORPSE -> waypoint(out, settings.waypoints().isCorpse(), settings.waypoints().corpseRgb(), "Corpse 14m", 12, 30, font);
 			case PITY -> alert(out, settings.mining().isPityAlert(), settings.titles().text(AlertText.PITY, null), font, width);
 			case EFFECT -> alert(out, settings.mining().isEffectAlert(),
 					RanOutAlert.text(List.of(Consumable.PRISTINE_POTATO), settings.titles()), font, width);
 			case DEPLOYABLE -> deployable(out, settings.mining().isDeployableAlert(), settings.titles(), font, width);
 			case HOLD -> alert(out, settings.mining().isHoldBoostAlert(), BoostHold.text(null, settings.titles()), font, width);
+			case SWAP -> alert(out, settings.mining().isSwapDrillAlert(),
+					settings.titles().text(AlertText.SWAP_DRILL, Integer.toString(settings.mining().swapDrillCold())), font, width);
 			case LOOKS -> looks(out, settings.looks(), font, width);
-			case READY -> alert(out, settings.mining().isReadyTitle(),
+			case READY -> alert(out, settings.mining().isReadyAlert(),
 					LiveAbility.readyText("Mining Speed Boost", settings.titles()), font, width);
+			case PORTAL -> {
+				if (!settings.portal().isShow()) break;
+				space(out);
+				out.add(PortalPreview.of(settings.portal(), font, width, width / 2));
+			}
 		}
 		return out;
 	}
@@ -125,10 +133,8 @@ final class SettingsPreviews {
 		if (!shown.isShow()) return;
 		boolean verdict = "Mine or skip".equals(focus);
 		space(out);
-		EntryTitle.Text example = EntryTitle.example(shown.isVerdict());
 		// mine or skip = its line only (player review 12-04)
-		EntryTitle.Text text = verdict && shown.isVerdict() ? dimmedBut(example, example.lines().size() - 1) : example;
-		drawTitle(out, text, font, width);
+		drawTitle(out, EntryTitleOverlay.example(shown, verdict && shown.isVerdict()), font, width);
 	}
 
 	private static void alert(List<UIComponent> out, boolean on, EntryTitle.Text text, Font font, int width) {
@@ -154,22 +160,9 @@ final class SettingsPreviews {
 		}));
 	}
 
-	// grey, but line keep stays as is
-	private static EntryTitle.Text dimmedBut(EntryTitle.Text text, int keep) {
-		List<String> lines = new ArrayList<>();
-		for (int i = 0; i < text.lines().size(); i++) {
-			String line = text.lines().get(i);
-			lines.add(i == keep ? line : "§8" + ScreenParts.strip(line));
-		}
-		return new EntryTitle.Text("§8" + ScreenParts.strip(text.title()), lines, text.alpha());
-	}
-
-	private static void waypoint(List<UIComponent> out, boolean on, int rgb, Font font) {
+	private static void waypoint(List<UIComponent> out, boolean on, int rgb, String label, int boxW, int boxH, Font font) {
 		if (!on) return;
 		space(out);
-		String label = FossilWaypoint.label(23);
-		int boxW = 40;
-		int boxH = 24;
 		int width = Math.max(boxW, font.width(label)) + 4;
 		int height = 10 + boxH + 2;
 		out.add(new Drawn(width, height, (graphics, x, y) -> {

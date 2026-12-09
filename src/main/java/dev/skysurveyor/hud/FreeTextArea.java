@@ -7,24 +7,24 @@ import net.minecraft.client.gui.components.Whence;
 import net.minecraft.client.input.KeyEvent;
 import org.lwjgl.glfw.GLFW;
 
-final class FreeTextArea extends TextAreaComponent {
+public final class FreeTextArea extends TextAreaComponent {
 	// rules = 1 rule a line, text = 1 HUD line
 	private final boolean multiline;
 
-	FreeTextArea(Sizing horizontal, Sizing vertical, boolean multiline) {
+	public FreeTextArea(Sizing horizontal, Sizing vertical, boolean multiline) {
 		super(horizontal, vertical);
 		this.multiline = multiline;
 	}
 
-	int cursor() {
+	public int cursor() {
 		return editBox.cursor();
 	}
 
-	int limit() {
+	public int limit() {
 		return editBox.characterLimit();
 	}
 
-	void set(String text, int cursor) {
+	public void set(String text, int cursor) {
 		text(text);
 		editBox.setSelecting(false);
 		editBox.seekCursor(Whence.ABSOLUTE, cursor);

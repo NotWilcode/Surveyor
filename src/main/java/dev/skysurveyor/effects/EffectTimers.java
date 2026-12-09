@@ -18,6 +18,8 @@ public final class EffectTimers {
 	static final long ENDING_MILLIS = 30_000;
 	// splash msg comes after the potion left ur hand. display choice, first guess
 	static final long BUFF_ITEM_MILLIS = 10_000;
+	// splash: BUFF! chat then the count drop, 0.1 s apart (12-08 log). one use. display choice
+	static final long SAME_USE_MILLIS = 2_000;
 	// smaller fixes ride w/ the next timed save
 	static final long SAVE_CHANGE_MILLIS = 2_000;
 	// suspend or a hang shouldnt eat the timers
@@ -36,8 +38,14 @@ public final class EffectTimers {
 	private int version;
 	// ran out since the last take, for the alert. not set by a load or a fix
 	private final List<Consumable> ranOut = new ArrayList<>();
+	// own uses since the last take, for consumables.jsonl. not the tab or a load
+	private final List<Used> used = new ArrayList<>();
 
-	private record Held(int slot, Consumable consumable, int count, EffectTime duration) {
+	// splash = a splash potion, costs a bit more
+	public record Used(Consumable consumable, long at, boolean splash) {
+	}
+
+	private record Held(int slot, Consumable consumable, int count, EffectTime duration, boolean splash) {
 	}
 
 	// at = last in hand
@@ -88,7 +96,7 @@ public final class EffectTimers {
 		if (held != null && held.consumable() != null && held.slot() == slot && used && held.duration() != null) {
 			boolean gone = consumable == held.consumable() && count == held.count() - 1 || legacyName == null && held.count() == 1;
 			// eating again resets to full (nick 11-22)
-			if (gone) start(held.consumable(), held.duration().millis(), now);
+			if (gone) start(held.consumable(), held.duration().millis(), now, held.splash());
 		}
 		if (held != null && held.consumable() != null && held.duration() != null) {
 			seen.put(held.consumable(), new Seen(held.duration(), now));
@@ -96,7 +104,7 @@ public final class EffectTimers {
 		if (held != null && held.slot() == slot && held.consumable() == consumable && held.count() == count && consumable != null) return;
 		EffectTime duration = consumable == null ? null : text.duration(lore.get());
 		if (duration != null) seen.put(consumable, new Seen(duration, now));
-		held = new Held(slot, consumable, count, duration);
+		held = new Held(slot, consumable, count, duration, legacyName != null && legacyName.contains("Splash"));
 	}
 
 	// splash backup, f.e. count drop missed the use window
@@ -106,7 +114,8 @@ public final class EffectTimers {
 		Long started = startedAt.get(consumable);
 		if (started != null && now - started < FOOTER_IGNORE_MILLIS) return;
 		Seen s = seen.get(consumable);
-		if (s != null && now - s.at() <= BUFF_ITEM_MILLIS) start(consumable, s.duration().millis(), now);
+		// BUFF! is the splash msg
+		if (s != null && now - s.at() <= BUFF_ITEM_MILLIS) start(consumable, s.duration().millis(), now, true);
 	}
 
 	public void onFooter(long now, EffectText.Footer footer) {
@@ -184,9 +193,10 @@ public final class EffectTimers {
 		if (!ending.isEmpty()) version++;
 	}
 
-	private void start(Consumable consumable, long millis, long now) {
-		startedAt.put(consumable, now);
+	private void start(Consumable consumable, long millis, long now, boolean splash) {
+		Long before = startedAt.put(consumable, now);
 		set(consumable, millis);
+		if (before == null || now - before >= SAME_USE_MILLIS) used.add(new Used(consumable, now, splash));
 	}
 
 	private void set(Consumable consumable, long millis) {
@@ -203,6 +213,14 @@ public final class EffectTimers {
 		if (ranOut.isEmpty()) return List.of();
 		List<Consumable> out = List.copyOf(ranOut);
 		ranOut.clear();
+		return out;
+	}
+
+	// held drop or splash, since the last call
+	public List<Used> takeUsed() {
+		if (used.isEmpty()) return List.of();
+		List<Used> out = List.copyOf(used);
+		used.clear();
 		return out;
 	}
 

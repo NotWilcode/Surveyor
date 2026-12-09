@@ -114,6 +114,8 @@ public final class SettingsScreen extends BaseOwoScreen<FlowLayout> implements M
 	private static final int TIP_WIDTH = 200;
 	// quiet ticks before a typed number applies
 	private static final int TYPE_DELAY = 10;
+	private static final String EDIT = "Edit";
+	private static final int EDIT_PAD = 12;
 	private static final Identifier SEARCH_ICON = icon("search_icon");
 	private static final Identifier RESET_ICON = icon("reset_icon");
 	private static final Identifier RESET_ALL_ICON = icon("reset_red_icon");
@@ -1035,7 +1037,11 @@ public final class SettingsScreen extends BaseOwoScreen<FlowLayout> implements M
 			case Setting.Number number when number.slider() -> SLIDER;
 			case Setting.Number number -> fieldWidth(number) + 3 + font.width(number.unit());
 			case Setting.Toggle toggle -> Switch.width(font, true) + (toggle.swatch() == null ? 0 : SWATCH + 4)
-					+ (AlertSound.ofSetting(toggle.name()) == null ? 0 : BUTTON + 2);
+					+ (toggle.beside() == null ? 0 : font.width(toggle.beside().name()) + 4 + fieldWidth(toggle.beside()) + 4
+							+ (toggle.beside().unit().isEmpty() ? 0 : font.width(toggle.beside().unit()) + 6))
+					+ (AlertSound.ofSetting(toggle.name()) == null ? 0 : BUTTON + 2)
+					+ (toggle.panel() == null ? 0 : font.width(EDIT) + EDIT_PAD + 2)
+					+ (toggle.pick() == null ? 0 : dropWidth(toggle.pick()) + 2);
 			case Action action -> font.width(action.button()) + 20;
 		};
 	}
@@ -1072,6 +1078,13 @@ public final class SettingsScreen extends BaseOwoScreen<FlowLayout> implements M
 			default -> {
 			}
 		}
+	}
+
+	// Edit beside a toggle
+	private void openPanel(String panel) {
+		flushTyped();
+		if (SettingsList.PORTAL_PANEL.equals(panel)) minecraft.gui.setScreen(new PortalScreen(this));
+		if (SettingsList.ENTRY_TITLE_PANEL.equals(panel)) minecraft.gui.setScreen(new EntryTitleScreen(this));
 	}
 
 	// screenshot test
@@ -1123,6 +1136,12 @@ public final class SettingsScreen extends BaseOwoScreen<FlowLayout> implements M
 		private boolean pending;
 		private int typedAt;
 		private boolean wasFocused;
+		// the number on a toggle row
+		private TextBoxComponent sideField;
+		private String sideLast;
+		private boolean sidePending;
+		private int sideTypedAt;
+		private boolean sideWasFocused;
 
 		Row(Setting setting) {
 			this.setting = setting;
@@ -1250,6 +1269,25 @@ public final class SettingsScreen extends BaseOwoScreen<FlowLayout> implements M
 					control.child(unit);
 				}
 				case Setting.Toggle t -> {
+					if (t.beside() != null) {
+						Setting.Number number = t.beside();
+						LabelComponent name = label("§7" + number.name());
+						name.margins(Insets.right(2));
+						control.child(name);
+						sideField = UIComponents.textBox(Sizing.fixed(fieldWidth(number)));
+						sideField.verticalSizing(Sizing.fixed(BUTTON));
+						sideField.setMaxLength(24);
+						sideField.text(Setting.Number.format(number.get().applyAsDouble(settings)));
+						sideLast = sideField.getValue();
+						homeFields.add(sideField);
+						tips.put(sideField, split("§f" + number.name() + "\n§7" + number.description() + "\n§8Default: " + number.defaultText()));
+						control.child(sideField);
+						if (!number.unit().isEmpty()) {
+							LabelComponent unit = label("§f" + number.unit());
+							unit.margins(Insets.of(0, 0, 1, 5));
+							control.child(unit);
+						}
+					}
 					if (t.swatch() != null) {
 						swatch = UIContainers.horizontalFlow(Sizing.fixed(SWATCH), Sizing.fixed(SWATCH));
 						swatch.cursorStyle(CursorStyle.HAND);
@@ -1266,6 +1304,19 @@ public final class SettingsScreen extends BaseOwoScreen<FlowLayout> implements M
 						speaker.verticalSizing(Sizing.fixed(BUTTON));
 						control.child(speaker);
 					}
+					if (t.panel() != null) {
+						ButtonComponent edit = PackButton.sized(EDIT, EDIT_PAD, b -> openPanel(t.panel()));
+						edit.margins(Insets.right(2));
+						control.child(edit);
+					}
+					if (t.pick() != null) {
+						dropButton = PackButton.button(Component.literal(""), b -> dropdown.toggle(this, b, () -> dropdownList(b)));
+						dropButton.horizontalSizing(Sizing.fixed(dropWidth(t.pick())));
+						dropButton.verticalSizing(Sizing.fixed(BUTTON));
+						dropButton.margins(Insets.right(2));
+						tips.put(dropButton, split("§f" + t.pick().name() + "\n§8Default: " + t.pick().defaultText()));
+						control.child(dropButton);
+					}
 					toggle = new Switch(t.get().test(settings), true, on -> apply(s -> t.set().apply(s, on)));
 					tips.put(toggle, split("§f" + setting.name() + "\n§8Default: " + (t.get().test(Settings.DEFAULTS) ? "On" : "Off")));
 					control.child(toggle);
@@ -1281,7 +1332,7 @@ public final class SettingsScreen extends BaseOwoScreen<FlowLayout> implements M
 
 		// under its button, above if no room. right edges line up
 		FlowLayout dropdownList(ButtonComponent anchor) {
-			Choice<?> choice = (Choice<?>) setting;
+			Choice<?> choice = setting instanceof Setting.Toggle t ? t.pick() : (Choice<?>) setting;
 			FlowLayout items = UIContainers.verticalFlow(Sizing.content(), Sizing.content());
 			listTips.clear();
 			int listWidth = Dropdown.width(anchor.width(), font, choice.options().stream().map(o -> o.label() + Dropdown.DEFAULT_TAG).toList())
@@ -1502,6 +1553,7 @@ public final class SettingsScreen extends BaseOwoScreen<FlowLayout> implements M
 		// polled bc caxton cancels onValueChange
 		void poll() {
 			if (pendingColor != null && ticks - colorAt >= TYPE_DELAY) flushColor();
+			pollSide();
 			if (!(setting instanceof Setting.Number) || field == null) return;
 			boolean focused = field.isFocused();
 			if (!field.getValue().equals(lastText)) {
@@ -1516,8 +1568,32 @@ public final class SettingsScreen extends BaseOwoScreen<FlowLayout> implements M
 			wasFocused = focused;
 		}
 
+		private void pollSide() {
+			if (sideField == null) return;
+			boolean focused = sideField.isFocused();
+			if (!sideField.getValue().equals(sideLast)) {
+				sideLast = sideField.getValue();
+				sidePending = true;
+				sideTypedAt = ticks;
+				refresh();
+			}
+			if (sidePending && (!focused || ticks - sideTypedAt >= TYPE_DELAY)) flushSide();
+			// bad text, saved value back
+			else if (sideWasFocused && !focused) refresh();
+			sideWasFocused = focused;
+		}
+
+		private void flushSide() {
+			if (!sidePending || sideField == null || !(setting instanceof Setting.Toggle t) || t.beside() == null) return;
+			sidePending = false;
+			Setting.Number number = t.beside();
+			Double value = number.parse(sideField.getValue());
+			if (value == null || !apply(s -> number.set().apply(s, value))) refresh();
+		}
+
 		void flush() {
 			flushColor();
+			flushSide();
 			if (!pending || field == null || !(setting instanceof Setting.Number number)) return;
 			pending = false;
 			Double value = number.parse(field.getValue());
@@ -1530,7 +1606,8 @@ public final class SettingsScreen extends BaseOwoScreen<FlowLayout> implements M
 			nameRow.clearChildren();
 			nameRow.child(label((unused == null ? "§f" : "§8") + setting.name()));
 			if (changed) nameRow.child(reset);
-			String text = noteText != null ? noteText : unused != null ? "§8" + unused : "§7" + setting.line(settings);
+			// why it's unused is in the side panel
+			String text = noteText != null ? noteText : (unused != null ? "§8" : "§7") + setting.line(settings);
 			// .text() relayouts, only on a real change
 			if (!text.equals(lineText)) line.text(Component.literal(lineText = text));
 			extra.clearChildren();
@@ -1568,6 +1645,11 @@ public final class SettingsScreen extends BaseOwoScreen<FlowLayout> implements M
 				case Setting.Toggle t -> {
 					toggle.on(t.get().test(settings));
 					toggle.active(active);
+					if (sideField != null) refreshSide(t.beside(), active);
+					if (t.pick() != null) {
+						refreshChoice(t.pick());
+						dropButton.active(active && t.get().test(settings));
+					}
 					if (speaker != null) {
 						SoundPick pick = SoundPick.parse(settings.sounds().pick(alertSound));
 						boolean silent = pick instanceof SoundPick.Silent || settings.sounds().volume(alertSound) == 0;
@@ -1593,6 +1675,25 @@ public final class SettingsScreen extends BaseOwoScreen<FlowLayout> implements M
 				}
 				case Action action -> {
 				}
+			}
+		}
+
+		private void refreshSide(Setting.Number number, boolean active) {
+			sideField.setEditable(active);
+			double value = number.get().applyAsDouble(settings);
+			Double typed = number.parse(sideField.getValue());
+			// reset or hand edit, never while typing
+			if (!sideField.isFocused() && (typed == null || typed != value)) {
+				sideField.setValue(Setting.Number.format(value));
+				sideLast = sideField.getValue();
+				sidePending = false;
+				typed = value;
+			}
+			if (typed == null) {
+				LabelComponent error = label("§cNot a number from " + Setting.Number.format(number.min()) + " to "
+						+ Setting.Number.format(number.max()) + ", still using " + Setting.Number.format(value));
+				error.horizontalSizing(Sizing.fill(100));
+				extra.child(error);
 			}
 		}
 

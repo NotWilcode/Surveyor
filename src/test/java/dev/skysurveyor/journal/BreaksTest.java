@@ -21,12 +21,13 @@ import dev.skysurveyor.journal.JournalStats.SessionSummary;
 import dev.skysurveyor.util.Guard;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
-// made up gaps, rec 5 has none over 43s
+// made up gaps, rec 5 has none over 43s. every gap over 30 s saved since 0.30.0-alpha.5
 class BreaksTest {
 	private static final long MINUTE = 60_000;
 	private final List<BreakEntry> breaks = new ArrayList<>();
@@ -40,9 +41,17 @@ class BreaksTest {
 		hit(0);
 		hit(MINUTE);
 		hit(6 * MINUTE);
-		assertEquals(List.of(new BreakEntry(1, 0, MINUTE, 6 * MINUTE)), breaks);
-		// 1st 2 min still count
-		assertEquals(3 * MINUTE, Breaks.counted(breaks, 0, 6 * MINUTE));
+		assertEquals(List.of(new BreakEntry(1, 0, 0, MINUTE), new BreakEntry(1, 0, MINUTE, 6 * MINUTE)), breaks);
+		// 1st 2 min still count, the 1 min gap adds nothing
+		assertEquals(3 * MINUTE, Breaks.counted(breaks, 0, 6 * MINUTE, Breaks.BREAK_MILLIS));
+	}
+
+	@Test
+	void gapsUpTo30sArentSaved() {
+		hit(0);
+		hit(30_000);
+		hit(55_000);
+		assertTrue(breaks.isEmpty());
 	}
 
 	@Test
@@ -50,14 +59,51 @@ class BreaksTest {
 		hit(0);
 		hit(2 * MINUTE);
 		hit(3 * MINUTE + 59_000);
-		assertTrue(breaks.isEmpty());
+		assertEquals(2, breaks.size(), "saved, so a lower break after can count them");
+		assertEquals(0, Breaks.counted(breaks, 0, 4 * MINUTE, Breaks.BREAK_MILLIS));
+	}
+
+	@Test
+	void breakAfterIsAppliedWhenSummed() {
+		hit(0);
+		hit(MINUTE);
+		hit(4 * MINUTE);
+		assertEquals(4 * MINUTE, Breaks.counted(breaks, 0, 4 * MINUTE, 0));
+		assertEquals(3 * MINUTE, Breaks.counted(breaks, 0, 4 * MINUTE, Breaks.SAVE_MILLIS));
+		assertEquals(2 * MINUTE, Breaks.counted(breaks, 0, 4 * MINUTE, MINUTE));
+		assertEquals(MINUTE, Breaks.counted(breaks, 0, 4 * MINUTE, Breaks.BREAK_MILLIS));
+		assertEquals(0, Breaks.counted(breaks, 0, 4 * MINUTE, 3 * MINUTE));
+		// pauses count whole whatever it is
+		BreakEntry pause = new BreakEntry(1, 0, 5 * MINUTE, 6 * MINUTE, Pauses.MANUAL);
+		assertEquals(MINUTE, Breaks.counted(List.of(pause), 0, 6 * MINUTE, 10 * MINUTE));
+		JournalEntry shaft = EntryBuilder.entry().sessionId(0).enteredAt(4 * MINUTE).durationMillis(MINUTE).build();
+		SessionSummary longer = JournalStats.sessions(List.of(shaft), List.of(), breaks, 10 * MINUTE).getFirst();
+		SessionSummary shorter = JournalStats.sessions(List.of(shaft), List.of(), breaks, MINUTE).getFirst();
+		assertEquals(5 * MINUTE, longer.rateMillis());
+		assertEquals(3 * MINUTE, shorter.rateMillis());
+		assertEquals(MINUTE, shorter.withBreaks(breaks, 2 * MINUTE).breakMillis());
+		assertEquals(4 * MINUTE, JournalStats.allTime(List.of(shaft), List.of(), breaks, 2 * MINUTE).timeMillis());
+	}
+
+	@Test
+	void breakAfterMovesTheHudMark() {
+		long[] after = {Breaks.BREAK_MILLIS};
+		Breaks own = new Breaks(() -> inMines, journal::activeSession, e -> {
+		}, () -> after[0]);
+		journal.onBlockHit(0);
+		own.onBlockHit(0);
+		assertNotNull(own.current(MINUTE));
+		assertFalse(own.onBreak(2 * MINUTE), "2 min isnt over 2 min");
+		assertTrue(own.onBreak(2 * MINUTE + 1));
+		after[0] = 5 * MINUTE;
+		assertFalse(own.onBreak(3 * MINUTE), "read on every ask");
 	}
 
 	@Test
 	void pickaxeAbilityCountsAsMining() {
 		hit(0);
-		event(MINUTE, new PickaxeAbility("Pickobulus"));
-		hit(2 * MINUTE + 30_000);
+		event(20_000, new PickaxeAbility("Pickobulus"));
+		hit(45_000);
 		assertTrue(breaks.isEmpty());
 	}
 
@@ -67,7 +113,7 @@ class BreaksTest {
 		event(30_000, new ShaftEntered(null));
 		// looting, campfire, afk: in a shaft, not mining
 		event(12 * MINUTE, new ShaftLeft(null));
-		hit(13 * MINUTE);
+		hit(12 * MINUTE + 20_000);
 		assertTrue(breaks.isEmpty());
 	}
 
@@ -110,8 +156,8 @@ class BreaksTest {
 	void currentBreakForLiveRates() {
 		hit(0);
 		hit(10 * MINUTE);
-		assertNull(tracker.current(11 * MINUTE));
-		assertNull(tracker.current(12 * MINUTE), "2 min isnt over 2 min");
+		assertNull(tracker.current(10 * MINUTE + 30_000), "30 s isnt over 30 s");
+		assertEquals(new BreakEntry(1, 0, 10 * MINUTE, 11 * MINUTE), tracker.current(11 * MINUTE), "counts 0 till 2 min");
 		assertEquals(new BreakEntry(1, 0, 10 * MINUTE, 14 * MINUTE), tracker.current(14 * MINUTE));
 		event(14 * MINUTE, new ShaftEntered(null));
 		assertNull(tracker.current(20 * MINUTE), "in a shaft");
@@ -182,7 +228,7 @@ class BreaksTest {
 	void recordingFiveHasNoBreaks() throws IOException {
 		Replayed plain = replay(-1);
 		assumeTrue(plain != null, "Recording not available");
-		assertTrue(plain.breaks.isEmpty());
+		assertTrue(plain.breaks.stream().allMatch(b -> b.to() - b.from() <= 43_000), "none over 43 s");
 		SessionSummary without = JournalStats.sessions(plain.entries, plain.mining, List.of()).getFirst();
 		SessionSummary with = JournalStats.sessions(plain.entries, plain.mining, plain.breaks).getFirst();
 		assertEquals(without.rateMillis(), with.rateMillis());
@@ -196,8 +242,9 @@ class BreaksTest {
 		Replayed plain = replay(-1);
 		assumeTrue(plain != null, "Recording not available");
 		Replayed paused = replay(10);
-		assertEquals(1, paused.breaks.size());
-		BreakEntry pause = paused.breaks.getFirst();
+		List<BreakEntry> over = paused.breaks.stream().filter(b -> b.to() - b.from() > Breaks.BREAK_MILLIS).toList();
+		assertEquals(1, over.size());
+		BreakEntry pause = over.getFirst();
 		long before = pause.to() - pause.from() - 10 * MINUTE;
 		assertTrue(before >= 0 && before < Breaks.BREAK_MILLIS, "gap there w/o the pause " + before);
 		SessionSummary original = JournalStats.sessions(plain.entries, plain.mining, List.of()).getFirst();

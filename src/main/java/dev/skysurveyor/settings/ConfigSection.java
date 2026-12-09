@@ -41,9 +41,11 @@ record ConfigSection<T>(String key, Function<Settings, T> get, BiFunction<Settin
 			Settings::withJournalLayout, JournalLayout::read, true);
 	static final ConfigSection<LooksSettings> LOOKS = gson("looks", LooksSettings.class, Settings::looks, Settings::withLooks,
 			LooksSettings::repaired);
+	static final ConfigSection<PortalSettings> PORTAL = gson("portal", PortalSettings.class, Settings::portal, Settings::withPortal,
+			PortalSettings::repaired);
 	// new ones last
 	static final List<ConfigSection<?>> ALL = List.of(MONEY, JOURNAL, SUMMARY, PERSONAL_BESTS, DEV, ENTRY_TITLE, WAYPOINTS, CALCULATOR, BADGES,
-			MINING, SOUNDS, TITLES, JOURNAL_LAYOUT, LOOKS);
+			MINING, SOUNDS, TITLES, JOURNAL_LAYOUT, LOOKS, PORTAL);
 
 	private static <T> ConfigSection<T> gson(String key, Class<T> type, Function<Settings, T> get, BiFunction<Settings, T, Settings> with,
 			UnaryOperator<T> repaired) {

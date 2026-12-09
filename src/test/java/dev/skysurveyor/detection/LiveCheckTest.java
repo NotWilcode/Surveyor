@@ -188,6 +188,17 @@ class LiveCheckTest {
 		assertTrue(second.ok());
 	}
 
+	// 12-09 log: rejoined inside ONYX_2, live knew it was entered 105 s before the log
+	@Test
+	void entryBeforeTheLogIsSkipped() {
+		List<JsonObject> records = records(ENTRY_START.formatted("0.30.0-alpha.16"), LIVE_ENTRY.formatted(11_000, "ONYX_2", -105_490, 109_115));
+		EntryRow row = RecordingReplay.checkEntries(records, List.of(entry("ONYX_2", 500, null))).getFirst();
+		assertTrue(row.beforeLog());
+		assertTrue(row.ok());
+		assertFalse(RecordingReplay.checkEntries(records(ENTRY_START.formatted("0.30.0-alpha.16"), LIVE_ENTRY.formatted(11_000, "ONYX_2", 400, 109_115)),
+				List.of()).getFirst().ok(), "in the log + not replayed still fails");
+	}
+
 	private static Entry entry(String shaft, long entered, Long search) {
 		return new Entry(shaft, entered, search);
 	}

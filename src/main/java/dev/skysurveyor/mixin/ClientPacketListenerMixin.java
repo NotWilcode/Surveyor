@@ -2,6 +2,7 @@ package dev.skysurveyor.mixin;
 
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockChangedAckPacket;
+import net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket;
 import net.minecraft.network.protocol.game.ClientboundLoginPacket;
 import net.minecraft.network.protocol.game.ClientboundRespawnPacket;
 import net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket;
@@ -57,12 +58,22 @@ public abstract class ClientPacketListenerMixin {
 	private void skysurveyor$onSound(ClientboundSoundPacket packet, CallbackInfo ci) {
 		Guard.run("recorder sound", () -> Surveyor.RECORDER.onSound(packet.getSound(), packet.getSource(), packet.getX(), packet.getY(),
 				packet.getZ(), packet.getVolume(), packet.getPitch(), null));
+		// where the server played it, ur client pos runs ahead when moving
+		Guard.run("corpse ping", () -> Surveyor.CORPSES.onSound(packet.getSound(), packet.getPitch(), packet.getX(), packet.getY(), packet.getZ()));
 	}
 
 	@Inject(method = "handleSoundEntityEvent", require = 0, at = @At(value = "INVOKE", target = ENSURE_THREAD, shift = At.Shift.AFTER))
 	private void skysurveyor$onEntitySound(ClientboundSoundEntityPacket packet, CallbackInfo ci) {
 		Guard.run("recorder sound", () -> Surveyor.RECORDER.onSound(packet.getSound(), packet.getSource(), 0, 0, 0, packet.getVolume(),
 				packet.getPitch(), packet.getId()));
+		Guard.run("corpse ping", () -> Surveyor.CORPSES.onEntitySound(packet.getSound(), packet.getPitch(), packet.getId()));
+	}
+
+	// extra game logs only, near a portal
+	@Inject(method = "handleParticleEvent", require = 0, at = @At(value = "INVOKE", target = ENSURE_THREAD, shift = At.Shift.AFTER))
+	private void skysurveyor$onParticle(ClientboundLevelParticlesPacket packet, CallbackInfo ci) {
+		Guard.run("recorder particle", () -> Surveyor.RECORDER.onParticle(packet.getParticle(), packet.getX(), packet.getY(), packet.getZ(),
+				packet.getCount(), packet.getXDist(), packet.getYDist(), packet.getZDist(), packet.getMaxSpeed()));
 	}
 
 	@Inject(method = "handleBlockChangedAck", require = 0, at = @At(value = "INVOKE", target = ENSURE_THREAD, shift = At.Shift.AFTER))

@@ -2,6 +2,7 @@ package dev.skysurveyor.money;
 
 import java.nio.file.Path;
 import java.util.AbstractMap;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.List;
@@ -13,8 +14,10 @@ import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
 import java.util.function.Function;
+import java.util.function.Predicate;
 
 import com.google.gson.JsonObject;
 
@@ -23,7 +26,9 @@ import dev.skysurveyor.data.SkyblockItems;
 import dev.skysurveyor.detection.Shaft;
 import dev.skysurveyor.detection.ShaftEvent;
 import dev.skysurveyor.detection.TextPatterns;
+import dev.skysurveyor.effects.Consumable;
 import dev.skysurveyor.journal.JournalEntry;
+import dev.skysurveyor.journal.JsonLinesFile;
 import dev.skysurveyor.journal.MiningEntry;
 import dev.skysurveyor.settings.LiveSettings;
 import dev.skysurveyor.settings.MoneySettings;
@@ -69,6 +74,17 @@ public final class LiveMoney {
 	private volatile Excluded excluded = Excluded.NONE;
 	// null = not loaded yet, or a broken file still there
 	private volatile Path excludedFile;
+	// consumables.jsonl, loaded + new ones. null file = not started
+	private final AtomicReference<List<ConsumableUse>> uses = new AtomicReference<>(List.of());
+	private final AtomicInteger usesChanges = new AtomicInteger();
+	private volatile JsonLinesFile<ConsumableUse> usesFile;
+	// client thread
+	private final ConsumableLog log = new ConsumableLog();
+	// key = changes + uses changes, any thread
+	private volatile SpendAt spendAt;
+
+	private record SpendAt(int changes, int uses, Spend spend) {
+	}
 
 	private final Valuer cachedUntaxed = Valuer.of(this::untaxed, this::untaxedLines);
 	private final Valuer cached = new Valuer() {
@@ -111,6 +127,15 @@ public final class LiveMoney {
 			ItemNames.use(itemNames());
 			changes.incrementAndGet();
 		});
+		JsonLinesFile<ConsumableUse> consumables = new JsonLinesFile<>(folder.resolve(ConsumableUse.FILE), ConsumableUse.class,
+				ConsumableUse::complete, this::run);
+		usesFile = consumables;
+		// queued 1st, so appends after it arent read twice
+		consumables.load().thenAccept(read -> {
+			if (read.isEmpty()) return;
+			uses.updateAndGet(added -> concat(read, added));
+			usesChanges.incrementAndGet();
+		});
 		Path file = folder.resolve(Excluded.FILE);
 		run(() -> {
 			Excluded read = SmallFile.read(file, Excluded::fromJson, Excluded.NONE, "excluded shafts");
@@ -127,7 +152,49 @@ public final class LiveMoney {
 
 	// what a session, day or range is worth. cached values, client thread only
 	public SessionMoney sessionMoney() {
-		return new SessionMoney(cached, excluded);
+		return new SessionMoney(cached, excluded, spend());
+	}
+
+	// own consumables priced w/ todays settings, any thread
+	public Spend spend() {
+		int now = changes.get();
+		int added = usesChanges.get();
+		SpendAt at = spendAt;
+		if (at != null && at.changes() == now && at.uses() == added) return at.spend();
+		PriceBook book = book();
+		Spend spend = Spend.of(uses.get(), settings(), book.isEmpty() ? null : book::get);
+		spendAt = new SpendAt(now, added, spend);
+		return spend;
+	}
+
+	// own uses charged to this session, any thread
+	public List<ConsumableUse> uses(long session) {
+		return uses.get().stream().filter(use -> use.session() == session).toList();
+	}
+
+	// own use of a consumable, client thread. session null = none running
+	public void used(Consumable consumable, long at, boolean splash, Long session) {
+		var book = book();
+		save(log.used(consumable, at, splash, PriceRules.market(consumable, splash, book::get), session));
+	}
+
+	// every tick, client thread. running = its effect timer still on
+	public void tickConsumables(Long session, Predicate<Consumable> running) {
+		for (ConsumableUse use : log.tick(session, running)) save(use);
+	}
+
+	private void save(ConsumableUse use) {
+		JsonLinesFile<ConsumableUse> file = usesFile;
+		if (use == null || file == null) return;
+		uses.updateAndGet(had -> concat(had, List.of(use)));
+		usesChanges.incrementAndGet();
+		file.append(use);
+	}
+
+	private static List<ConsumableUse> concat(List<ConsumableUse> a, List<ConsumableUse> b) {
+		List<ConsumableUse> all = new ArrayList<>(a);
+		all.addAll(b);
+		return List.copyOf(all);
 	}
 
 	// cached, client thread only. saved entries only
@@ -205,9 +272,9 @@ public final class LiveMoney {
 		if (event instanceof ShaftEvent.ShaftEntered) refresh();
 	}
 
-	// goes up on price, setting or excluded change, screens redraw on it
+	// goes up on price, setting, excluded or consumable change, screens redraw on it
 	public int changes() {
-		return changes.get() + excludedChanges.get();
+		return changes.get() + excludedChanges.get() + usesChanges.get();
 	}
 
 	// prices + settings only, for what keeps excluded shafts (calculator)

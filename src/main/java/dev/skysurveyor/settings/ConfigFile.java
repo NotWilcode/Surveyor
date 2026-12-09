@@ -63,8 +63,13 @@ final class ConfigFile {
 		JsonObject old = GSON.toJsonTree(before).getAsJsonObject();
 		save(json -> {
 			JsonObject part = json.has(key) && json.get(key).isJsonObject() ? json.getAsJsonObject(key) : new JsonObject();
-			GSON.toJsonTree(after).getAsJsonObject().entrySet().forEach(e -> {
+			JsonObject now = GSON.toJsonTree(after).getAsJsonObject();
+			now.entrySet().forEach(e -> {
 				if (!Objects.equals(old.get(e.getKey()), e.getValue())) part.add(e.getKey(), e.getValue());
+			});
+			// back to null = back to the default, f.e. entryTitle's template
+			old.keySet().forEach(k -> {
+				if (!now.has(k)) part.remove(k);
 			});
 			json.add(key, part);
 		});

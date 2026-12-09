@@ -55,7 +55,26 @@ class PausesTest {
 		pauses.tick(5 * MINUTE, false);
 		assertFalse(pauses.paused());
 		assertEquals(List.of(new BreakEntry(1, 0, MINUTE, 5 * MINUTE, Pauses.SPAWN)), saved);
-		assertEquals(4 * MINUTE, Breaks.counted(saved, 0, 5 * MINUTE), "no 2 min grace");
+		assertEquals(4 * MINUTE, Breaks.counted(saved, 0, 5 * MINUTE, Breaks.BREAK_MILLIS), "no 2 min grace");
+	}
+
+	@Test
+	void ownDelayMovesTheSpawnPause() {
+		long[] delay = {3 * SECOND};
+		Pauses own = new Pauses(() -> inMines, journal::activeSession, saved::add, () -> delay[0]);
+		journal.newSession(0);
+		own.tick(MINUTE, true);
+		own.tick(MINUTE + 3 * SECOND - 1, true);
+		assertFalse(own.paused());
+		own.tick(MINUTE + 3 * SECOND, true);
+		assertTrue(own.paused());
+		assertEquals(new BreakEntry(1, 0, MINUTE, 2 * MINUTE, Pauses.SPAWN), own.current(2 * MINUTE), "still from landing");
+		own.tick(3 * MINUTE, false);
+		delay[0] = 60 * SECOND;
+		own.tick(4 * MINUTE, true);
+		own.tick(4 * MINUTE + 30 * SECOND, true);
+		assertFalse(own.paused(), "read on every tick");
+		assertEquals(Pauses.SPAWN_DELAY_MILLIS, TrackingTimes.DEFAULTS.pauseMillis());
 	}
 
 	@Test
@@ -240,10 +259,10 @@ class PausesTest {
 		// break 1 to 11 min, paused 3 to 8 min inside it
 		BreakEntry gap = new BreakEntry(1, 0, MINUTE, 11 * MINUTE);
 		BreakEntry pause = new BreakEntry(1, 0, 3 * MINUTE, 8 * MINUTE, Pauses.SPAWN);
-		assertEquals(8 * MINUTE, Breaks.counted(List.of(gap, pause), 0, 11 * MINUTE));
+		assertEquals(8 * MINUTE, Breaks.counted(List.of(gap, pause), 0, 11 * MINUTE, Breaks.BREAK_MILLIS));
 		// pause over the grace, break part after it
 		BreakEntry early = new BreakEntry(1, 0, MINUTE, 2 * MINUTE, Pauses.MANUAL);
-		assertEquals(9 * MINUTE, Breaks.counted(List.of(gap, early), 0, 11 * MINUTE));
+		assertEquals(9 * MINUTE, Breaks.counted(List.of(gap, early), 0, 11 * MINUTE, Breaks.BREAK_MILLIS));
 		assertEquals(5 * MINUTE, Breaks.paused(List.of(gap, pause), 0, 11 * MINUTE));
 	}
 

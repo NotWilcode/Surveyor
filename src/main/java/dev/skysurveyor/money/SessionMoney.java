@@ -1,6 +1,7 @@
 package dev.skysurveyor.money;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -14,14 +15,20 @@ import dev.skysurveyor.journal.ShaftLoops.Loop;
 
 // what a session, day, range or all time is worth (Docs/session-money-design.md)
 // the journal screen, hud, report + pbs ask here. own values in, excluded shafts taken out here only
-// immutable, the valuer decides the thread
+// immutable, the valuer decides the thread. spend = own consumables, a sessions cost (design 0.30 s5)
 public final class SessionMoney {
 	private final Valuer valuer;
 	private final Excluded excluded;
+	private final Spend spend;
 
 	public SessionMoney(Valuer valuer, Excluded excluded) {
+		this(valuer, excluded, Spend.NONE);
+	}
+
+	public SessionMoney(Valuer valuer, Excluded excluded, Spend spend) {
 		this.valuer = valuer;
 		this.excluded = excluded;
+		this.spend = spend;
 	}
 
 	// in the money. null = excluded or no price
@@ -31,18 +38,20 @@ public final class SessionMoney {
 
 	// saved session, ends at its last activity
 	public Worth of(SessionSummary session) {
-		return span(session.start(), session.entries(), session.entries(), session.mining(), session.breaks(), session.end(), null);
+		return span(session.start(), session.entries(), session.entries(), session.mining(), session.breaks(), session.breakAfter(), session.end(),
+				null).plusSpent(spend.coins(session.id()));
 	}
 
-	// type null = all. else only those shafts, no outside coins, the sessions whole time
+	// type null = all. else only those shafts, no outside coins or consumables, the sessions whole time
 	public Worth of(SessionSummary session, String shaftType) {
 		if (shaftType == null) return of(session);
 		List<JournalEntry> typed = session.entries().stream().filter(entry -> shaftType.equals(entry.shaftType())).toList();
-		return span(session.start(), typed, session.entries(), List.of(), session.breaks(), session.end(), null);
+		return span(session.start(), typed, session.entries(), List.of(), session.breaks(), session.breakAfter(), session.end(), null);
 	}
 
 	// part of a saved session, after from up to to (the 1st part from its start)
 	// shafts that left in it, mining saved in it, breaks clipped to it. parts cut at any times add up to of(session)
+	// a consumable counts where its use falls, clamped into the session
 	public Worth between(SessionSummary session, long from, long to) {
 		return between(session, List.of(new Loop(null, from, to))).getFirst();
 	}
@@ -63,17 +72,24 @@ public final class SessionMoney {
 		for (MiningEntry entry : session.mining()) {
 			for (int i = 0; i < loops.size(); i++) if (in(entry.at(), start, loops.get(i))) mining.get(i).add(entry);
 		}
-		Spans spans = spans(session.entries(), session.breaks(), start, until);
+		List<List<Spend.Use>> used = new ArrayList<>();
+		for (int i = 0; i < loops.size(); i++) used.add(new ArrayList<>());
+		for (Spend.Use use : spend.uses(session.id())) {
+			long at = Math.clamp(use.at(), start, Math.max(start, until));
+			for (int i = 0; i < loops.size(); i++) if (in(at, start, loops.get(i))) used.get(i).add(use);
+		}
+		Spans spans = spans(session.entries(), session.breaks(), session.breakAfter(), start, until);
 		List<Worth> worths = new ArrayList<>(loops.size());
 		for (int i = 0; i < loops.size(); i++) {
 			long a = Math.max(loops.get(i).from(), start);
 			long b = Math.min(loops.get(i).to(), until);
+			Double spent = Spend.coins(used.get(i));
 			if (b <= a) {
-				worths.add(coins(shafts.get(i), mining.get(i), null, 0, 0));
+				worths.add(coins(shafts.get(i), mining.get(i), null, 0, 0).plusSpent(spent));
 				continue;
 			}
 			long rate = spans.rate(a, b);
-			worths.add(coins(shafts.get(i), mining.get(i), null, rate, Math.max(0, rate - spans.off(a, b))));
+			worths.add(coins(shafts.get(i), mining.get(i), null, rate, Math.max(0, rate - spans.off(a, b))).plusSpent(spent));
 		}
 		return worths;
 	}
@@ -90,9 +106,10 @@ public final class SessionMoney {
 	}
 
 	// running session up to now, w/ or w/o a shaft yet
-	// breaks incl the one going on. inside = net of the shaft ur in, null = none
-	public Worth live(long start, List<JournalEntry> saved, List<MiningEntry> mining, List<BreakEntry> breaks, long now, Double inside) {
-		return span(start, saved, saved, mining, breaks, now, inside);
+	// breaks incl the one going on. breakAfter = the setting. inside = net of the shaft ur in, null = none
+	public Worth live(long start, List<JournalEntry> saved, List<MiningEntry> mining, List<BreakEntry> breaks, long breakAfter, long now,
+			Double inside) {
+		return span(start, saved, saved, mining, breaks, breakAfter, now, inside).plusSpent(spend.coins(start));
 	}
 
 	// shafts in the money, f.e. whose lines a drops line shows
@@ -102,7 +119,7 @@ public final class SessionMoney {
 	}
 
 	// hud all time = what stats shows + the running session (live below)
-	// saved: shafts in the money + mining of sessions w/ a shaft. no times
+	// saved: shafts in the money + mining of sessions w/ a shaft. no times, no consumables (allTime w/ the running one adds them)
 	public Worth allTime(List<JournalEntry> shafts, List<MiningEntry> mining) {
 		return allTime(shafts, mining, withShaft(shafts));
 	}
@@ -116,6 +133,19 @@ public final class SessionMoney {
 	// its mining isnt in saved till it has a saved shaft, so it counts here
 	public Worth allTime(Worth saved, List<JournalEntry> running, List<MiningEntry> runningMining, Double inside) {
 		return saved.plus(coins(List.of(), runningMining(running, runningMining), inside, 0, 0));
+	}
+
+	// same + consumables of the saved sessions w/ a shaft and the running one (id null = none)
+	public Worth allTime(Worth saved, Collection<Long> withShaft, Long runningId, List<JournalEntry> running, List<MiningEntry> runningMining,
+			Double inside) {
+		Set<Long> sessions = new HashSet<>(withShaft);
+		if (runningId != null) sessions.add(runningId);
+		return allTime(saved, running, runningMining, inside).plusSpent(spend.coins(sessions));
+	}
+
+	// consumables of these sessions, null = none or no price
+	public Double spent(Collection<Long> sessions) {
+		return spend.coins(sessions);
 	}
 
 	public static Set<Long> withShaft(List<JournalEntry> shafts) {
@@ -139,8 +169,14 @@ public final class SessionMoney {
 		return MoneyStats.of(entries, this::counted, mining, valuer::lines, valuer.ironman());
 	}
 
+	// + the sessions consumables
 	public MoneyStats breakdown(SessionSummary session) {
-		return breakdown(session.entries(), session.mining());
+		return breakdown(session.entries(), session.mining()).withSpent(Spend.lines(spend.uses(session.id())));
+	}
+
+	// a range: entries + mining of these sessions, + their consumables
+	public MoneyStats breakdown(List<SessionSummary> sessions, List<JournalEntry> entries, List<MiningEntry> mining) {
+		return breakdown(entries, mining).withSpent(spend.lines(sessions.stream().map(SessionSummary::id).toList()));
 	}
 
 	// frozen perfection coins in mined gems. mined = mined shafts, excluded + unpriced left out
@@ -161,9 +197,9 @@ public final class SessionMoney {
 
 	// shafts = the ones summed, all = every shaft of the span (time)
 	private Worth span(long start, List<JournalEntry> shafts, List<JournalEntry> all, List<MiningEntry> mining, List<BreakEntry> breaks,
-			long now, Double inside) {
+			long breakAfter, long now, Double inside) {
 		long until = Math.max(end(start, all, mining), now);
-		Spans spans = spans(all, breaks, start, until);
+		Spans spans = spans(all, breaks, breakAfter, start, until);
 		long rate = spans.rate(start, until);
 		return coins(shafts, mining, inside, rate, Math.max(0, rate - spans.off(start, until)));
 	}
@@ -207,8 +243,9 @@ public final class SessionMoney {
 		}
 	}
 
-	private Spans spans(List<JournalEntry> entries, List<BreakEntry> breaks, long start, long until) {
-		return new Spans(Breaks.spans(breaks, start, until), excluded.isEmpty() ? null : Breaks.spans(withExcluded(entries, breaks), start, until));
+	private Spans spans(List<JournalEntry> entries, List<BreakEntry> breaks, long breakAfter, long start, long until) {
+		return new Spans(Breaks.spans(breaks, start, until, breakAfter),
+				excluded.isEmpty() ? null : Breaks.spans(withExcluded(entries, breaks), start, until, breakAfter));
 	}
 
 	private List<BreakEntry> withExcluded(List<JournalEntry> entries, List<BreakEntry> breaks) {

@@ -2,6 +2,48 @@
 
 [SemVer](https://semver.org). Betas are `X.Y.Z-beta.N` (GitHub pre-releases).
 
+## 0.29.1 (2026-12-09)
+
+### Features
+
+#### Corpse waypoints
+- Corpse waypoints: Organ Donor pings find the corpses in a shaft and a box marks each one until it's looted ([#2](https://github.com/forenick/Surveyor/pull/2), [#3](https://github.com/forenick/Surveyor/pull/3), by @NotWilcode).
+- A corpse you can see gets a box with its type and armour colour.
+- Small markers on spots a corpse can still be, gone once every corpse is found.
+
+#### Portal waypoint
+- Portal waypoint with its own line, box, beam and label, in Mining settings.
+
+#### Entry title
+- Entry title you can write yourself, with presets and values like corpses, Mayhem and the shaft event.
+- Entry title can show in chat instead of or next to the title.
+
+#### Journal
+- Journal columns can go on the left or the right, with an Edit layout button in the footer.
+- Shafts you didn't mine fold into one row under the rest, with a Group shafts not mined setting.
+- Hovering a session's Length shows its breaks and the time without them.
+- Settings for when a break, a new session and the Base Camp pause start.
+
+#### Coins
+- Potatoes, Filets, Fiesta Flasks and Cold Resistance potions you use count as session costs.
+
+#### Alerts
+- Swap drill alert at a Cold you pick.
+
+### Changes
+- Coins sit on the right of the journal by default.
+- Ready sound and Ready title are one Ready alert.
+- Clearer names and descriptions across the settings, and they stay when a setting is off.
+- `/sv bug` opens the bug report.
+- Bug report: after Copy it shows how to send it, with Open folder for the zip.
+- Bug report: Close turns red and asks again if you haven't copied it yet.
+
+### Fixes
+- Fixed the pickaxe ability ready alert going off when you enter a shaft.
+- Fixed the ability ready alert showing late when you weren't hitting a block right then.
+- Fixed a "No Will-o'-wisp" title when placing a new Will-o'-wisp before the old one ran out.
+- Fixed the Mine or skip line not getting its own title time when it shows up late ([#3](https://github.com/forenick/Surveyor/pull/3), reported by @NotWilcode).
+
 ## 0.29.0 (2026-12-08)
 
 ### Features

@@ -17,6 +17,7 @@ import dev.skysurveyor.hud.HudData.SessionTotals;
 import dev.skysurveyor.hud.HudData.Totals;
 import dev.skysurveyor.hud.HudValue.Range;
 import dev.skysurveyor.journal.BreakEntry;
+import dev.skysurveyor.journal.Breaks;
 import dev.skysurveyor.journal.JournalEntry;
 import dev.skysurveyor.journal.JournalFile;
 import dev.skysurveyor.journal.JsonLinesFile;
@@ -100,7 +101,7 @@ class HudLiveMoneyTest {
 		Double shaftCoins = inside != null ? MoneyStats.net(live) : lastShaftCoins;
 		SessionTotals withBreaks = SessionTotals.of(saved, PATTERNS).withBreaks(sessionBreaks);
 		HudData data = HudFixtures.live(withBreaks, Totals.NONE, null, null, null, now, ShaftNames.defaults())
-				.money(HudData.Money.live(money, start, saved, sessionMining, sessionBreaks, now, inside != null ? shaftCoins : null, shaftCoins,
+				.money(HudData.Money.live(money, start, saved, sessionMining, sessionBreaks, Breaks.BREAK_MILLIS, now, inside != null ? shaftCoins : null, shaftCoins,
 						coins.worth()));
 		DropList session = HudSums.sessionLines(money, Valuer.of(HudLiveMoneyTest::value, HudLiveMoneyTest::lines), saved, live, sessionMining)
 				.list(false, PATTERNS);

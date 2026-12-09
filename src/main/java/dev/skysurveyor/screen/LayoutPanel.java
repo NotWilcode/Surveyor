@@ -38,14 +38,18 @@ import static dev.skysurveyor.screen.ScreenParts.wrapped;
 final class LayoutPanel {
 	// one saved list each
 	enum Which {
-		CARD("Session card", JournalLayout.CARD), SHAFTS("Columns", JournalLayout.SHAFTS), SESSIONS("Columns", JournalLayout.SESSIONS);
+		CARD("Session card", JournalLayout.CARD, false), SHAFTS("Columns", JournalLayout.SHAFTS, true),
+		SESSIONS("Columns", JournalLayout.SESSIONS, true);
 
 		final String title;
 		final List<String> defaults;
+		// left and right, the card has no sides
+		final boolean sided;
 
-		Which(String title, List<String> defaults) {
+		Which(String title, List<String> defaults, boolean sided) {
 			this.title = title;
 			this.defaults = defaults;
+			this.sided = sided;
 		}
 
 		List<String> saved(JournalLayout layout) {
@@ -84,8 +88,15 @@ final class LayoutPanel {
 			return List.copyOf(labels.keySet());
 		}
 
+		// ids this jar knows, the marker too
+		List<String> known() {
+			return which.sided ? LayoutEdit.withSide(catalogue()) : catalogue();
+		}
+
+		// sided: always one marker
 		List<String> shown() {
-			return LayoutEdit.shown(which.saved(layout()), catalogue(), which.defaults);
+			List<String> shown = LayoutEdit.shown(which.saved(layout()), known(), which.defaults);
+			return which.sided ? LayoutEdit.sided(shown) : shown;
 		}
 	}
 
@@ -106,6 +117,8 @@ final class LayoutPanel {
 	private boolean editing;
 	private final List<Row> rows = new ArrayList<>();
 	private final Map<Which, UIComponent> notShown = new EnumMap<>(Which.class);
+	// shown rows in list order, the Right heading as the markers place
+	private final Map<Which, List<UIComponent>> places = new EnumMap<>(Which.class);
 	private final Map<Which, Part> parts = new EnumMap<>(Which.class);
 	private final Map<Which, UIComponent> partTitles = new EnumMap<>(Which.class);
 	// part to scroll to once its laid out
@@ -121,6 +134,11 @@ final class LayoutPanel {
 	// the table next to the panel: its titles drag too
 	private Which tableOf;
 	private List<JournalTable.Title> titles = List.of();
+	// null = none drawn, too narrow
+	private FlowLayout freeRoom;
+	// titles on the left side, past the free rooms middle
+	private int leftTitles;
+	private boolean pastMiddle;
 	// null = a click on a title does nothing
 	private Consumer<String> titleClick;
 	private JournalTable.Title pressedTitle;
@@ -170,19 +188,22 @@ final class LayoutPanel {
 	}
 
 	// after the table is built
-	void table(Which which, List<JournalTable.Title> titles, Consumer<String> click) {
+	void table(Which which, List<JournalTable.Title> titles, FlowLayout freeRoom, Consumer<String> click) {
 		tableOf = which;
 		this.titles = List.copyOf(titles);
+		this.freeRoom = freeRoom;
 		titleClick = click;
 	}
 
 	void beforeBuild() {
 		rows.clear();
 		notShown.clear();
+		places.clear();
 		parts.clear();
 		partTitles.clear();
 		scroll = null;
 		titles = List.of();
+		freeRoom = null;
 		tableOf = null;
 	}
 
@@ -236,14 +257,31 @@ final class LayoutPanel {
 		content.child(title);
 		if (part.fit() != null) roomBar(content, part.fit());
 		List<String> shown = part.shown();
-		for (String id : shown) content.child(row(part, id, true, inner));
-		LabelComponent header = label("§7Not shown");
-		header.sizing(Sizing.fill(100), Sizing.fixed(ROW_HEIGHT));
-		header.verticalTextAlignment(VerticalAlignment.CENTER);
-		header.margins(Insets.top(2));
+		List<UIComponent> spots = new ArrayList<>();
+		if (part.which().sided) content.child(heading("Left"));
+		for (String id : shown) {
+			UIComponent spot = id.equals(LayoutEdit.RIGHT) ? heading("Right") : row(part, id, true, inner);
+			spots.add(spot);
+			content.child(spot);
+		}
+		places.put(part.which(), spots);
+		UIComponent header = heading("Not shown");
 		notShown.put(part.which(), header);
 		content.child(header);
 		for (String id : LayoutEdit.hidden(shown, part.catalogue())) content.child(row(part, id, false, inner));
+	}
+
+	// grey name, a line after it
+	private static FlowLayout heading(String text) {
+		FlowLayout heading = UIContainers.horizontalFlow(Sizing.fill(100), Sizing.fixed(ROW_HEIGHT));
+		heading.verticalAlignment(VerticalAlignment.CENTER);
+		heading.gap(3);
+		heading.margins(Insets.top(2));
+		heading.child(label("§7" + text));
+		FlowLayout line = UIContainers.horizontalFlow(Sizing.expand(), Sizing.fixed(1));
+		line.surface(Surface.flat(0x1CFFFFFF));
+		heading.child(line);
+		return heading;
 	}
 
 	// letters at 6 px, display choice
@@ -309,9 +347,9 @@ final class LayoutPanel {
 
 	private void save(Part part, List<String> shown) {
 		Which which = part.which();
-		List<String> catalogue = part.catalogue();
+		List<String> known = part.known();
 		Surveyor.SETTINGS.change(s -> s.withJournalLayout(
-				which.with(s.journalLayout(), LayoutEdit.saved(shown, which.saved(s.journalLayout()), catalogue))));
+				which.with(s.journalLayout(), LayoutEdit.saved(shown, which.saved(s.journalLayout()), known))));
 		screen.rebuild(true);
 	}
 
@@ -347,6 +385,11 @@ final class LayoutPanel {
 			FlowLayout row = pressedTitle.view();
 			hide = mouseY < row.y() - OFF_TABLE || mouseY > row.y() + row.height() + OFF_TABLE;
 			gap = LayoutEdit.gap(mouseX, titles.stream().map(title -> new int[]{title.view().x(), title.view().width()}).toList());
+			Part part = tableOf == null ? null : parts.get(tableOf);
+			List<String> shown = part == null ? List.of() : part.shown();
+			int marker = shown.indexOf(LayoutEdit.RIGHT);
+			leftTitles = (int) titles.stream().filter(title -> shown.indexOf(title.key()) < marker).count();
+			pastMiddle = mouseX >= sidesMiddle();
 			return;
 		}
 		UIComponent header = notShown.get(pressed.which());
@@ -354,12 +397,21 @@ final class LayoutPanel {
 			gap = -1;
 			return;
 		}
-		gap = LayoutEdit.gap(mouseY, shownRows(pressed.which()).stream().map(row -> new int[]{row.view().y(), row.view().height()}).toList());
+		gap = LayoutEdit.gap(mouseY, spots(pressed.which()).stream().map(spot -> new int[]{spot.y(), spot.height()}).toList());
+	}
+
+	// past it = the right side. no free room drawn: between the sides
+	private double sidesMiddle() {
+		if (freeRoom != null) return freeRoom.x() + freeRoom.width() / 2.0;
+		if (leftTitles == 0) return Double.NEGATIVE_INFINITY;
+		if (leftTitles >= titles.size()) return Double.POSITIVE_INFINITY;
+		FlowLayout before = titles.get(leftTitles - 1).view();
+		return (before.x() + before.width() + titles.get(leftTitles).view().x()) / 2.0;
 	}
 
 	// as drawn
-	private List<Row> shownRows(Which which) {
-		return rows.stream().filter(row -> row.which() == which && row.shown()).toList();
+	private List<UIComponent> spots(Which which) {
+		return places.getOrDefault(which, List.of());
 	}
 
 	// no move = a click
@@ -399,8 +451,8 @@ final class LayoutPanel {
 		if (hide) {
 			after = LayoutEdit.hide(shown, key);
 		} else {
-			int to = gap < titles.size() ? shown.indexOf(titles.get(gap).key()) : shown.indexOf(titles.getLast().key()) + 1;
-			after = LayoutEdit.show(shown, key, to);
+			List<String> keys = titles.stream().map(JournalTable.Title::key).toList();
+			after = LayoutEdit.show(shown, key, LayoutEdit.titleTo(shown, keys, gap, leftTitles, pastMiddle));
 		}
 		if (!after.equals(shown)) save(part, after);
 		else screen.rebuild(true);
@@ -410,8 +462,7 @@ final class LayoutPanel {
 		FlowLayout from = pressedTitle.view();
 		graphics.fill(from.x(), from.y(), from.x() + from.width(), from.y() + from.height(), 0x30FFFFFF);
 		if (!hide && !titles.isEmpty()) {
-			FlowLayout last = titles.getLast().view();
-			int x = gap < titles.size() ? titles.get(gap).view().x() - JournalTable.COLUMN_GAP / 2 : last.x() + last.width() + JournalTable.COLUMN_GAP / 2;
+			int x = landingX();
 			graphics.fill(x - 1, from.y() - 1, x + 1, from.y() + from.height() + 1, MARK);
 		}
 		Part part = tableOf == null ? null : parts.get(tableOf);
@@ -422,6 +473,25 @@ final class LayoutPanel {
 		int y = mouseY - 5;
 		graphics.fill(x - 3, y - 3, x + font.width(text) + 3, y + 11, 0xF0141414);
 		graphics.text(font, text, x, y, 0xFFFFFFFF, true);
+	}
+
+	// between the sides: end of the left or start of the right, by the free rooms middle
+	private int landingX() {
+		int half = JournalTable.COLUMN_GAP / 2;
+		boolean sided = tableOf != null && tableOf.sided;
+		if (sided && gap == leftTitles) {
+			if (!pastMiddle) {
+				if (leftTitles > 0) return right(titles.get(leftTitles - 1).view()) + half;
+				return (freeRoom != null ? freeRoom.x() : titles.getFirst().view().x()) - half;
+			}
+			if (leftTitles < titles.size()) return titles.get(leftTitles).view().x() - half;
+			return (freeRoom != null ? right(freeRoom) : right(titles.getLast().view())) + half;
+		}
+		return gap < titles.size() ? titles.get(gap).view().x() - half : right(titles.getLast().view()) + half;
+	}
+
+	private static int right(UIComponent view) {
+		return view.x() + view.width();
 	}
 
 	void draw(GuiGraphicsExtractor graphics) {
@@ -444,9 +514,9 @@ final class LayoutPanel {
 			UIComponent header = notShown.get(pressed.which());
 			y = header.y() + header.height();
 		} else {
-			List<Row> shown = shownRows(pressed.which());
+			List<UIComponent> shown = spots(pressed.which());
 			if (shown.isEmpty()) return;
-			y = gap < shown.size() ? shown.get(gap).view().y() : shown.getLast().view().y() + shown.getLast().view().height();
+			y = gap < shown.size() ? shown.get(gap).y() : shown.getLast().y() + shown.getLast().height();
 		}
 		if (inView(y)) graphics.fill(from.x(), y - 1, from.x() + from.width(), y + 1, MARK);
 	}

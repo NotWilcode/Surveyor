@@ -58,6 +58,9 @@ final class TableColumns {
 			// added ones
 			new Column("mined", "Mined", 0, true, 0), new Column("perShaft", "Coins / shaft", 0, true, 0));
 
+	// the free room between the sides, from the "right" marker. width = what fitAll leaves
+	static final Column FREE = new Column(LayoutEdit.RIGHT, "", 0, false, 0);
+
 	// display choice, the buffs in nicks journal (12-08). others show in full
 	private static final Map<String, String> MAYHEM = Map.of("Mining Fortune", "Fortune", "Suspicious Scrap chance", "Scrap",
 			"Cold Resistance", "Cold Res.", "Pickaxe Ability cooldown", "Cooldown", "Mining Speed", "Speed");
@@ -77,11 +80,16 @@ final class TableColumns {
 		return columns.stream().map(Column::key).toList();
 	}
 
-	// the layouts columns in its order. ids we dont know skipped, none left = defaults
+	// the layouts columns in its order, FREE where the marker is. ids we dont know skipped, none left = defaults
 	static List<Column> picked(List<Column> catalogue, List<String> ids, List<String> defaults) {
-		List<String> keys = keys(catalogue);
+		List<String> keys = LayoutEdit.withSide(keys(catalogue));
 		// defaults come back unchecked
-		return LayoutEdit.shown(ids, keys, defaults).stream().filter(keys::contains).distinct().map(id -> catalogue.get(keys.indexOf(id))).toList();
+		return LayoutEdit.shown(ids, keys, defaults).stream().filter(keys::contains).distinct()
+				.map(id -> id.equals(LayoutEdit.RIGHT) ? FREE : catalogue.get(keys.indexOf(id))).toList();
+	}
+
+	static boolean free(Column column) {
+		return column.key().equals(LayoutEdit.RIGHT);
 	}
 
 	// eff always did, added ones too. all "-" = no room taken
@@ -89,9 +97,16 @@ final class TableColumns {
 		return key.equals("eff") || !defaults.contains(key);
 	}
 
-	// added ones go first, rightmost first. then nicks drop order
+	// added ones go first, rightmost first. then nicks drop order. FREE in columns = sides
 	static Fit fitAll(List<Column> columns, List<String> defaults, int available, int gap) {
-		List<Column> visible = new ArrayList<>(columns);
+		return fitAll(columns, defaults, available, gap, false);
+	}
+
+	// editing: the free room shows w/ nothing on the right too, to drag into
+	static Fit fitAll(List<Column> columns, List<String> defaults, int available, int gap, boolean editing) {
+		int marker = keys(columns).indexOf(LayoutEdit.RIGHT);
+		List<Column> left = marker < 0 ? columns : columns.subList(0, marker);
+		List<Column> visible = new ArrayList<>(columns.stream().filter(c -> !free(c)).toList());
 		int need = needed(visible, gap);
 		List<String> dropped = new ArrayList<>();
 		while (needed(visible, gap) > available) {
@@ -106,15 +121,23 @@ final class TableColumns {
 			visible.remove(drop);
 			dropped.add(drop.key());
 		}
-		// up to 2x each
+		int leftCount = (int) visible.stream().filter(left::contains).count();
+		boolean sided = marker >= 0 && (leftCount < visible.size() || editing);
 		int spare = available - needed(visible, gap);
 		int base = visible.stream().filter(c -> !c.tight()).mapToInt(Column::width).sum();
-		if (spare <= 0 || base <= 0) return new Fit(visible, dropped, need, available);
+		if (!sided && (spare <= 0 || base <= 0)) return new Fit(visible, dropped, need, available);
 		List<Column> spread = new ArrayList<>();
+		int used = 0;
 		for (Column c : visible) {
-			int extra = c.tight() ? 0 : Math.min(c.width(), spare * c.width() / base);
+			// up to 2x, w/ sides up to 25% (display choice), the rest is free room
+			int most = sided ? c.width() / 4 : c.width();
+			int extra = c.tight() || spare <= 0 || base <= 0 ? 0 : Math.min(most, spare * c.width() / base);
+			used += extra;
 			spread.add(new Column(c.key(), c.title(), c.width(), c.right(), c.dropOrder(), c.tight(), extra));
 		}
+		// free room goes first: under a gap left = sides touch
+		int free = spare - used - gap;
+		if (sided && free >= 0) spread.add(leftCount, FREE.withWidth(free));
 		return new Fit(spread, dropped, need, available);
 	}
 
@@ -129,6 +152,7 @@ final class TableColumns {
 
 	// width 0 = all measured
 	static Column measure(Column column, int widest) {
+		if (free(column)) return column;
 		return column.withWidth(atLeast(column.width(), widest));
 	}
 
@@ -205,9 +229,8 @@ final class TableColumns {
 		return efficiency == null ? "§8-" : "§f" + Format.percent(efficiency);
 	}
 
-	// placed or used, whichever saw more
 	static int campfires(JournalEntry entry) {
-		return Math.max(entry.campfiresAt().size(), entry.campfireColds() == null ? 0 : entry.campfireColds().size());
+		return JournalStats.campfireCount(entry);
 	}
 
 	static String exit(JournalEntry entry) {

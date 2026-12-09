@@ -18,7 +18,7 @@ public sealed interface Setting permits Setting.Choice, Setting.Number, Setting.
 
 	String description();
 
-	// one line under the name: what the pick does now
+	// one line under the name, same whatever the pick
 	String line(Settings settings);
 
 	boolean isDefault(Settings settings);
@@ -102,9 +102,9 @@ public sealed interface Setting permits Setting.Choice, Setting.Number, Setting.
 			return options.stream().filter(o -> o.value().equals(value)).map(Option::label).findFirst().orElse(String.valueOf(value));
 		}
 
+		// option tips are in the side panel + dropdown
 		public String line(Settings settings) {
-			T value = get.apply(settings);
-			return options.stream().filter(o -> o.value().equals(value)).map(Option::tip).findFirst().orElse("");
+			return description;
 		}
 
 		public List<String> searchText() {
@@ -176,39 +176,64 @@ public sealed interface Setting permits Setting.Choice, Setting.Number, Setting.
 		}
 	}
 
-	// swatch null = no colour
-	record Toggle(String name, String description, String on, String off, Predicate<Settings> get,
-			BiFunction<Settings, Boolean, Settings> set, Unused unusedWhen, Swatch swatch) implements Setting {
-		public Toggle(String name, String description, String on, String off, Predicate<Settings> get,
-				BiFunction<Settings, Boolean, Settings> set) {
-			this(name, description, on, off, get, set, null, null);
+	// swatch null = no colour. beside null = no number on the row (a plain Number, its name is the label). panel null = no Edit
+	// pick null = no dropdown on the row
+	record Toggle(String name, String description, String line, Predicate<Settings> get,
+			BiFunction<Settings, Boolean, Settings> set, Unused unusedWhen, Swatch swatch, Number beside, String panel, Choice<?> pick)
+			implements Setting {
+		public Toggle(String name, String description, String line, Predicate<Settings> get,
+				BiFunction<Settings, Boolean, Settings> set, Unused unusedWhen, Swatch swatch, Number beside, String panel) {
+			this(name, description, line, get, set, unusedWhen, swatch, beside, panel, null);
 		}
 
-		public Toggle(String name, String description, String on, String off, Predicate<Settings> get,
+		public Toggle(String name, String description, String line, Predicate<Settings> get,
+				BiFunction<Settings, Boolean, Settings> set, Unused unusedWhen, Swatch swatch, Number beside) {
+			this(name, description, line, get, set, unusedWhen, swatch, beside, null);
+		}
+
+		public Toggle(String name, String description, String line, Predicate<Settings> get,
+				BiFunction<Settings, Boolean, Settings> set) {
+			this(name, description, line, get, set, null, null, null);
+		}
+
+		public Toggle(String name, String description, String line, Predicate<Settings> get,
 				BiFunction<Settings, Boolean, Settings> set, Unused unusedWhen) {
-			this(name, description, on, off, get, set, unusedWhen, null);
+			this(name, description, line, get, set, unusedWhen, null, null);
+		}
+
+		public Toggle(String name, String description, String line, Predicate<Settings> get,
+				BiFunction<Settings, Boolean, Settings> set, Unused unusedWhen, Swatch swatch) {
+			this(name, description, line, get, set, unusedWhen, swatch, null);
 		}
 
 		public String line(Settings settings) {
-			return get.test(settings) ? on : off;
+			return line;
 		}
 
 		public List<String> searchText() {
-			return List.of(name, description, on, off);
+			List<String> text = new ArrayList<>(List.of(name, description, line));
+			if (beside != null) text.add(beside.name());
+			if (pick != null) text.addAll(pick.searchText());
+			return text;
 		}
 
 		public boolean isDefault(Settings settings) {
-			return get.test(settings) == get.test(Settings.DEFAULTS)
+			return get.test(settings) == get.test(Settings.DEFAULTS) && (beside == null || beside.isDefault(settings))
+					&& (pick == null || pick.isDefault(settings))
 					&& (swatch == null || swatch.get().applyAsInt(settings) == swatch.get().applyAsInt(Settings.DEFAULTS));
 		}
 
 		public Settings reset(Settings settings) {
 			Settings reset = set.apply(settings, get.test(Settings.DEFAULTS));
+			if (beside != null) reset = beside.reset(reset);
+			if (pick != null) reset = pick.reset(reset);
 			return swatch == null ? reset : swatch.set().apply(reset, swatch.get().applyAsInt(Settings.DEFAULTS));
 		}
 
 		public String defaultText() {
 			String onOff = get.test(Settings.DEFAULTS) ? "On" : "Off";
+			if (beside != null) onOff += ", " + beside.name() + " " + beside.defaultText();
+			if (pick != null) onOff += ", " + pick.name() + " " + pick.defaultText();
 			return swatch == null ? onOff : onOff + ", " + Format.hex(swatch.get().applyAsInt(Settings.DEFAULTS));
 		}
 	}

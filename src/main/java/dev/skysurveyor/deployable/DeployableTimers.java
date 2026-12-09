@@ -73,6 +73,8 @@ public final class DeployableTimers {
 		boolean own;
 		boolean inView;
 		End ended;
+		// removed line came, ends once the new one shows or REMOVED_MILLIS on. -1 = no
+		long replacedAt = -1;
 
 		Stand(int id, Kind kind, int seconds, long now, boolean fresh) {
 			this.id = id;
@@ -195,8 +197,9 @@ public final class DeployableTimers {
 				}
 				if (newest == null) {
 					removedAt.put(removed.kind(), now);
+					// keep it till the new stand shows, ending now gave a "none" title in the gap (12-02 JADE_1)
 					for (Stand stand : stands.values()) {
-						if (stand.own && stand.ended == null && stand.kind == removed.kind()) end(stand, End.REPLACED);
+						if (stand.own && stand.ended == null && stand.kind == removed.kind()) stand.replacedAt = now;
 					}
 				} else {
 					newest.own = true;
@@ -257,6 +260,7 @@ public final class DeployableTimers {
 	// every tick. what happened since the last one
 	public List<Change> tick(long now, boolean inShaft) {
 		for (Stand stand : stands.values()) {
+			if (stand.ended == null && stand.replacedAt >= 0 && now - stand.replacedAt > REMOVED_MILLIS) end(stand, End.REPLACED);
 			if (stand.ended == null && stand.left(now) <= 0) end(stand, End.COUNTDOWN);
 		}
 		Stand before = shownId == null ? null : stands.get(shownId);

@@ -3,6 +3,7 @@ package dev.skysurveyor.settings;
 import com.google.gson.annotations.SerializedName;
 
 // "money" in config.json, names never rename (docs/money-design.md)
+// flaskPrice + coldPotionPrice 0.30.0-alpha.6 to alpha.16, left in old files unread
 public record MoneySettings(SellPrice sellPrice, GemTier gemTier, Double bazaarTax, OldShafts oldShafts, Crystals crystals,
 		Boolean ironman, MetalTier metalTier, OwnMetal ownMetal) {
 	// nick 11-12, tax is his own rate. metal ones nick 11-14
@@ -54,7 +55,7 @@ public record MoneySettings(SellPrice sellPrice, GemTier gemTier, Double bazaarT
 		}
 	}
 
-	// tungsten + umber keys and campfires
+	// tungsten + umber keys, campfires and consumables
 	public enum OwnMetal {
 		@SerializedName("insta_buy")
 		INSTA_BUY,

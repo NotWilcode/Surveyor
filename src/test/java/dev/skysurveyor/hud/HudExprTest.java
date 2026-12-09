@@ -103,6 +103,12 @@ class HudExprTest {
 		List<String> tags = new java.util.ArrayList<>();
 		for (HudValue value : HudValue.values()) {
 			assertTrue(value.tag().matches("[a-z_]+"), value.tag());
+			// {corpses:lapis} = not looted, {corpses} the old text. the type picks
+			if (value == HudValue.CORPSES_LEFT) {
+				assertEquals(HudValue.SHAFT_CORPSES, HudValue.byTag("corpses"));
+				assertEquals(value, HudValue.byTag(value.id()));
+				continue;
+			}
 			assertFalse(tags.contains(value.tag()), "tag twice: " + value.tag());
 			tags.add(value.tag());
 			if (!value.isTag()) {

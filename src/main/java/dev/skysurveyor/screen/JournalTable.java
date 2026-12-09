@@ -12,6 +12,7 @@ import io.wispforest.owo.ui.core.Color;
 import io.wispforest.owo.ui.core.HorizontalAlignment;
 import io.wispforest.owo.ui.core.Insets;
 import io.wispforest.owo.ui.core.Sizing;
+import io.wispforest.owo.ui.core.Surface;
 import io.wispforest.owo.ui.core.VerticalAlignment;
 import net.minecraft.client.gui.Font;
 import net.minecraft.network.chat.Component;
@@ -30,8 +31,6 @@ final class JournalTable {
 	static final int ROW_HEIGHT = 12;
 	static final int COLUMN_GAP = 6;
 	static final int SPAWN_BAR = 26;
-	// gap + the glyph
-	static final int PLUS_ROOM = 9;
 	private static final Color GREEN = Color.ofArgb(0xCC55FF55);
 	private static final Color GREY = Color.ofArgb(0xCC777777);
 	// null = played order, not saved
@@ -42,6 +41,8 @@ final class JournalTable {
 	private final Runnable rebuild;
 	// of the table built last, for the title drag
 	private final List<Title> titles = new ArrayList<>();
+	// null = no free room drawn
+	private FlowLayout freeRoom;
 
 	record Title(String key, FlowLayout view) {
 	}
@@ -51,16 +52,8 @@ final class JournalTable {
 		this.rebuild = rebuild;
 	}
 
-	// the + only where its room is spare, never costs a column
-	static TableColumns.Fit fit(List<Column> columns, List<String> defaults, int available) {
-		TableColumns.Fit fit = TableColumns.fitAll(columns, defaults, available, COLUMN_GAP);
-		if (!hasPlusRoom(fit)) return fit;
-		TableColumns.Fit narrower = TableColumns.fitAll(columns, defaults, available - PLUS_ROOM, COLUMN_GAP);
-		return new TableColumns.Fit(narrower.columns(), fit.dropped(), fit.need(), fit.available());
-	}
-
-	static boolean hasPlusRoom(TableColumns.Fit fit) {
-		return fit.available() - TableColumns.needed(fit.columns(), COLUMN_GAP) >= PLUS_ROOM;
+	static TableColumns.Fit fit(List<Column> columns, List<String> defaults, int available, boolean editing) {
+		return TableColumns.fitAll(columns, defaults, available, COLUMN_GAP, editing);
 	}
 
 	// pack fonts are wider, measure
@@ -91,13 +84,19 @@ final class JournalTable {
 	}
 
 	// caller owns rows scroll, so it can keep it. edit null = no way in from here (its open)
-	FlowLayout panel(List<Column> columns, KeptScroll rows, boolean sortable, Runnable edit, boolean plus) {
+	FlowLayout panel(List<Column> columns, KeptScroll rows, boolean sortable, Runnable edit) {
 		FlowLayout table = UIContainers.verticalFlow(Sizing.expand(), Sizing.fill(100));
 		table.surface(ScreenParts.PANEL);
 		table.padding(Insets.of(5));
 		FlowLayout header = tableRow();
 		titles.clear();
+		freeRoom = null;
 		for (Column column : columns) {
+			if (TableColumns.free(column)) {
+				freeRoom = freeRoom(column, edit == null);
+				header.child(freeRoom);
+				continue;
+			}
 			List<Component> tips = headerTips(column, sortable);
 			FlowLayout cell = sortable ? sortHeader(column) : plainHeader(column);
 			// both, so whole cell shows it
@@ -111,7 +110,6 @@ final class JournalTable {
 			titles.add(new Title(column.key(), cell));
 			header.child(cell);
 		}
-		if (plus && edit != null) header.child(plusButton(edit));
 		table.child(header);
 		table.child(JournalScreen.divider());
 		rows.margins(Insets.top(2));
@@ -120,16 +118,32 @@ final class JournalTable {
 		return table;
 	}
 
-	private static FlowLayout plusButton(Runnable edit) {
-		FlowLayout plus = new HoverFlow(Sizing.fixed(PLUS_ROOM - 3), Sizing.fixed(ROW_HEIGHT), HoverFlow.SMALL);
-		plus.margins(Insets.left(3 - COLUMN_GAP));
-		plus.verticalAlignment(VerticalAlignment.CENTER);
-		plus.horizontalAlignment(HorizontalAlignment.CENTER);
-		plus.child(label("§7+"));
-		ScreenParts.applyTooltip(plus, List.of(Component.literal("§fChange columns")));
-		ScreenParts.clickable(plus, "change columns", edit);
-		return plus;
+	// dashed + hatched while editing, drag a title over it to switch sides
+	private static FlowLayout freeRoom(Column column, boolean editing) {
+		FlowLayout room = UIContainers.horizontalFlow(Sizing.fixed(column.total()), Sizing.fixed(ROW_HEIGHT));
+		// a sliver reads as a stray line, still a drop target
+		if (editing && column.total() >= 4) room.surface(FREE_ROOM);
+		return room;
 	}
+
+	// display choice, the mockups look
+	private static final Surface FREE_ROOM = (graphics, c) -> {
+		int x0 = c.x();
+		int y0 = c.y();
+		int x1 = x0 + c.width();
+		int y1 = y0 + c.height();
+		for (int y = y0; y < y1; y++) {
+			for (int x = x0 + Math.floorMod(y - y0 - x0, 6); x < x1; x += 6) graphics.fill(x, y, Math.min(x1, x + 2), y + 1, 0x14FFFFFF);
+		}
+		for (int x = x0; x < x1; x += 4) {
+			graphics.fill(x, y0, Math.min(x1, x + 2), y0 + 1, 0x66FFFFFF);
+			graphics.fill(x, y1 - 1, Math.min(x1, x + 2), y1, 0x66FFFFFF);
+		}
+		for (int y = y0; y < y1; y += 4) {
+			graphics.fill(x0, y, x0 + 1, Math.min(y1, y + 2), 0x66FFFFFF);
+			graphics.fill(x1 - 1, y, x1, Math.min(y1, y + 2), 0x66FFFFFF);
+		}
+	};
 
 	private static FlowLayout plainHeader(Column column) {
 		FlowLayout cell = UIContainers.horizontalFlow(Sizing.fixed(column.total()), Sizing.fixed(ROW_HEIGHT));
@@ -152,7 +166,7 @@ final class JournalTable {
 			case "powder" -> List.of("Glacite Powder from shafts", "Corpse loot plus the bonus for leaving");
 			case "lapis" -> List.of("Lapis corpses looted");
 			case "coins" -> shafts ? List.of("Net coins from this shaft", "Keys and campfires taken off")
-					: List.of("Net coins from shafts and from mining outside them", "Keys and campfires taken off");
+					: List.of("Net coins from shafts and from mining outside them", "Keys, campfires and consumables taken off");
 			case "coinRate" -> List.of("Coins per hour, breaks left out", underRate);
 			case "number" -> List.of("The order you entered them in");
 			case "shaft" -> List.of("Type, then its layout: 1, 2 or crystal", "The details show the scoreboard's id");
@@ -202,6 +216,10 @@ final class JournalTable {
 
 	List<Title> titles() {
 		return titles;
+	}
+
+	FlowLayout freeRoom() {
+		return freeRoom;
 	}
 
 	// 3rd click = played order

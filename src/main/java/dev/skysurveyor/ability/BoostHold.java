@@ -16,8 +16,8 @@ public final class BoostHold {
 
 	private boolean titled;
 
-	// left = freeze in, null = not in a shaft or cant tell yet. on = the setting
-	public Step tick(long now, Long left, AbilityTimer timer, boolean on) {
+	// left = freeze in, null = not in a shaft or cant tell yet. on = the setting. inMines = mines or a shaft
+	public Step tick(long now, Long left, AbilityTimer timer, boolean on, boolean inMines) {
 		AbilityTimer.View view = timer.view(now);
 		Long cooldown = view == null ? null : timer.shaftLength(view.ability());
 		boolean hold = on && left != null && cooldown != null && left < cooldown;
@@ -27,7 +27,7 @@ public final class BoostHold {
 		boolean title = hold && ready && !titled;
 		if (title) titled = true;
 		// held back, so it plays if the hold ends w/ it still ready
-		boolean readyNow = !hold && timer.alert(now);
+		boolean readyNow = !hold && timer.alert(now, inMines);
 		return new Step(hold && ready, title, readyNow);
 	}
 

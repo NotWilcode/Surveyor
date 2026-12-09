@@ -40,6 +40,7 @@ import dev.skysurveyor.calc.ShaftModel;
 import dev.skysurveyor.calc.Verdict;
 import dev.skysurveyor.calc.YourNumbers;
 import dev.skysurveyor.data.CorpseType;
+import dev.skysurveyor.data.FossilSpots;
 import dev.skysurveyor.data.ItemNames;
 import dev.skysurveyor.data.ShaftNames;
 import dev.skysurveyor.deployable.DeployableTimers;
@@ -188,8 +189,8 @@ public final class LiveHud {
 		this.settings = settings;
 		sums = new HudSums(new HudSums.Journal(journal::entryCount, journal::firstEntry, journal::entries, journal::miningCount,
 				journal::firstMining, journal::mining, journal::breakCount, journal::breaks),
-				new HudSums.Money(money::valuer, money::freshValuer, money::excluded), sumsIo,
-				task -> Minecraft.getInstance().execute(task));
+				new HudSums.Money(money::valuer, money::freshValuer, money::excluded, money::spend), sumsIo,
+				task -> Minecraft.getInstance().execute(task), () -> Surveyor.SETTINGS.get().journal().tracking().breakMillis());
 	}
 
 	private static ExecutorService thread(String name) {
@@ -377,8 +378,8 @@ public final class LiveHud {
 		int metalTier = money.settings().metalTierUsed().tier();
 		List<BreakEntry> breaks = journal.sessionBreaks(session, now);
 		HudSums.AllTime coins = sums.allTime();
-		// editor shows every pb in its value list
-		boolean wantPbs = pbsDrawn || client.gui.screen() instanceof EditHudScreen;
+		// editor shows every pb in its value list. data.pbRead = entry title read one after the boxes
+		boolean wantPbs = pbsDrawn || data.pbRead() || client.gui.screen() instanceof EditHudScreen;
 		// one change check per refresh, so the next shaft's title has a fresh guide
 		Surveyor.GUIDE.refresh();
 		ShaftModel.Guide guide = shaft == null || shaft.id() == null ? null : Surveyor.GUIDE.cachedGuide();
@@ -386,12 +387,13 @@ public final class LiveHud {
 		if (Surveyor.GUIDE.cachedNumbers() != null) closeCall = Surveyor.GUIDE.cachedNumbers().get(NumberId.CLOSE_CALL);
 		notes.get(WidgetNote.EFFECTS).update(now, effectsMissing.getAsBoolean());
 		notes.get(WidgetNote.ABILITY).update(now, abilityMissing.getAsBoolean());
-		SessionTotals withBreaks = totals.withBreaks(breaks);
+		long breakAfter = Surveyor.SETTINGS.get().journal().tracking().breakMillis();
+		SessionTotals withBreaks = totals.withBreaks(breaks, breakAfter);
 		data = HudData.live(withBreaks, allTime, thisShaft, journal.spawnTimerMillis(now), shaft, now, ShaftNames.defaults(),
 				metalTier)
 				.lastShaft(lastEntry, ShaftNames.defaults())
-				.money(HudData.Money.live(money.sessionMoney(), session == null ? null : session.id(), sessionEntries, sessionMining, breaks, now,
-						shaft != null ? shaftCoins : null, shaftCoins, coins.worth()))
+				.money(HudData.Money.live(money.sessionMoney(), session == null ? null : session.id(), sessionEntries, sessionMining, breaks,
+						breakAfter, now, shaft != null ? shaftCoins : null, shaftCoins, coins.worth(), coins.withShaft()))
 				.extra(extra(session, shaft, now, changes, wantPbs, metalTier, breaks))
 				.paused(journal.paused(now))
 				.onBreak(journal.onBreak(now))
@@ -409,6 +411,10 @@ public final class LiveHud {
 				.notes(notesOn())
 				.closeCall(closeCall)
 				.game(game(client, now));
+		if (shaft != null) {
+			data.shaft(EntryShaft.live(shaft, FossilSpots.defaults()::has, Surveyor.SHAFT_EVENTS.current(), EntryTitleOverlay.fiesta(),
+					verdictText(shaft, guide, numbers)), ShaftNames.defaults());
+		}
 		drops(client, session, shaft, live, changes, miningCount);
 		prepared = null;
 	}
@@ -441,6 +447,14 @@ public final class LiveHud {
 	private static Double campfireGain(Shaft shaft, ShaftModel.Guide guide, YourNumbers numbers) {
 		if (shaft == null) return null;
 		return Verdict.campfire(guide, numbers, shaft.id(), shaft.corpses(), shaft.campfiresPlaced().size());
+	}
+
+	// once the corpses show, like the entry title
+	private static String verdictText(Shaft shaft, ShaftModel.Guide guide, YourNumbers numbers) {
+		if (shaft.corpses().isEmpty() || guide == null) return null;
+		Verdict verdict = Verdict.of(guide, numbers, shaft.id(), shaft.corpses());
+		if (verdict != null) return verdict.text();
+		return Verdict.waiting(guide, numbers, shaft.id(), shaft.corpses()) ? Verdict.WAITING : null;
 	}
 
 	private static Double shaftGain(Shaft shaft, ShaftModel.Guide guide, YourNumbers numbers) {

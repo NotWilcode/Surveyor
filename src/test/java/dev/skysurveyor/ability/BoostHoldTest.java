@@ -21,7 +21,7 @@ class BoostHoldTest {
 	void noHoldBeforeACooldownIsSeenInAShaft() {
 		timer.onWidget(0, READY);
 		timer.onHit(1_000);
-		assertEquals(new Step(false, false, false), hold.tick(1_000, 30_000L, timer, true));
+		assertEquals(new Step(false, false, false), hold.tick(1_000, 30_000L, timer, true, true));
 	}
 
 	@Test
@@ -29,17 +29,17 @@ class BoostHoldTest {
 		cycle(0);
 		timer.onHit(100_000);
 		assertEquals(97_400L, timer.shaftLength(BOOST));
-		assertEquals(new Step(true, true, false), hold.tick(100_000, 90_000L, timer, true));
-		assertEquals(new Step(true, false, false), hold.tick(100_050, 89_950L, timer, true));
+		assertEquals(new Step(true, true, false), hold.tick(100_000, 90_000L, timer, true, true));
+		assertEquals(new Step(true, false, false), hold.tick(100_050, 89_950L, timer, true, true));
 	}
 
 	@Test
 	void aCampfireEndsItTheReadySoundComesAndTheNextHoldTitlesAgain() {
 		cycle(0);
 		timer.onHit(100_000);
-		hold.tick(100_000, 90_000L, timer, true);
-		assertEquals(new Step(false, false, true), hold.tick(101_000, 200_000L, timer, true));
-		assertEquals(new Step(true, true, false), hold.tick(190_000, 95_000L, timer, true));
+		hold.tick(100_000, 90_000L, timer, true, true);
+		assertEquals(new Step(false, false, true), hold.tick(101_000, 200_000L, timer, true, true));
+		assertEquals(new Step(true, true, false), hold.tick(190_000, 95_000L, timer, true, true));
 	}
 
 	@Test
@@ -47,8 +47,8 @@ class BoostHoldTest {
 		cycle(0);
 		use(110_000);
 		timer.onHit(150_000);
-		assertEquals(new Step(false, false, false), hold.tick(150_000, 60_000L, timer, true));
-		assertEquals(new Step(false, false, false), hold.tick(206_000, 0L, timer, true));
+		assertEquals(new Step(false, false, false), hold.tick(150_000, 60_000L, timer, true, true));
+		assertEquals(new Step(false, false, false), hold.tick(206_000, 0L, timer, true, true));
 	}
 
 	@Test
@@ -56,19 +56,19 @@ class BoostHoldTest {
 		cycle(0);
 		use(110_000);
 		timer.onHit(200_000);
-		assertEquals(new Step(false, false, false), hold.tick(200_000, 95_000L, timer, true));
+		assertEquals(new Step(false, false, false), hold.tick(200_000, 95_000L, timer, true, true));
 		timer.tick(207_400);
-		assertEquals(new Step(true, true, false), hold.tick(207_400, 87_600L, timer, true));
+		assertEquals(new Step(true, true, false), hold.tick(207_400, 87_600L, timer, true, true));
 	}
 
 	@Test
 	void offOrNoFreezeInSaysReady() {
 		cycle(0);
 		timer.onHit(100_000);
-		assertEquals(new Step(false, false, true), hold.tick(100_000, 90_000L, timer, false));
+		assertEquals(new Step(false, false, true), hold.tick(100_000, 90_000L, timer, false, true));
 		BoostHold other = new BoostHold();
 		AbilityTimer fresh = new AbilityTimer();
-		assertEquals(new Step(false, false, false), other.tick(0, null, fresh, true));
+		assertEquals(new Step(false, false, false), other.tick(0, null, fresh, true, true));
 	}
 
 	@Test

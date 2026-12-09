@@ -75,8 +75,9 @@ public final class CoinBreakdown {
 		double income = money.income();
 		double costs = money.costs();
 		lines.add("§7Earned " + coins(income));
-		if (Math.round(costs) != 0) {
+		if (Math.round(costs) != 0 || !money.spent().isEmpty()) {
 			lines.add("§7Spent " + coins(costs));
+			if (detailed) for (Spend.Line line : money.spent()) lines.add("  " + spentRow(line).text() + " " + spentCoins(line, money.ironman()));
 			lines.add("§fNet " + coins(income + costs));
 		}
 		gap(lines);
@@ -195,6 +196,11 @@ public final class CoinBreakdown {
 			addRows(lines, rows, items, "  ", true, money.ironman());
 		}
 		outsidePart(lines, money, income, items);
+		if (!money.spent().isEmpty()) {
+			gap(lines);
+			lines.add("§fConsumables " + coinsOrNoPrice(money.spentCoins(), money.ironman()));
+			addRows(lines, spentRows(money), items, "  ", true, money.ironman());
+		}
 		gap(lines);
 		if (Math.round(costs) != 0) {
 			lines.add("§7Earned " + coins(income));
@@ -233,6 +239,9 @@ public final class CoinBreakdown {
 			sources.add(source("Outside shafts", money.outside(), income, outsideRows(money), money.ironman(), maxHeight,
 					"§8Mined in the Dwarven Mines, not in a shaft"));
 		}
+		if (!money.spent().isEmpty()) {
+			sources.add(source("Consumables", money.spentCoins(), income, spentRows(money), money.ironman(), maxHeight, null));
+		}
 		return sources;
 	}
 
@@ -264,6 +273,8 @@ public final class CoinBreakdown {
 			if (Math.round(coins) != 0) lines.add("§7" + part.displayName() + " " + coins(coins));
 		});
 		if (money.outside() != null && Math.round(money.outside()) != 0) lines.add("§7Outside shafts " + coins(money.outside()));
+		Double spent = money.spentCoins();
+		if (spent != null && Math.round(spent) != 0) lines.add("§7Consumables " + coins(spent));
 		gap(lines);
 		if (money.perShaft() != null) {
 			lines.add("§7Avg per shaft " + coins(money.perShaft()) + " §8(" + money.valued() + " shafts)");
@@ -352,6 +363,20 @@ public final class CoinBreakdown {
 		List<Row> rows = new ArrayList<>();
 		items.forEach((item, coins) -> rows.add(new Row(ItemNames.current().styled(item, count(part, item, coins.count())), coins.coins())));
 		return rows;
+	}
+
+	private static List<Row> spentRows(MoneyStats money) {
+		return money.spent().stream().map(CoinBreakdown::spentRow).toList();
+	}
+
+	// "2x Filet O' Fortune"
+	private static Row spentRow(Spend.Line line) {
+		return new Row("§7" + (line.count() > 1 ? line.count() + "x " : "") + line.consumable().item(), line.coins());
+	}
+
+	// ironman w/o npc price costs 0
+	private static String spentCoins(Spend.Line line, boolean ironman) {
+		return line.coins() != null && line.coins() == 0 ? "§8used" : coinsOrNoPrice(line.coins(), ironman);
 	}
 
 	private static List<Row> corpseRows(MoneyStats money) {

@@ -12,6 +12,7 @@ import java.util.Set;
 
 import dev.skysurveyor.ability.AbilityTimer;
 import dev.skysurveyor.data.CorpseType;
+import dev.skysurveyor.data.FossilSpots;
 import dev.skysurveyor.data.ItemNames;
 import dev.skysurveyor.data.ShaftNames;
 import dev.skysurveyor.deployable.DeployableTimers;
@@ -74,6 +75,8 @@ public final class HudData {
 	private final Map<Range, DropList> drops = new EnumMap<>(Range.class);
 	// LiveHud only works pbs out then. client thread
 	private boolean pbRead;
+	// withShaft copies tell their source, null = none
+	private HudData readFor;
 
 	public long now() {
 		return now;
@@ -122,6 +125,61 @@ public final class HudData {
 		return put(HudValue.SHAFT_TYPE, paint(shaftColor, names.name(type)));
 	}
 
+	// a shafts own values on top of these, for entry title templates
+	public HudData withShaft(EntryShaft shaft, ShaftNames names) {
+		HudData copy = new HudData();
+		copy.values.putAll(values);
+		copy.placeholders.addAll(placeholders);
+		copy.maxes.putAll(maxes);
+		copy.drops.putAll(drops);
+		copy.now = now;
+		copy.paused = paused;
+		copy.onBreak = onBreak;
+		copy.notes = notes;
+		copy.shaftColor = shaftColor;
+		copy.session = session;
+		copy.recentSpawns = recentSpawns;
+		copy.efficiencyTrack = efficiencyTrack;
+		copy.usualEfficiency = usualEfficiency;
+		copy.inShaft = true;
+		copy.readFor = this;
+		return copy.shaft(shaft, names);
+	}
+
+	// nothing but the shaft, the titles change check
+	public static HudData of(EntryShaft shaft, ShaftNames names) {
+		HudData data = new HudData();
+		data.inShaft = true;
+		return data.shaft(shaft, names);
+	}
+
+	// the shafts own values, missing ones cleared
+	public HudData shaft(EntryShaft shaft, ShaftNames names) {
+		for (HudValue value : List.of(HudValue.CORPSE_COUNT, HudValue.CORPSE_LIST, HudValue.MAYHEM, HudValue.SHAFT_EVENT, HudValue.FIESTA,
+				HudValue.FOSSIL, HudValue.VERDICT)) {
+			values.remove(key(value, null, null));
+		}
+		for (String type : CorpseType.ORDER) {
+			String target = HudValue.targetTag(type);
+			values.remove(key(HudValue.CORPSES_LEFT, null, target));
+			put(HudValue.CORPSES_LEFT, null, target, shaft.left(type));
+		}
+		if (shaft.type() != null) shaftType(names, shaft.type(), shaft.variant());
+		put(HudValue.CORPSE_COUNT, shaft.count());
+		put(HudValue.CORPSE_LIST, shaft.corpseList());
+		put(HudValue.MAYHEM, shaft.mayhemText());
+		put(HudValue.SHAFT_EVENT, shaft.event());
+		put(HudValue.FIESTA, shaft.fiesta());
+		put(HudValue.FOSSIL, shaft.fossil() ? "Fossil" : null);
+		return put(HudValue.VERDICT, paintCodes(shaft.verdict()));
+	}
+
+	// § codes in a value, back to the lines colour after
+	static String paintCodes(String text) {
+		if (text == null) return null;
+		return text.replace('§', PAINT) + BACK;
+	}
+
 	// colour, then back to the value colour
 	static String paint(Character color, String text) {
 		return color == null ? text : PAINT + String.valueOf(color) + text + BACK;
@@ -155,7 +213,9 @@ public final class HudData {
 	}
 
 	private void read(HudValue value) {
-		if (value == HudValue.PERSONAL_BEST) pbRead = true;
+		if (value != HudValue.PERSONAL_BEST) return;
+		pbRead = true;
+		if (readFor != null) readFor.pbRead = true;
 	}
 
 	public boolean pbRead() {
@@ -268,6 +328,10 @@ public final class HudData {
 			return summary == null ? this : new SessionTotals(totals, summary.withBreaks(breaks));
 		}
 
+		public SessionTotals withBreaks(List<BreakEntry> breaks, long breakAfter) {
+			return summary == null ? this : new SessionTotals(totals, summary.withBreaks(breaks, breakAfter));
+		}
+
 		public static SessionTotals of(List<JournalEntry> entries, TextPatterns patterns) {
 			if (entries.isEmpty()) return NONE;
 			return new SessionTotals(Totals.of(entries, patterns), new SessionSummary(entries.getFirst().sessionId(), entries));
@@ -345,9 +409,15 @@ public final class HudData {
 		// running session up to now. start null = none yet, inside = own coins of the shaft ur in, null = not in one
 		// allTime = saved entries only (HudSums), the running session goes on top
 		public static Money live(SessionMoney money, Long start, List<JournalEntry> saved, List<MiningEntry> mining, List<BreakEntry> breaks,
-				long now, Double inside, Double shaft, Worth allTime) {
-			Worth session = money.live(start == null ? now : start, saved, mining, breaks, now, inside);
-			return new Money(shaft, session, money.allTime(allTime, saved, mining, inside));
+				long breakAfter, long now, Double inside, Double shaft, Worth allTime) {
+			return live(money, start, saved, mining, breaks, breakAfter, now, inside, shaft, allTime, Set.of());
+		}
+
+		// withShaft = saved sessions in allTime, for their consumables
+		public static Money live(SessionMoney money, Long start, List<JournalEntry> saved, List<MiningEntry> mining, List<BreakEntry> breaks,
+				long breakAfter, long now, Double inside, Double shaft, Worth allTime, Set<Long> withShaft) {
+			Worth session = money.live(start == null ? now : start, saved, mining, breaks, breakAfter, now, inside);
+			return new Money(shaft, session, money.allTime(allTime, withShaft, start, saved, mining, inside));
 		}
 	}
 
@@ -381,6 +451,7 @@ public final class HudData {
 		put(HudValue.SHAFT_CORPSES, corpses(CorpseCounts.of(last)));
 		if (last.coldAtExit() != null) cold(last.coldAtExit());
 		put(HudValue.SHAFT_CAMPFIRES, (long) last.campfiresAt().size());
+		if (type != null) shaft(EntryShaft.of(last, FossilSpots.defaults()::has, null), names);
 		return put(HudValue.AVERAGE_SPAWN, Range.SHAFT, last.searchMillis());
 	}
 
@@ -637,6 +708,7 @@ public final class HudData {
 				.put(HudValue.SHAFT_CORPSES, paint('9', "2/2 L") + " " + paint('8', "0/2 U"))
 				.cold(-12)
 				.put(HudValue.SHAFT_CAMPFIRES, 1L)
+				.shaft(EntryShaft.examples().getFirst(), ShaftNames.defaults())
 				.put(HudValue.COINS, Range.SHAFT, 2_431_000.0)
 				.put(HudValue.COINS, 14_820_000.0)
 				.put(HudValue.COINS, Range.PER_HOUR, 46_800_000.0)

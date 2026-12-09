@@ -23,6 +23,7 @@ import dev.skysurveyor.money.Excluded;
 import dev.skysurveyor.money.MoneyStats;
 import dev.skysurveyor.money.SessionMoney;
 import dev.skysurveyor.money.ShaftValue;
+import dev.skysurveyor.money.Spend;
 import dev.skysurveyor.money.Valuer;
 import dev.skysurveyor.money.Worth;
 import dev.skysurveyor.util.Format;
@@ -46,9 +47,14 @@ public final class SessionView {
 
 	// valuer = a shafts own, SessionMoney takes the excluded ones out of the sums
 	public static Shown of(SessionSummary session, Valuer valuer, Excluded excluded, ZoneId zone) {
+		return of(session, valuer, excluded, Spend.NONE, zone);
+	}
+
+	// spend = own consumables, the card takes them off too
+	public static Shown of(SessionSummary session, Valuer valuer, Excluded excluded, Spend spend, ZoneId zone) {
 		JsonObject view = new JsonObject();
 		JsonObject sums = new JsonObject();
-		Worth worth = new SessionMoney(valuer, excluded).of(session);
+		Worth worth = new SessionMoney(valuer, excluded, spend).of(session);
 		Double shaftCoins = worth.shafts();
 		Double outsideCoins = worth.outside();
 		Double coins = worth.coins();

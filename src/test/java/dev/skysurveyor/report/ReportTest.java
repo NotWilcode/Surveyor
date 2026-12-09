@@ -15,16 +15,19 @@ import org.junit.jupiter.api.Test;
 import dev.skysurveyor.calc.Fiesta;
 import dev.skysurveyor.calc.GuideRun;
 import dev.skysurveyor.detection.TextPatterns;
+import dev.skysurveyor.effects.Consumable;
 import dev.skysurveyor.journal.BreakEntry;
 import dev.skysurveyor.journal.JournalEntry;
 import dev.skysurveyor.journal.JournalStats;
 import dev.skysurveyor.journal.JournalStats.SessionSummary;
 import dev.skysurveyor.journal.MiningEntry;
 import dev.skysurveyor.journal.StatsRange;
+import dev.skysurveyor.money.ConsumableUse;
 import dev.skysurveyor.money.Excluded;
 import dev.skysurveyor.money.ItemIds;
 import dev.skysurveyor.money.ItemPrice;
 import dev.skysurveyor.money.PriceRules;
+import dev.skysurveyor.money.Spend;
 import dev.skysurveyor.money.Valuation;
 import dev.skysurveyor.recorder.NameMask;
 import dev.skysurveyor.report.ReportText.Part;
@@ -153,6 +156,30 @@ class ReportTest {
 		without.remove("excluded");
 		ReportAgain.Result missed = ReportAgain.of(new ReportText.Parsed(parsed.id(), parsed.schema(), parsed.head(), parsed.sections(), without, parsed.broken(), parsed.dropped(), parsed.whole()));
 		assertTrue(missed.diff().stream().anyMatch(d -> d.startsWith("session.coins:")), missed.diff().toString());
+	}
+
+	// own consumables come off the card, the reader takes them off too
+	@Test
+	void againWithConsumables() throws IOException {
+		Settings settings = Settings.DEFAULTS;
+		List<SessionSummary> sessions = JournalStats.sessions(read("journal.jsonl", JournalEntry.class), read("mining.jsonl", MiningEntry.class),
+				read("breaks.jsonl", BreakEntry.class));
+		Valuation live = new Valuation(TODAY::get, settings.money(), ItemIds.bundled(FETCHED));
+		SessionSummary session = sessions.stream().filter(s -> s.entries().stream().anyMatch(e -> live.value(e) != null)).findFirst().orElseThrow();
+		// made up price
+		List<ConsumableUse> uses = List.of(new ConsumableUse(session.start() + 1000, Consumable.PRISTINE_POTATO.id(), 250_000.0, session.id(), null));
+		Spend spend = Spend.of(uses, settings.money(), live.today());
+		SessionView.Shown shown = SessionView.of(session, live, Excluded.NONE, spend, java.time.ZoneId.systemDefault());
+		assertTrue(!shown.view().equals(ReportParts.shown(session, live).view()), "the potato changes the card");
+		List<Part> parts = new ArrayList<>();
+		parts.add(new Part("config", ReportParts.GSON.toJson(LiveSettings.toJson(settings))));
+		parts.addAll(ReportParts.session(session, shown, new ReportParts.Prices(recording(settings), 1, 1, false), Excluded.NONE, uses,
+				new Scrub(NameMask.defaults())));
+		ReportText.Parsed parsed = ReportText.parse(ReportText.text(new Report("AB12", List.of(), List.of(), parts, List.of())));
+		assertTrue(parsed.parts().containsKey("consumables"));
+		ReportAgain.Result again = ReportAgain.of(parsed);
+		assertEquals(List.of(), again.missing());
+		assertEquals(List.of(), again.diff());
 	}
 
 	@Test

@@ -70,6 +70,29 @@ class SettingsListTest {
 		}
 	}
 
+	// tracking rows: seconds and minutes in, ms out
+	@Test
+	void trackingRowsSetTheTimes() {
+		Setting.Number breakAfter = (Setting.Number) named("Break after");
+		Setting.Number newSession = (Setting.Number) named("New session after");
+		Setting.Number after = ((Setting.Toggle) named("Pause at Base Camp spawn")).beside();
+		assertEquals("2 min", breakAfter.defaultText());
+		assertEquals("15 min", newSession.defaultText());
+		assertEquals("10s", after.defaultText());
+		assertNull(breakAfter.parse("0.4"), "under 30 s");
+		assertNull(breakAfter.parse("10.5"));
+		Settings set = breakAfter.set().apply(Settings.DEFAULTS, breakAfter.parse("0,5"));
+		set = newSession.set().apply(set, newSession.parse("45"));
+		set = after.set().apply(set, after.parse("3"));
+		assertEquals(new dev.skysurveyor.journal.TrackingTimes(3_000, 30_000, 45 * 60_000), set.journal().tracking());
+		assertEquals(0.5, breakAfter.get().applyAsDouble(set));
+		Settings odd = breakAfter.set().apply(Settings.DEFAULTS, 1.33);
+		assertEquals(80_000, odd.journal().tracking().breakMillis());
+		assertEquals(1.33, breakAfter.get().applyAsDouble(odd), "shown short");
+		assertFalse(breakAfter.isDefault(odd));
+		assertTrue(breakAfter.isDefault(breakAfter.reset(odd)));
+	}
+
 	@Test
 	void everyMoneyFieldHasASetting() {
 		MoneySettings changed = new MoneySettings(MoneySettings.SellPrice.SELL_OFFER, MoneySettings.GemTier.FINE, 2.0,
@@ -164,7 +187,7 @@ class SettingsListTest {
 		Set<String> all = new HashSet<>();
 		for (Category c : SettingsList.CATEGORIES) c.settings().forEach(s -> all.add(s.name()));
 		for (String name : List.of("Shaft summary", "Toast style", "Toast position", "Toast time", "Entry title", "Title time",
-				"Mine or skip", "Fossil waypoints", "Pity stuck alert", "Effect ran out alert", "Deployable alert")) {
+				"Mine or skip", "Fossil waypoints", "Corpse waypoints", "Pity stuck alert", "Effect ran out alert", "Deployable alert")) {
 			assertTrue(all.contains(name), name);
 			assertNotNull(SettingsList.preview(named(name)), name);
 		}
@@ -176,8 +199,8 @@ class SettingsListTest {
 	void everyInfoNamesASetting() {
 		Set<String> all = new HashSet<>();
 		for (Category c : SettingsList.CATEGORIES) c.settings().forEach(s -> all.add(s.name()));
-		for (String name : List.of("Ironman", "Gemstone Crystals", "Metal tier", "Keys and campfires", "Mine or skip", "Fossil waypoints",
-				"Toast time", "Ready sound", "Ready title", "Hold your boost", "Pity stuck alert", "Effect ran out alert",
+		for (String name : List.of("Ironman", "Gemstone Crystals", "Metal tier", "Keys, campfires and consumables", "Mine or skip", "Fossil waypoints",
+				"Toast time", "Ability ready alert", "Hold your boost", "Pity stuck alert", "Effect ran out alert",
 				"Deployable alert", "Pause at Base Camp spawn", "Mining numbers from", "Yellow up to", "Badge place", "Make a report",
 				"Game logs folder", "Auto-log", "Keep game logs", "Log screens", "Debug overlay")) {
 			assertTrue(all.contains(name), name);
@@ -186,19 +209,15 @@ class SettingsListTest {
 		assertNull(SettingsList.info(named("Gem tier")));
 	}
 
-	// the grey line under a name follows the pick
+	// the grey line under a name stays put, on or off
 	@Test
-	void linesFollowThePick() {
-		Settings chat = Settings.DEFAULTS.withSummary(SummarySettings.DEFAULTS.withShow(SummarySettings.Show.CHAT));
-		assertEquals("A short card.", named("Shaft summary").line(Settings.DEFAULTS));
-		assertEquals("The full summary in chat.", named("Shaft summary").line(chat));
+	void linesDontFollowThePick() {
+		Settings chat = Settings.DEFAULTS.withSummary(SummarySettings.DEFAULTS.withShow(SummarySettings.Show.OFF));
+		assertEquals(named("Shaft summary").line(Settings.DEFAULTS), named("Shaft summary").line(chat));
 		Settings noTitle = Settings.DEFAULTS.withEntryTitle(Settings.DEFAULTS.entryTitle().withShow(false));
-		assertEquals("No title.", named("Entry title").line(noTitle));
+		assertEquals(named("Entry title").line(Settings.DEFAULTS), named("Entry title").line(noTitle));
 		for (Category c : SettingsList.CATEGORIES) {
-			for (Setting s : c.settings()) {
-				assertFalse(s.line(Settings.DEFAULTS).isBlank(), s.name());
-				if (s instanceof Setting.Toggle t) assertFalse(t.on().equals(t.off()), s.name());
-			}
+			for (Setting s : c.settings()) assertFalse(s.line(Settings.DEFAULTS).isBlank(), s.name());
 		}
 	}
 
@@ -208,14 +227,15 @@ class SettingsListTest {
 
 	@Test
 	void childrenFoldWhileTheirParentIsOff() {
-		assertEquals(List.of("Entry title", "Title time", "Mine or skip", "Fossil waypoints", "Shaft summary", "Toast style",
-				"Toast position", "Toast time"), shown(SettingsList.SHAFT, Settings.DEFAULTS));
+		assertEquals(List.of("Entry title", "Title time", "Mine or skip", "Fossil waypoints", "Corpse waypoints", "Shaft summary",
+				"Toast style", "Toast position", "Toast time"), shown(SettingsList.SHAFT, Settings.DEFAULTS));
 		Settings noTitle = Settings.DEFAULTS.withEntryTitle(Settings.DEFAULTS.entryTitle().withShow(false));
-		assertEquals(List.of("Entry title", "Fossil waypoints", "Shaft summary", "Toast style", "Toast position", "Toast time"),
+		assertEquals(List.of("Entry title", "Fossil waypoints", "Corpse waypoints", "Shaft summary", "Toast style", "Toast position",
+				"Toast time"),
 				shown(SettingsList.SHAFT, noTitle));
 		for (SummarySettings.Show show : List.of(SummarySettings.Show.CHAT, SummarySettings.Show.OFF)) {
 			Settings noToast = Settings.DEFAULTS.withSummary(SummarySettings.DEFAULTS.withShow(show));
-			assertEquals(List.of("Entry title", "Title time", "Mine or skip", "Fossil waypoints", "Shaft summary"),
+			assertEquals(List.of("Entry title", "Title time", "Mine or skip", "Fossil waypoints", "Corpse waypoints", "Shaft summary"),
 					shown(SettingsList.SHAFT, noToast), show.name());
 		}
 		Settings off = Settings.DEFAULTS.withDev(Settings.DEFAULTS.dev().withAutoRecord(DevSettings.AutoRecord.OFF));
@@ -223,9 +243,9 @@ class SettingsListTest {
 		assertTrue(shown(SettingsList.DEV, Settings.DEFAULTS).contains("Keep game logs"));
 		// fold only, its old files still get deleted, so no dim
 		assertNull(named("Keep game logs").unused(off));
-		// coins never fold, ironman only dims
-		Settings ironman = Settings.DEFAULTS.withMoney(MoneySettings.DEFAULTS.withIronman(true));
-		assertEquals(money().settings().size(), money().shown(ironman).size());
+		// coins: ironman only dims
+		assertEquals(money().settings().size(), money().shown(Settings.DEFAULTS).size());
+		assertEquals(money().settings().size(), money().shown(Settings.DEFAULTS.withMoney(MoneySettings.DEFAULTS.withIronman(true))).size());
 	}
 
 	// a child sits right under its parent or another child

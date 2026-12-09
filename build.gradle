@@ -130,6 +130,8 @@ tasks.register('seedGameTestData', Copy) {
 	} else if (!freshShots) {
 		from('src/test/resources/old-saves/0.26.0-alpha.20') { exclude 'expected-*', 'hud.json' }
 		from('src/test/resources/old-saves/0.26.0-alpha.25') { include 'hud.json' }
+		// made up uses in its biggest session, the coins hover lists them
+		from('src/gametest/resources/seed') { include 'consumables.jsonl' }
 	}
 	// nicks bazaar prices 11-24, gems + campfire only, for the guide tab
 	if (!reportDir) from('src/gametest/resources/seed') { include 'prices.json' }

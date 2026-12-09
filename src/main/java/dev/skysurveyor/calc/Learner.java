@@ -24,6 +24,7 @@ import dev.skysurveyor.calc.YourNumbers.StateNum;
 import dev.skysurveyor.data.CorpseType;
 import dev.skysurveyor.detection.TextPatterns;
 import dev.skysurveyor.journal.BreakEntry;
+import dev.skysurveyor.journal.Breaks;
 import dev.skysurveyor.journal.CorpseCounts;
 import dev.skysurveyor.journal.GemYield;
 import dev.skysurveyor.journal.JournalEntry;
@@ -399,7 +400,8 @@ public final class Learner {
 	private static boolean paused(SessionSummary session, long from, long to) {
 		for (BreakEntry pause : session.breaks()) {
 			// a spawn or /sv session pause covers only part of it
-			if (!pause.paused() && pause.from() < to && pause.to() > from) return true;
+			// over 2 min only, as saved b4 0.30.0-alpha.5. not break after, the calc keeps its rule
+			if (!pause.paused() && pause.to() - pause.from() > Breaks.BREAK_MILLIS && pause.from() < to && pause.to() > from) return true;
 		}
 		return false;
 	}

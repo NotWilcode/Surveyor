@@ -543,7 +543,7 @@ class HudTest {
 		JournalEntry first = entries.stream().filter(e -> !excluded.has(e)).findFirst().orElse(null);
 		List<MiningEntry> mining = outside == null ? List.of() : List.of(new MiningEntry(MiningEntry.VERSION, start, start, Map.of(), false, Map.of()));
 		Valuer nets = Valuer.ofNets(e -> shafts == null ? null : e == first ? shafts : 0.0, m -> outside);
-		return new SessionMoney(nets, excluded).live(start, entries, mining, breaks, now, inside);
+		return new SessionMoney(nets, excluded).live(start, entries, mining, breaks, Breaks.BREAK_MILLIS, now, inside);
 	}
 
 	private static Worth allTime(Double shafts, Double outside, int counted) {
@@ -558,7 +558,7 @@ class HudTest {
 		long start = entries.getFirst().sessionId();
 		long now = end + 20 * 60_000;
 		List<BreakEntry> breaks = List.of(new BreakEntry(BreakEntry.VERSION, start, end, now));
-		long breakMillis = Breaks.counted(breaks, start, now);
+		long breakMillis = Breaks.counted(breaks, start, now, Breaks.BREAK_MILLIS);
 		assertEquals(18 * 60_000, breakMillis);
 		TextPatterns patterns = TextPatterns.defaults();
 		HudData data = HudFixtures.live(SessionTotals.of(entries, patterns).withBreaks(breaks), Totals.of(entries, patterns), null, null, null, now,
@@ -1199,7 +1199,7 @@ class HudTest {
 		// in a shaft: live coins in session, /h + all-time, not per shaft
 		HudData inside = live(entries, end).money(HudData.Money.live(new SessionMoney(Valuer.ofNets(e -> e == entries.getFirst() ? 12_000_000.0 : 0.0,
 				m -> 3_000_000.0), Excluded.NONE), start, entries, List.of(new MiningEntry(MiningEntry.VERSION, start, start, Map.of(), false, Map.of())),
-				List.of(), end, 2_000_000.0, 2_000_000.0, allTime(40_000_000.0, 9_000_000.0, 20)));
+				List.of(), Breaks.BREAK_MILLIS, end, 2_000_000.0, 2_000_000.0, allTime(40_000_000.0, 9_000_000.0, 20)));
 		assertEquals(17_000_000.0, inside.get(HudValue.COINS, Range.SESSION));
 		assertEquals(session.perHour(17_000_000, end), inside.get(HudValue.COINS, Range.PER_HOUR));
 		assertEquals(51_000_000.0, inside.get(HudValue.COINS, Range.ALL_TIME));

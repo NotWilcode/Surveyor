@@ -5,15 +5,20 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.function.Function;
 import java.util.function.UnaryOperator;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 import io.wispforest.owo.ui.base.BaseOwoScreen;
 import io.wispforest.owo.ui.component.BoxComponent;
@@ -57,7 +62,6 @@ import dev.skysurveyor.detection.TextPatterns;
 import dev.skysurveyor.hud.EditHudScreen;
 import dev.skysurveyor.journal.Archived;
 import dev.skysurveyor.journal.BreakEntry;
-import dev.skysurveyor.journal.Breaks;
 import dev.skysurveyor.journal.CorpseCounts;
 import dev.skysurveyor.journal.GemYield;
 import dev.skysurveyor.journal.Journal;
@@ -68,6 +72,7 @@ import dev.skysurveyor.journal.JournalStats.AllTime;
 import dev.skysurveyor.journal.JournalStats.SessionSummary;
 import dev.skysurveyor.journal.LootSummary;
 import dev.skysurveyor.journal.MiningEntry;
+import dev.skysurveyor.journal.NotMined;
 import dev.skysurveyor.journal.OutsideMining;
 import dev.skysurveyor.journal.Picked;
 import dev.skysurveyor.journal.SessionTotals;
@@ -133,6 +138,10 @@ public final class JournalScreen extends BaseOwoScreen<FlowLayout> implements Mo
 	private static final Surface ROW_DAY = Surface.flat(0x1CFFFFFF);
 	private static final Surface ROW_HOVER = Surface.flat(HoverFlow.ROW);
 	private static final Surface ROW_SELECTED = Surface.flat(0x26FFFFFF).and(Surface.outline(0x50FFFFFF));
+	// display choice, shafts in an open fold
+	private static final Surface ROW_FOLDED = Surface.flat(0x0AFFFFFF);
+	// rowSurface index of the not mined row
+	private static final int FOLD_INDEX = -2;
 	private static final Surface SLOT = Surface.flat(0xFF8B8B8B).and(Surface.outline(0xFF373737));
 	private static final int BAR_GREEN = 0xCC55FF55;
 	private static final int BAR_GOLD = 0xCCFFAA00;
@@ -194,6 +203,8 @@ public final class JournalScreen extends BaseOwoScreen<FlowLayout> implements Mo
 	private MiningEntry seenFirstMining;
 	private int seenBreaks;
 	private BreakEntry seenFirstBreak;
+	// the break after setting, sums redo on a change
+	private long seenBreakAfter;
 	private int seenViews;
 	private Long seenActive;
 	private final ItemIcons icons = new ItemIcons();
@@ -252,6 +263,13 @@ public final class JournalScreen extends BaseOwoScreen<FlowLayout> implements Mo
 	private List<Long> undo;
 	// display row -> entry index
 	private int[] shaftOrder = new int[0];
+	// sessions w/ the not mined fold open, while the screen is open
+	private final Set<Long> openFolds = new HashSet<>();
+	// shown position of the fold row, -1 = none
+	private int foldAt = -1;
+	// the fold's shafts: keys for its row look, indexes for the open look
+	private List<Long> foldKeys = List.of();
+	private Set<Integer> foldIndexes = Set.of();
 	private int statsShafts;
 	private Columns statsColumns;
 	// window width statsColumns was worked out for
@@ -280,6 +298,7 @@ public final class JournalScreen extends BaseOwoScreen<FlowLayout> implements Mo
 		seenFirstMining = journal.firstMining();
 		seenBreaks = journal.breakCount();
 		seenFirstBreak = journal.firstBreak();
+		seenBreakAfter = breakAfter();
 		seenViews = journal.views();
 		seenActive = activeId();
 		// show archived: every line, stats still leave them out (visible())
@@ -288,7 +307,11 @@ public final class JournalScreen extends BaseOwoScreen<FlowLayout> implements Mo
 		allTimeSpawn = JournalStats.averageSearch(all ? journal.entries() : entries);
 		mining = all ? journal.allMining() : journal.mining(0);
 		breaks = all ? journal.allBreaks() : journal.breaks();
-		sessions = JournalStats.sessions(entries, mining, breaks);
+		sessions = JournalStats.sessions(entries, mining, breaks, seenBreakAfter);
+	}
+
+	private static long breakAfter() {
+		return journalSettings().tracking().breakMillis();
 	}
 
 	private static Long activeId() {
@@ -301,7 +324,7 @@ public final class JournalScreen extends BaseOwoScreen<FlowLayout> implements Mo
 		JournalRun journal = Surveyor.JOURNAL;
 		return journal.entryCount() != seenEntries || journal.firstEntry() != seenFirstEntry || journal.miningCount() != seenMining
 				|| journal.firstMining() != seenFirstMining || journal.breakCount() != seenBreaks || journal.firstBreak() != seenFirstBreak || journal.views() != seenViews
-				|| !Objects.equals(activeId(), seenActive);
+				|| !Objects.equals(activeId(), seenActive) || breakAfter() != seenBreakAfter;
 	}
 
 	// not under ur hands, catches up after
@@ -612,7 +635,7 @@ public final class JournalScreen extends BaseOwoScreen<FlowLayout> implements Mo
 		footer.gap(FOOTER_GAP);
 		List<String> footerLines = footerLines();
 		// on the world it ran over the hotbar items (review 12-03)
-		if (!footerLines.isEmpty()) {
+		if (!footerLines.isEmpty() || editText() != null) {
 			footer.surface(PANEL);
 			footer.padding(Insets.of(2, 2, BAR_PADDING, BAR_PADDING));
 		}
@@ -638,7 +661,7 @@ public final class JournalScreen extends BaseOwoScreen<FlowLayout> implements Mo
 		return new ArchiveTexts(undone, toggle);
 	}
 
-	// undo till the next click, show archived at the right
+	// undo till the next click, show archived + edit layout at the right
 	private void archiveFooter(FlowLayout footer) {
 		ArchiveTexts texts = archiveTexts();
 		if (texts.undone() != null) {
@@ -646,14 +669,25 @@ public final class JournalScreen extends BaseOwoScreen<FlowLayout> implements Mo
 			List<Long> ids = undo;
 			footer.child(footerLink("Undo", () -> archive(Surveyor.JOURNAL.archived().without(ids), null)));
 		}
-		if (texts.toggle() == null) return;
+		String edit = editText();
+		if (texts.toggle() == null && edit == null) return;
 		footer.child(UIContainers.horizontalFlow(Sizing.expand(), Sizing.fixed(1)));
-		footer.child(footerLink(texts.toggle(), () -> {
+		if (texts.toggle() != null) footer.child(footerLink(texts.toggle(), () -> {
 			showArchived = !showArchived;
 			picked.clear();
 			takeChanges();
 			rebuild(true);
 		}));
+		if (edit != null) footer.child(footerLink(edit, () -> {
+			if (layout.close()) rebuild(true);
+			else editLayout(viewing ? LayoutPanel.Which.CARD : LayoutPanel.Which.SESSIONS);
+		}));
+	}
+
+	// null = no table here
+	private String editText() {
+		if (entries.isEmpty() || !(viewing || tab == Tab.OVERVIEW)) return null;
+		return layout.editing() ? "Done" : "Edit layout";
 	}
 
 	private static FlowLayout footerLink(String text, Runnable click) {
@@ -669,17 +703,18 @@ public final class JournalScreen extends BaseOwoScreen<FlowLayout> implements Mo
 		List<String> lines = new ArrayList<>();
 		boolean table = viewing || tab == Tab.OVERVIEW;
 		if (layout.editing()) {
-			lines.add("§7Drag a title or a name to move it");
+			addIfFits(lines, "§7Drag a title or a name to move it");
+			addIfFits(lines, "§7Over the free room it goes to the other side");
 			return lines;
 		}
 		if (viewing) {
-			lines.add("§7Click a shaft for details");
-			lines.add(pickedShafts.isEmpty() ? "§7Right-drag over shafts to add them up" : "§7Right-click or Esc to clear");
-			lines.add("§7< > other sessions");
+			addIfFits(lines, "§7Click a shaft for details");
+			addIfFits(lines, pickedShafts.isEmpty() ? "§7Right-drag over shafts to add them up" : "§7Right-click or Esc to clear");
+			addIfFits(lines, "§7< > other sessions");
 		} else switch (tab) {
 			case OVERVIEW -> {
-				lines.add("§7Click a session to open it");
-				lines.add(picked.isEmpty() ? "§7Right-drag over sessions to add them up" : "§7Right-click or Esc to clear");
+				addIfFits(lines, "§7Click a session to open it");
+				addIfFits(lines, picked.isEmpty() ? "§7Right-drag over sessions to add them up" : "§7Right-click or Esc to clear");
 			}
 			case STATS -> {
 				if (statsShafts == 0) return List.of();
@@ -688,7 +723,6 @@ public final class JournalScreen extends BaseOwoScreen<FlowLayout> implements Mo
 				lines.add(pbs.editing() ? "§7Drag the grips to reorder" : "§7Click a PB to open it");
 			}
 		}
-		if (table) addIfFits(lines, "§7Right-click a column for the layout");
 		if (table) addIfFits(lines, "§7Hover a column for what it counts");
 		return lines;
 	}
@@ -699,12 +733,13 @@ public final class JournalScreen extends BaseOwoScreen<FlowLayout> implements Mo
 		if (used <= width - 2 * PADDING - 2 * BAR_PADDING - archiveFooterWidth()) lines.add(hint);
 	}
 
-	// hints give way to undo + show archived
+	// hints give way to undo, show archived and edit layout
 	private int archiveFooterWidth() {
 		ArchiveTexts texts = archiveTexts();
 		int used = 0;
 		if (texts.undone() != null) used += font.width(texts.undone()) + font.width("Undo") + 2 * FOOTER_GAP;
 		if (texts.toggle() != null) used += font.width(texts.toggle()) + 2 * FOOTER_GAP;
+		if (editText() != null) used += font.width(editText()) + 2 * FOOTER_GAP;
 		return used;
 	}
 
@@ -837,7 +872,8 @@ public final class JournalScreen extends BaseOwoScreen<FlowLayout> implements Mo
 		Journal.Session active = Surveyor.JOURNAL.activeSession(now);
 		List<MiningEntry> outside = active == null ? List.of() : mining.stream().filter(m -> m.sessionId() == active.id()).toList();
 		List<BreakEntry> paused = active == null ? List.of() : breaks.stream().filter(b -> b.sessionId() == active.id()).toList();
-		Double coins = active == null ? null : Surveyor.MONEY.sessionMoney().live(active.id(), List.of(), outside, paused, now, null).outside();
+		Double coins = active == null ? null : Surveyor.MONEY.sessionMoney().live(active.id(), List.of(), outside, paused, seenBreakAfter, now, null)
+				.outside();
 		if (coins != null && Math.round(coins) != 0) panel.child(wrapped("§7Mined outside shafts so far " + CoinBreakdown.coins(coins)));
 		content.child(panelWith(panel, Sizing.fill(100), Sizing.content()));
 	}
@@ -888,7 +924,9 @@ public final class JournalScreen extends BaseOwoScreen<FlowLayout> implements Mo
 		if (tableScroll == null) return;
 		for (int position = 0; position < shaftOrder.length; position++) {
 			if (shaftOrder[position] != selected) continue;
-			tableScroll.reveal(position * ROW_HEIGHT, (position + 1) * ROW_HEIGHT, ROW_HEIGHT);
+			// fold row + its divider above the open fold
+			int top = position * ROW_HEIGHT + (foldAt >= 0 && position >= foldAt ? ROW_HEIGHT + 1 : 0);
+			tableScroll.reveal(top, top + ROW_HEIGHT, ROW_HEIGHT);
 			return;
 		}
 	}
@@ -920,57 +958,67 @@ public final class JournalScreen extends BaseOwoScreen<FlowLayout> implements Mo
 		List<Double> shaftCoins = session.entries().stream().map(Surveyor.MONEY.valuer()::net).toList();
 		boolean editing = layout.editing();
 		List<String> defaults = JournalLayout.SHAFTS;
+		List<Column> chosen = TableColumns.picked(TableColumns.SHAFTS, journalLayout().shaftList(), defaults);
+		List<JournalEntry> shafts = session.entries();
+		boolean grouped = journalSettings().groupNotMined();
+		// who goes in doesnt hang on the sort, so played order to measure
+		NotMined.Split played = NotMined.split(shafts, IntStream.range(0, shafts.size()).toArray(), grouped);
+		NotMined.Sums sums = played == null ? null : NotMined.sums(shafts, played.fold(), shaftCoins);
+		boolean foldOpen = played != null && openFolds.contains(session.id());
 		List<Column> measured = new ArrayList<>();
-		for (Column column : TableColumns.picked(TableColumns.SHAFTS, journalLayout().shaftList(), defaults)) {
+		// w/o the fold rows corpses, in case they cost a column
+		List<Column> bare = new ArrayList<>();
+		String chosenLabel = foldLabelKey(chosen);
+		for (Column column : chosen) {
 			List<String> texts = shaftTexts(column.key(), session, shaftCoins, worth);
 			// all - column only takes room. while editing it shows, to drag
 			if (!editing && TableColumns.leavesWhenEmpty(column.key(), defaults) && texts.stream().allMatch(TableColumns.NONE::equals)) continue;
-			measured.add(tables.measure(column, column.key().equals("spawn") ? tables.barCellWidth(texts) : tables.widest(texts)));
+			int widest = column.key().equals("spawn") ? tables.barCellWidth(texts) : tables.widest(texts);
+			if (column.key().equals("corpses")) bare.add(tables.measure(column, widest));
+			if (sums != null) {
+				// both arrows, so opening doesnt move columns
+				widest = Math.max(widest, column.key().equals(chosenLabel)
+						? Math.max(font.width(foldLabel(sums, true)), font.width(foldLabel(sums, false)))
+						: font.width(foldText(column.key(), sums)));
+				if (column.key().equals("shaft")) {
+					for (int i : played.fold()) widest = Math.max(widest, INDENT + font.width(shaftCell(shafts.get(i))));
+				}
+			}
+			measured.add(tables.measure(column, widest));
+			if (!column.key().equals("corpses")) bare.add(tables.measure(column, widest));
 		}
-		TableColumns.Fit fit = JournalTable.fit(measured, defaults, width - 2 * PADDING - 2 * GAP - sideWidth - detailWidth - TABLE_CHROME);
+		int tableRoom = width - 2 * PADDING - 2 * GAP - sideWidth - detailWidth - TABLE_CHROME;
+		TableColumns.Fit fit = JournalTable.fit(measured, defaults, tableRoom, editing);
+		if (sums != null) {
+			// 4 corpse types on the fold row shouldnt push coins off. then its cells get cut
+			TableColumns.Fit narrow = JournalTable.fit(bare, defaults, tableRoom, editing);
+			if (narrow.dropped().size() < fit.dropped().size() || used(fit) > tableRoom && used(narrow) < used(fit)) fit = narrow;
+		}
 		List<Column> columns = fit.columns();
 		FlowLayout rows = UIContainers.verticalFlow(Sizing.fill(100), Sizing.content());
-		shaftOrder = JournalTable.shaftOrder(session.entries(), shaftCoins, columns);
+		int[] order = JournalTable.shaftOrder(shafts, shaftCoins, columns);
+		// a sort sorts inside each part
+		NotMined.Split split = NotMined.split(shafts, order, grouped);
+		int[] top = split == null ? order : split.mined();
+		int[] fold = split == null ? new int[0] : split.fold();
+		shaftOrder = foldOpen ? IntStream.concat(Arrays.stream(top), Arrays.stream(fold)).toArray() : top;
+		foldAt = split == null ? -1 : top.length;
+		foldKeys = Arrays.stream(fold).mapToObj(i -> shafts.get(i).enteredAt()).toList();
+		foldIndexes = foldOpen ? Arrays.stream(fold).boxed().collect(Collectors.toSet()) : Set.of();
 		Excluded excluded = Surveyor.MONEY.excluded();
 		shaftRows.startRows();
-		for (int position = 0; position < shaftOrder.length; position++) {
-			int i = shaftOrder[position];
-			JournalEntry entry = session.entries().get(i);
-			FlowLayout row = row(position, i);
-			for (Column column : columns) {
-				row.child(switch (column.key()) {
-					case "spawn" -> barCell(column, entry.searchMillis(), slowest, allTimeSpawn);
-					case "mined" -> minedCell(column, entry);
-					default -> cell(column, shaftText(column.key(), entry, i, shaftCoins.get(i)));
-				});
+		for (int position = 0; position < top.length; position++) {
+			rows.child(shaftRow(columns, session, position, top[position], false, slowest, shaftCoins, excluded));
+		}
+		if (split != null) {
+			rows.child(divider());
+			FlowLayout foldRow = foldRow(columns, session, sums, foldOpen, excluded);
+			rows.child(foldRow);
+			for (int k = 0; k < fold.length; k++) {
+				// folded: one row for all of them, picked as one
+				if (foldOpen) rows.child(shaftRow(columns, session, top.length + k, fold[k], true, slowest, shaftCoins, excluded));
+				else shaftRows.add(shafts.get(fold[k]).enteredAt(), foldRow, top.length, FOLD_INDEX);
 			}
-			if (excluded.has(entry)) excludedLook(row);
-			long key = entry.enteredAt();
-			shaftRows.add(key, row, position, i);
-			int index = i;
-			row.mouseDown().subscribe((event, doubleClick) -> {
-				// editing: a click only picks whose values the list shows, nothing picks or excludes
-				if (layout.editing()) {
-					if (event.button() == 0) select(index);
-					return true;
-				}
-				if (event.button() == 0) {
-					if (pickedShafts.isEmpty()) {
-						select(index);
-					} else {
-						pickedShafts.clear();
-						selected = index;
-						rebuild(true);
-					}
-					return true;
-				}
-				if (event.button() != 1) return false;
-				// right picks, a plain click clears or excludes on release
-				dragY = Double.NaN;
-				shaftRows.down(key, event.hasControlDown(), event.hasShiftDown());
-				return true;
-			});
-			rows.child(row);
 		}
 		shaftRows.endRows();
 		if (!session.mining().isEmpty()) outsideRow(rows, columns, session, sessionMoney);
@@ -980,8 +1028,8 @@ public final class JournalScreen extends BaseOwoScreen<FlowLayout> implements Mo
 			note.margins(Insets.of(4, 0, 2, 0));
 			rows.child(note);
 		}
-		main.child(table(columns, rows, true, editing ? null : () -> editLayout(LayoutPanel.Which.SHAFTS), JournalTable.hasPlusRoom(fit)));
-		if (editing) layout.table(LayoutPanel.Which.SHAFTS, tables.titles(), tables::sortShafts);
+		main.child(table(columns, rows, true, editing ? null : () -> editLayout(LayoutPanel.Which.SHAFTS)));
+		if (editing) layout.table(LayoutPanel.Which.SHAFTS, tables.titles(), tables.freeRoom(), tables::sortShafts);
 		if (revealSelected) revealSelected();
 
 		if (editing) {
@@ -1023,6 +1071,136 @@ public final class JournalScreen extends BaseOwoScreen<FlowLayout> implements Mo
 		}
 		content.child(area);
 		fillDetail();
+	}
+
+	private FlowLayout shaftRow(List<Column> columns, SessionSummary session, int position, int i, boolean inFold, long slowest,
+			List<Double> shaftCoins, Excluded excluded) {
+		JournalEntry entry = session.entries().get(i);
+		FlowLayout row = row(position, i);
+		for (Column column : columns) {
+			row.child(switch (column.key()) {
+				case "spawn" -> barCell(column, entry.searchMillis(), slowest, allTimeSpawn);
+				case "mined" -> minedCell(column, entry);
+				case "shaft" -> inFold ? indented(column, shaftCell(entry)) : cell(column, shaftCell(entry));
+				default -> cell(column, shaftText(column.key(), entry, i, shaftCoins.get(i)));
+			});
+		}
+		if (excluded.has(entry)) excludedLook(row);
+		long key = entry.enteredAt();
+		shaftRows.add(key, row, position, i);
+		row.mouseDown().subscribe((event, doubleClick) -> {
+			// editing: a click only picks whose values the list shows, nothing picks or excludes
+			if (layout.editing()) {
+				if (event.button() == 0) select(i);
+				return true;
+			}
+			if (event.button() == 0) {
+				if (pickedShafts.isEmpty()) {
+					select(i);
+				} else {
+					pickedShafts.clear();
+					selected = i;
+					rebuild(true);
+				}
+				return true;
+			}
+			if (event.button() != 1) return false;
+			// right picks, a plain click clears or excludes on release
+			dragY = Double.NaN;
+			shaftRows.down(key, event.hasControlDown(), event.hasShiftDown());
+			return true;
+		});
+		return row;
+	}
+
+	// click opens or folds. folded its a pick row for all of them, open right-click excludes them
+	private FlowLayout foldRow(List<Column> columns, SessionSummary session, NotMined.Sums sums, boolean open, Excluded excluded) {
+		FlowLayout row = row(foldAt, FOLD_INDEX);
+		String labelKey = foldLabelKey(columns);
+		for (Column column : columns) {
+			String text = column.key().equals(labelKey) ? foldLabel(sums, open) : foldText(column.key(), sums);
+			LabelComponent cell = cell(column, column.key().equals("corpses") ? fitCorpses(sums.corpses(), column.total()) : text);
+			if (column.key().equals("corpses") && font.width(text) > column.total()) cell.tooltip(Component.literal(text));
+			row.child(cell);
+		}
+		List<JournalEntry> in = session.entries().stream().filter(e -> foldKeys.contains(e.enteredAt())).toList();
+		if (!in.isEmpty() && in.stream().allMatch(excluded::has)) excludedLook(row, EXCLUDED_FOLD_TIP);
+		long id = session.id();
+		row.mouseDown().subscribe((event, doubleClick) -> {
+			if (event.button() == 0) {
+				if (!openFolds.remove(id)) openFolds.add(id);
+				rebuild(true);
+				return true;
+			}
+			if (event.button() != 1) return false;
+			if (layout.editing()) return true;
+			if (!open) {
+				dragY = Double.NaN;
+				shaftRows.down(foldKeys.getFirst(), event.hasControlDown(), event.hasShiftDown());
+			} else if (!pickedShafts.isEmpty()) {
+				pickedShafts.clear();
+				rebuild(true);
+			} else {
+				excludeAll(in);
+			}
+			return true;
+		});
+		return row;
+	}
+
+	// coins never drop, so over the room = off the edge
+	private static int used(TableColumns.Fit fit) {
+		return TableColumns.needed(fit.columns().stream().filter(c -> !TableColumns.free(c)).toList(), JournalTable.COLUMN_GAP);
+	}
+
+	// shaft, else the first text column
+	private static String foldLabelKey(List<Column> columns) {
+		List<String> keys = TableColumns.keys(columns);
+		if (keys.contains("shaft")) return "shaft";
+		return keys.stream().filter(k -> !k.equals("number") && !k.equals(LayoutEdit.RIGHT)).findFirst().orElse(keys.isEmpty() ? "" : keys.getFirst());
+	}
+
+	// whole types only, as many as fit
+	private String fitCorpses(Map<String, JournalStats.CorpseCount> counts, int room) {
+		String shown = "";
+		for (CorpseCounts.Part part : CorpseCounts.parts(counts)) {
+			String next = (shown.isEmpty() ? "" : shown + " ") + "§" + part.color() + part.text();
+			if (!shown.isEmpty() && font.width(next) > room) break;
+			shown = next;
+		}
+		return shown.isEmpty() ? TableColumns.NONE : shown;
+	}
+
+	private static String foldLabel(NotMined.Sums sums, boolean open) {
+		return "§7" + (open ? "▼ " : "▶ ") + sums.shafts() + " not mined";
+	}
+
+	// totals for counts, - for the rest
+	private static String foldText(String key, NotMined.Sums sums) {
+		return switch (key) {
+			case "time" -> "§7" + clock(sums.firstEntered());
+			case "spawn" -> sums.spawn() == null ? TableColumns.NONE : "§7" + Format.duration(sums.spawn());
+			case "inside" -> "§7" + Format.duration(sums.inside());
+			case "corpses" -> corpses(sums.corpses());
+			case "powder" -> "§7" + Format.number(sums.powder());
+			case "coins" -> coinText(sums.coins());
+			case "campfire" -> sums.campfires() == 0 ? TableColumns.NONE : "§7" + sums.campfires();
+			case "pristine" -> sums.pristine() == 0 ? TableColumns.NONE : "§d" + Format.number(sums.pristine());
+			case "scrap" -> sums.scrap() == 0 ? TableColumns.NONE : "§7" + sums.scrap();
+			case "blocks" -> sums.blocks() == 0 ? TableColumns.NONE : "§7" + Format.number(sums.blocks());
+			case "mined", "eff", "exit", "mayhem", "cold", "boost" -> TableColumns.NONE;
+			default -> "";
+		};
+	}
+
+	// any counted = take them all out, else all back in
+	private void excludeAll(List<JournalEntry> shafts) {
+		List<JournalEntry> can = shafts.stream().filter(Surveyor.MONEY::canExclude).toList();
+		if (can.isEmpty()) return;
+		Excluded excluded = Surveyor.MONEY.excluded();
+		Surveyor.MONEY.setExcluded(can, can.stream().anyMatch(e -> !excluded.has(e)));
+		moneyChanges = Surveyor.MONEY.changes();
+		rebuild(true);
 	}
 
 	// extra texts = the outside row, it counts for the width
@@ -1225,10 +1403,18 @@ public final class JournalScreen extends BaseOwoScreen<FlowLayout> implements Mo
 			Component.literal("§7Coins, Coins / h, Stats, HUD and personal bests leave it out"),
 			Component.literal("§8Right-click to count it again"));
 
+	private static final List<Component> EXCLUDED_FOLD_TIP = List.of(Component.literal("§fNot in the money totals"),
+			Component.literal("§7Coins, Coins / h, Stats, HUD and personal bests leave them out"),
+			Component.literal("§8Right-click to count them again"));
+
 	// greyed, its own coins stay
 	private static void excludedLook(FlowLayout row) {
+		excludedLook(row, EXCLUDED_TIP);
+	}
+
+	private static void excludedLook(FlowLayout row, List<Component> tip) {
 		grey(row);
-		applyTooltip(row, EXCLUDED_TIP);
+		applyTooltip(row, tip);
 	}
 
 	private static void grey(ParentUIComponent parent) {
@@ -1451,7 +1637,8 @@ public final class JournalScreen extends BaseOwoScreen<FlowLayout> implements Mo
 		FlowLayout row = cardRow(number.label(), value);
 		detail.child(row);
 		switch (number.id()) {
-			case "length", "rate" -> breakTooltip(row, session.breakMillis());
+			case "length" -> lengthTooltip(row, session.breakMillis(), session.rateMillis());
+			case "rate" -> breakTooltip(row, session.breakMillis());
 			case "eff" -> applyTooltip(row, efficiencyTip("Middle of your mined shafts in this session", card.efficiency()));
 			case "perShaft" -> applyTooltip(row, List.of(Component.literal("§7Coins from shafts only")));
 			case "coins" -> {
@@ -1478,6 +1665,11 @@ public final class JournalScreen extends BaseOwoScreen<FlowLayout> implements Mo
 					FlowLayout outside = cardRow("Outside shafts", coinText(worth.outside()));
 					outside.margins(Insets.left(INDENT));
 					detail.child(outside);
+				}
+				if (worth.spent() != null && Math.round(worth.spent()) != 0) {
+					FlowLayout spent = cardRow("Consumables", coinText(worth.spent()));
+					spent.margins(Insets.left(INDENT));
+					detail.child(spent);
 				}
 			}
 			default -> {
@@ -1720,8 +1912,8 @@ public final class JournalScreen extends BaseOwoScreen<FlowLayout> implements Mo
 		int room = width - 2 * PADDING - TABLE_CHROME;
 		int layoutWidth = Math.clamp(width * (width >= SIDE_MIN_WIDTH ? 25 : 30) / 100, 140, 230);
 		int panelWidth = editing ? layoutWidth : picked.isEmpty() ? 0 : pickedPanelWidth();
-		TableColumns.Fit full = JournalTable.fit(measured, JournalLayout.SESSIONS, room);
-		TableColumns.Fit fit = panelWidth == 0 ? full : JournalTable.fit(measured, JournalLayout.SESSIONS, room - GAP - panelWidth);
+		TableColumns.Fit full = JournalTable.fit(measured, JournalLayout.SESSIONS, room, editing);
+		TableColumns.Fit fit = panelWidth == 0 ? full : JournalTable.fit(measured, JournalLayout.SESSIONS, room - GAP - panelWidth, editing);
 		List<Column> columns = fit.columns();
 		FlowLayout rows = UIContainers.verticalFlow(Sizing.fill(100), Sizing.content());
 		sessionRows.startRows();
@@ -1747,7 +1939,8 @@ public final class JournalScreen extends BaseOwoScreen<FlowLayout> implements Mo
 				for (Column column : columns) {
 					row.child(switch (column.key()) {
 						case "date" -> byDay ? indented(column, "§7" + clock(session.start())) : cell(column, "§f" + day(session.start()));
-						case "length" -> breakTooltip(cell(column, "§f" + Format.duration(session.lengthMillis())), session.breakMillis());
+						case "length" -> lengthTooltip(cell(column, "§f" + Format.duration(session.lengthMillis())), session.breakMillis(),
+								session.rateMillis());
 						case "spawn" -> barCell(column, session.averageSearchMillis(), slowest, allTimeSpawn);
 						default -> cell(column, sessionText(column.key(), session, worths.get(i)));
 					});
@@ -1780,7 +1973,7 @@ public final class JournalScreen extends BaseOwoScreen<FlowLayout> implements Mo
 			}
 		}
 		sessionRows.endRows();
-		FlowLayout table = table(columns, rows, false, editing ? null : () -> editLayout(LayoutPanel.Which.SESSIONS), JournalTable.hasPlusRoom(fit));
+		FlowLayout table = table(columns, rows, false, editing ? null : () -> editLayout(LayoutPanel.Which.SESSIONS));
 		if (panelWidth == 0) {
 			content.child(table);
 			return;
@@ -1789,7 +1982,7 @@ public final class JournalScreen extends BaseOwoScreen<FlowLayout> implements Mo
 		side.gap(GAP);
 		side.child(table);
 		if (editing) {
-			layout.table(LayoutPanel.Which.SESSIONS, tables.titles(), null);
+			layout.table(LayoutPanel.Which.SESSIONS, tables.titles(), tables.freeRoom(), null);
 			side.child(layout.build(panelWidth, "The Overview's table", List.of(sessionPart(worths, full, fit))));
 		} else {
 			side.child(PickedPanel.build(font, panelWidth, sessionsPanel(worths), () -> {
@@ -2026,7 +2219,7 @@ public final class JournalScreen extends BaseOwoScreen<FlowLayout> implements Mo
 		row.surface(ROW_DAY);
 		for (Column column : columns) {
 			LabelComponent cell = cell(column, dayText(column.key(), day));
-			row.child(column.key().equals("length") ? breakTooltip(cell, day.totals().breakMillis()) : cell);
+			row.child(column.key().equals("length") ? lengthTooltip(cell, day.totals().breakMillis(), day.totals().rateMillis()) : cell);
 		}
 		return row;
 	}
@@ -2077,7 +2270,7 @@ public final class JournalScreen extends BaseOwoScreen<FlowLayout> implements Mo
 		List<MiningEntry> rangeMining = StatsRange.flat(rangeSessions, SessionSummary::mining);
 		StatsData data = rangeEntries.isEmpty() ? new StatsData(rangeSessions, rangeEntries, rangeMining, null, null, null, null)
 				: new StatsData(rangeSessions, rangeEntries, rangeMining,
-						JournalStats.allTime(rangeEntries, rangeMining, StatsRange.flat(rangeSessions, SessionSummary::breaks)),
+						JournalStats.allTime(rangeEntries, rangeMining, StatsRange.flat(rangeSessions, SessionSummary::breaks), seenBreakAfter),
 						JournalStats.campfires(rangeEntries), JournalStats.recentAverage(sessions, RECENT_SESSIONS),
 						JournalStats.averageSearch(entries));
 		statsCache.put(key, data);
@@ -2090,7 +2283,7 @@ public final class JournalScreen extends BaseOwoScreen<FlowLayout> implements Mo
 		MoneyData cached = moneyCache.get(key);
 		if (cached != null && cached.of() == data && cached.changes() == changes) return cached;
 		SessionMoney sessionMoney = Surveyor.MONEY.sessionMoney();
-		MoneyStats money = sessionMoney.breakdown(data.entries(), data.mining());
+		MoneyStats money = sessionMoney.breakdown(data.sessions(), data.entries(), data.mining());
 		List<Worth> worths = data.stats().oldestFirst().stream().map(sessionMoney::of).toList();
 		List<JournalEntry> minedEntries = data.entries().stream().filter(Learner::mined).toList();
 		MoneyStats mined = sessionMoney.breakdown(minedEntries, List.of());
@@ -2340,7 +2533,7 @@ public final class JournalScreen extends BaseOwoScreen<FlowLayout> implements Mo
 		Double perHour = JournalStats.perHour(money.total(), moneyMillis);
 		FlowLayout row = keyValue("Coins / h", perHour == null ? "§8-" : coinText(perHour));
 		List<Component> tooltip = new ArrayList<>(List.of(Component.literal("§fCoins / h"), Component.literal("§7Coins over " + Format.duration(moneyMillis)
-				+ " shafting"), Component.literal("§8Breaks past their first 2 min left out")));
+				+ " shafting"), Component.literal("§8Breaks past their first " + minutes(seenBreakAfter) + " left out")));
 		if (!Surveyor.MONEY.excluded().isEmpty()) tooltip.add(Component.literal("§8Excluded shafts and their time left out"));
 		applyTooltip(row, tooltip);
 		return row;
@@ -2606,7 +2799,9 @@ public final class JournalScreen extends BaseOwoScreen<FlowLayout> implements Mo
 			int index = shaftIndex(shaftRows.pressed());
 			// nothing picked: right-click still excludes (0.28.4)
 			if (click == Picked.Click.EMPTY) {
-				if (index >= 0) toggleExcluded(sessions.get(sessionIndex).entries().get(index));
+				List<Long> row = shaftRows.pressedRow();
+				if (row.size() > 1) excludeAll(row.stream().map(this::shaftIndex).filter(i -> i >= 0).map(i -> sessions.get(sessionIndex).entries().get(i)).toList());
+				else if (index >= 0) toggleExcluded(sessions.get(sessionIndex).entries().get(index));
 				return true;
 			}
 			// one left after a ctrl-click = its details
@@ -2707,10 +2902,10 @@ public final class JournalScreen extends BaseOwoScreen<FlowLayout> implements Mo
 		return track;
 	}
 
-	private FlowLayout table(List<Column> columns, FlowLayout rows, boolean sortable, Runnable edit, boolean plus) {
+	private FlowLayout table(List<Column> columns, FlowLayout rows, boolean sortable, Runnable edit) {
 		KeptScroll scroll = scroll(Sizing.fill(100), Sizing.expand(), rows);
 		tableScroll = scroll;
-		return tables.panel(columns, scroll, sortable, edit, plus);
+		return tables.panel(columns, scroll, sortable, edit);
 	}
 
 	private FlowLayout row(int position, int index) {
@@ -2728,6 +2923,10 @@ public final class JournalScreen extends BaseOwoScreen<FlowLayout> implements Mo
 
 	// stripes by position on screen, selection by entry
 	private Surface rowSurface(int position, int index, boolean hovered) {
+		if (index == FOLD_INDEX) {
+			boolean all = !foldKeys.isEmpty() && !layout.editing() && foldKeys.stream().allMatch(pickedShafts::contains);
+			return all ? ROW_SELECTED : hovered ? ROW_HOVER : Surface.BLANK;
+		}
 		if (layout.editing()) {
 			if (viewing ? index == selected : index == sampleSession) return ROW_SELECTED;
 		} else {
@@ -2736,6 +2935,7 @@ public final class JournalScreen extends BaseOwoScreen<FlowLayout> implements Mo
 			if (!viewing && tab == Tab.OVERVIEW && index < sessions.size() && picked.contains(sessions.get(index).id())) return ROW_SELECTED;
 		}
 		if (hovered) return ROW_HOVER;
+		if (viewing && foldIndexes.contains(index)) return ROW_FOLDED;
 		return position % 2 == 1 ? ROW_EVEN : Surface.BLANK;
 	}
 
@@ -2743,12 +2943,14 @@ public final class JournalScreen extends BaseOwoScreen<FlowLayout> implements Mo
 	private static LabelComponent minedCell(Column column, JournalEntry entry) {
 		LabelComponent cell = cell(column, minedText(entry));
 		int tier = Surveyor.MONEY.settings().metalTierUsed().tier();
+		if (NotMined.of(entry)) return cell;
 		if (entry.gems() != null) cell.tooltip(List.of(Component.literal(minedColor(entry.gems().gem()) + minedGems(entry))));
 		else if (entry.metal() != null) cell.tooltip(List.of(Component.literal(minedColor(entry.metal().metal()) + entry.metal().text(tier))));
 		return cell;
 	}
 
 	private static String minedText(JournalEntry entry) {
+		if (NotMined.of(entry)) return "§8-";
 		if (entry.gems() != null) return minedColor(entry.gems().gem()) + Format.decimal(entry.gems().fineEquivalent());
 		if (entry.metal() != null) return minedColor(entry.metal().metal()) + entry.metal().amount(Surveyor.MONEY.settings().metalTierUsed().tier());
 		return "§8-";
@@ -2801,11 +3003,26 @@ public final class JournalScreen extends BaseOwoScreen<FlowLayout> implements Mo
 		return UIComponents.box(Sizing.fill(100), Sizing.fixed(1)).color(Color.ofArgb(0x1FFFFFFF)).fill(true);
 	}
 
+	// "2 min" like the setting, odd ones as 1m 30s
+	static String minutes(long millis) {
+		long seconds = millis / 1000;
+		return seconds % 60 != 0 ? Format.duration(millis) : seconds / 60 + " min";
+	}
+
 	// none = no tooltip
-	private static <T extends UIComponent> T breakTooltip(T component, long breakMillis) {
+	private <T extends UIComponent> T breakTooltip(T component, long breakMillis) {
 		if (breakMillis <= 0) return component;
 		component.tooltip(List.of(Component.literal("§7Breaks left out: §f" + Format.duration(breakMillis)),
-				Component.literal("§8After " + Breaks.BREAK_MILLIS / 60_000 + " minutes without mining, or while paused, time stops counting per hour")));
+				Component.literal("§8After " + minutes(seenBreakAfter) + " without mining, or while paused, time stops counting per hour")));
+		return component;
+	}
+
+	// length is wall clock, breaks only leave per hour
+	private <T extends UIComponent> T lengthTooltip(T component, long breakMillis, long rateMillis) {
+		if (breakMillis <= 0) return component;
+		component.tooltip(List.of(Component.literal("§7Breaks: §f" + Format.duration(breakMillis)),
+				Component.literal("§7Without breaks: §f" + Format.duration(rateMillis)),
+				Component.literal("§8After " + minutes(seenBreakAfter) + " without mining, or while paused, time stops counting per hour")));
 		return component;
 	}
 

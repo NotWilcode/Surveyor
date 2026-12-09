@@ -21,6 +21,7 @@ import org.junit.jupiter.api.Test;
 import dev.skysurveyor.OldSaves;
 import dev.skysurveyor.detection.TextPatterns;
 import dev.skysurveyor.journal.BreakEntry;
+import dev.skysurveyor.journal.Breaks;
 import dev.skysurveyor.journal.EntryBuilder;
 import dev.skysurveyor.journal.JournalEntry;
 import dev.skysurveyor.journal.JournalStats;
@@ -314,7 +315,7 @@ class SessionMoneyTest {
 		List<MiningEntry> mining = List.of(outside(START, START + 30_000, 24_090_000));
 		long now = START + 600_000;
 		SessionMoney money = new SessionMoney(nets, Excluded.NONE);
-		Worth worth = money.live(START, List.of(first), mining, List.of(), now, null);
+		Worth worth = money.live(START, List.of(first), mining, List.of(), Breaks.BREAK_MILLIS, now, null);
 		assertEquals(54_090_000, worth.coins(), 1e-6);
 		assertEquals(600_000, worth.rateMillis());
 		assertEquals(54_090_000 * 6.0, worth.perHour(), 1e-3);
@@ -322,12 +323,12 @@ class SessionMoneyTest {
 		assertEquals(saved.rateMillis(now), worth.moneyMillis());
 
 		// a pause going on now
-		Worth paused = money.live(START, List.of(first), mining, List.of(pause(START + 300_000, now)), now, null);
+		Worth paused = money.live(START, List.of(first), mining, List.of(pause(START + 300_000, now)), Breaks.BREAK_MILLIS, now, null);
 		assertEquals(300_000, paused.rateMillis());
 
 		// saved one excluded
 		Excluded out = Excluded.of(Set.of(first.enteredAt()));
-		Worth less = new SessionMoney(nets, out).live(START, List.of(first), mining, List.of(), now, null);
+		Worth less = new SessionMoney(nets, out).live(START, List.of(first), mining, List.of(), Breaks.BREAK_MILLIS, now, null);
 		assertEquals(24_090_000, less.coins(), 1e-6);
 		assertEquals(540_000, less.moneyMillis());
 		assertEquals(saved.rateMillis(now) - first.durationMillis(), less.moneyMillis());
@@ -336,7 +337,7 @@ class SessionMoneyTest {
 	@Test
 	void liveWithoutAShaftYet() {
 		List<MiningEntry> mining = List.of(outside(START, START + 30_000, 24_090_000));
-		Worth worth = new SessionMoney(nets, Excluded.NONE).live(START, List.of(), mining, List.of(), START + 400_000, null);
+		Worth worth = new SessionMoney(nets, Excluded.NONE).live(START, List.of(), mining, List.of(), Breaks.BREAK_MILLIS, START + 400_000, null);
 		assertNull(worth.shafts());
 		assertEquals(24_090_000, worth.coins(), 1e-6);
 		assertEquals(400_000, worth.rateMillis());
@@ -348,7 +349,7 @@ class SessionMoneyTest {
 	void liveInsideAShaft() {
 		JournalEntry first = shaft(START, "JASP_1", START + 60_000, 60_000, 30_000_000.0);
 		List<MiningEntry> mining = List.of(outside(START, START + 30_000, 24_090_000));
-		Worth worth = new SessionMoney(nets, Excluded.NONE).live(START, List.of(first), mining, List.of(), START + 600_000, 5_000_000.0);
+		Worth worth = new SessionMoney(nets, Excluded.NONE).live(START, List.of(first), mining, List.of(), Breaks.BREAK_MILLIS, START + 600_000, 5_000_000.0);
 		assertEquals(30_000_000, worth.shafts(), 1e-6);
 		assertEquals(5_000_000, worth.inside(), 1e-6);
 		assertEquals(59_090_000, worth.coins(), 1e-6);

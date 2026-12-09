@@ -812,9 +812,13 @@ class LearnerTest {
 		assertEquals(3, numbers.num(NumberId.BACK_MINED).basis());
 		// a saved break in the 3rd gap (100 s back): that gap says nothing. 2 left, middle 70
 		long gapStart = entries.get(2).endedAt();
-		List<BreakEntry> breaks = List.of(new BreakEntry(BreakEntry.VERSION, session, gapStart, gapStart + 90_000));
+		List<BreakEntry> breaks = List.of(new BreakEntry(BreakEntry.VERSION, session, gapStart, gapStart + 130_000));
 		numbers = learn(List.of(new SessionSummary(session, entries, List.of(), breaks)), Map.of());
 		assertEquals((2 * 70 + 8 * 40) / 10.0, numbers.get(NumberId.BACK_MINED), 1e-9);
+		// gaps up to 2 min saved since 0.30.0-alpha.5 change nothing, like b4
+		breaks = List.of(new BreakEntry(BreakEntry.VERSION, session, gapStart, gapStart + 90_000));
+		numbers = learn(List.of(new SessionSummary(session, entries, List.of(), breaks)), Map.of());
+		assertEquals(80, numbers.num(NumberId.BACK_MINED).tracked(), 1e-9);
 		// one outside every gap changes nothing
 		breaks = List.of(new BreakEntry(BreakEntry.VERSION, session, session - 500_000, session - 100_000));
 		numbers = learn(List.of(new SessionSummary(session, entries, List.of(), breaks)), Map.of());

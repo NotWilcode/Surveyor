@@ -1,15 +1,11 @@
 package dev.skysurveyor.hud;
 
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.function.Function;
 import java.util.function.Predicate;
 
-import dev.skysurveyor.data.CorpseType;
 import dev.skysurveyor.data.ShaftNames;
-import dev.skysurveyor.detection.Corpse;
 import dev.skysurveyor.detection.Shaft;
 import dev.skysurveyor.detection.ShaftEvent;
 import dev.skysurveyor.detection.ShaftEvent.ShaftEntered;
@@ -20,28 +16,47 @@ public final class EntryTitle {
 	// display choices, not game numbers
 	static final long FADE_IN_MILLIS = 250;
 	static final long FADE_OUT_MILLIS = 500;
+	// same lines this long, then the chat line goes out
+	static final long CHAT_SETTLE_MILLIS = 1_000;
+	public static final String CHAT_PREFIX = "§b[Surveyor] ";
 
-	// alpha 0 to 1
+	// alpha 0 to 1. title "" = hidden
 	public record Text(String title, List<String> lines, float alpha) {
 	}
 
-	private final ShaftNames names;
-	private final Predicate<String> hasFossil;
-	// null = none (off, no gem shaft, nothing tracked)
-	private final Function<Shaft, String> verdict;
+	// key = what counts as news: the shafts own values, verdict only there or not, so a price refresh or a hud value isnt
+	public record Look(Text text, List<String> key) {
+	}
+
+	private final Function<Shaft, Look> look;
 	private Shaft shaft;
 	private long shownAt;
 	private long changedAt;
-	private List<String> lastLines;
+	private List<String> lastKey;
+	private Shaft chatShaft;
+	private long chatChangedAt;
+	private List<String> chatKey;
 
+	// default template, no hud values. tests
 	public EntryTitle(ShaftNames names, Predicate<String> hasFossil) {
 		this(names, hasFossil, shaft -> null);
 	}
 
 	public EntryTitle(ShaftNames names, Predicate<String> hasFossil, Function<Shaft, String> verdict) {
-		this.names = names;
-		this.hasFossil = hasFossil;
-		this.verdict = verdict;
+		this(shaft -> look(EntryTemplate.DEFAULT, HudData.of(EntryShaft.atEntry(shaft, hasFossil, null, null, null), names),
+				EntryShaft.atEntry(shaft, hasFossil, null, null, shaft.corpses().isEmpty() ? null : verdict.apply(shaft)), names));
+	}
+
+	public EntryTitle(Function<Shaft, Look> look) {
+		this.look = look;
+	}
+
+	// base = the huds values, the shafts own go on top
+	public static Look look(EntryTemplate template, HudData base, EntryShaft shaft, ShaftNames names) {
+		EntryTemplate.Rendered shown = template.render(base.withShaft(shaft, names));
+		// a verdict showing up is news, its text changing isnt (from PR 3)
+		EntryTemplate.Rendered news = template.render(HudData.of(shaft.withVerdict(shaft.verdict() == null ? null : "v"), names));
+		return new Look(new Text(shown.title() == null ? "" : shown.title(), shown.shown(), 1), news.key());
 	}
 
 	public void onEvent(ShaftEvent event, long now) {
@@ -50,9 +65,14 @@ public final class EntryTitle {
 				shaft = entered.shaft();
 				shownAt = now;
 				changedAt = now;
-				lastLines = null;
+				lastKey = null;
+				chatShaft = entered.shaft();
+				chatKey = null;
 			}
-			case ShaftLeft left -> shaft = null;
+			case ShaftLeft left -> {
+				shaft = null;
+				chatShaft = null;
+			}
 			default -> {
 			}
 		}
@@ -61,62 +81,43 @@ public final class EntryTitle {
 	// null = nothing to show
 	public Text text(long now, double seconds) {
 		if (shaft == null || shaft.id() == null) return null;
-		List<String> lines = lines(shaft);
-		// w/o verdict, a price refresh isnt news
-		if (!lines.equals(lastLines)) {
-			if (lastLines != null) changedAt = now;
-			lastLines = lines;
+		Look shown = look.apply(shaft);
+		if (!shown.key().equals(lastKey)) {
+			if (lastKey != null) changedAt = now;
+			lastKey = shown.key();
 		}
 		long left = Math.round(seconds * 1000) - (now - changedAt);
 		if (left <= 0) {
 			shaft = null;
 			return null;
 		}
+		Text text = shown.text();
+		if (text.title().isEmpty() && text.lines().isEmpty()) return null;
 		float in = Math.min(1, (now - shownAt) / (float) FADE_IN_MILLIS);
 		float out = Math.min(1, left / (float) FADE_OUT_MILLIS);
-		// once the corpses are known, the lapis decide it
-		String line = corpses(shaft.corpses()) == null ? null : verdict.apply(shaft);
-		if (line != null) {
-			lines = new ArrayList<>(lines);
-			lines.add(line);
+		return new Text(text.title(), text.lines(), Math.max(0, Math.min(in, out)));
+	}
+
+	// once per shaft, when the lines settled. a client side line, never sent
+	public String chat(long now) {
+		if (chatShaft == null || chatShaft.id() == null) return null;
+		Look shown = look.apply(chatShaft);
+		if (!shown.key().equals(chatKey)) {
+			chatKey = shown.key();
+			chatChangedAt = now;
+			return null;
 		}
-		return new Text(title(shaft), lines, Math.max(0, Math.min(in, out)));
+		if (now - chatChangedAt < CHAT_SETTLE_MILLIS) return null;
+		chatShaft = null;
+		return chatLine(shown.text());
 	}
 
-	String title(Shaft shaft) {
-		// no "Mineshaft" (nick 11-27)
-		return names.coloredName(shaft.id().type(), shaft.id().variant());
-	}
-
-	List<String> lines(Shaft shaft) {
-		List<String> lines = new ArrayList<>();
-		String corpses = corpses(shaft.corpses());
-		if (corpses != null) lines.add(corpses);
-		if (hasFossil.test(shaft.id().id())) lines.add("§dFossil");
-		for (String buff : shaft.mayhemBuffs()) lines.add("§7Mayhem: §f" + buff);
-		return lines;
-	}
-
-	// settings preview, made up shaft
-	public static Text example(boolean verdict) {
-		List<String> lines = new ArrayList<>();
-		lines.add(corpses(List.of(new Corpse("Lapis", false), new Corpse("Lapis", false), new Corpse("Umber", false))));
-		lines.add("§dFossil");
-		if (verdict) lines.add("§aMine: +1.2M §7over leaving");
-		return new Text(ShaftNames.defaults().coloredName("JASP_1"), lines, 1);
-	}
-
-	// unlooted, else a loot keeps it up. null = no tab list
-	static String corpses(List<Corpse> corpses) {
-		if (corpses.isEmpty()) return null;
-		Map<String, Integer> counts = new LinkedHashMap<>();
-		for (String type : CorpseType.ORDER) counts.put(type, 0);
-		for (Corpse corpse : corpses) counts.merge(corpse.type(), 1, Integer::sum);
+	// null = nothing in it
+	public static String chatLine(Text text) {
 		List<String> parts = new ArrayList<>();
-		counts.forEach((type, count) -> {
-			if (count == 0) return;
-			parts.add(CorpseType.color(type) + (count == 1 ? type : count + " " + type));
-		});
-		return "§f" + corpses.size() + (corpses.size() == 1 ? " corpse: " : " corpses: ") + String.join("§7, ", parts);
+		if (!text.title().isEmpty()) parts.add(text.title());
+		parts.addAll(text.lines());
+		if (parts.isEmpty()) return null;
+		return CHAT_PREFIX + String.join("§8, ", parts.stream().map(p -> p.startsWith("§") ? p : "§f" + p).toList());
 	}
 }

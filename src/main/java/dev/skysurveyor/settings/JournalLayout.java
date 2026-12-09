@@ -8,14 +8,15 @@ import com.google.gson.JsonObject;
 
 // "journalLayout" in config.json, since 0.28.5-panel.2. ids never rename
 // null = never changed, follows the defaults. ids this jar doesnt know stay in
+// "right" in a table list: ids after it sit on the right (0.30.0-alpha.2), none = all left
 public record JournalLayout(List<String> shafts, List<String> card, List<String> sessions) {
-	// campfire out, nick 12-08
+	// campfire out, nick 12-08. money right since 0.30
 	public static final List<String> SHAFTS = List.of("number", "shaft", "time", "spawn", "inside", "corpses", "powder", "mined", "eff",
-			"coins");
+			"right", "coins");
 	// panel.1s card
 	public static final List<String> CARD = List.of("length", "shafts", "rate", "spawn", "corpses", "powder", "eff", "coins", "coinRate");
-	public static final List<String> SESSIONS = List.of("date", "start", "length", "shafts", "spawn", "rate", "powder", "lapis", "coins",
-			"coinRate");
+	public static final List<String> SESSIONS = List.of("date", "start", "length", "shafts", "spawn", "rate", "powder", "lapis", "right",
+			"coins", "coinRate");
 	public static final JournalLayout DEFAULTS = new JournalLayout(null, null, null);
 
 	public JournalLayout {

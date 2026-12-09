@@ -26,6 +26,7 @@ import dev.skysurveyor.journal.JournalEntry;
 import dev.skysurveyor.journal.JournalRun;
 import dev.skysurveyor.journal.MiningEntry;
 import dev.skysurveyor.journal.StashEntry;
+import dev.skysurveyor.journal.TrackingTimes;
 import dev.skysurveyor.recorder.RecordingFiles;
 
 public final class RecordingReplay {
@@ -67,8 +68,10 @@ public final class RecordingReplay {
 	}
 
 	// replayed null = not in the replay
-	public record EntryRow(Entry live, Entry replayed, boolean spawnChecked) {
+	// beforeLog = entered before the log started (rejoined mid shaft), replay cant know when
+	public record EntryRow(Entry live, Entry replayed, boolean spawnChecked, boolean beforeLog) {
 		public boolean ok() {
+			if (beforeLog) return true;
 			if (replayed == null) return false;
 			if (!spawnChecked) return true;
 			if (live.search() == null || replayed.search() == null) return Objects.equals(live.search(), replayed.search());
@@ -135,7 +138,7 @@ public final class RecordingReplay {
 				public void onPauseEnded(boolean shaft, boolean stillPaused) {
 					then.onPauseEnded(shaft, stillPaused);
 				}
-			});
+			}, () -> TrackingTimes.DEFAULTS);
 		}
 
 		// w/ the recs own overrides
@@ -352,6 +355,7 @@ public final class RecordingReplay {
 		String version = version(records);
 		boolean spawnRule = version != null && compareVersions(version, SPAWN_RULE_SINCE) >= 0;
 		List<EntryRow> rows = new ArrayList<>();
+		long logStart = records.isEmpty() ? 0 : time(records.getFirst());
 		for (JsonObject record : records) {
 			if (!type(record).equals("live_entry")) continue;
 			Entry live = new Entry(record.get("shaft").isJsonNull() ? null : record.get("shaft").getAsString(), record.get("entered").getAsLong(),
@@ -359,7 +363,7 @@ public final class RecordingReplay {
 			Entry match = replayed.stream()
 					.filter(entry -> Objects.equals(entry.shaft(), live.shaft()) && Math.abs(entry.entered() - live.entered()) <= ENTRY_MILLIS)
 					.findFirst().orElse(null);
-			rows.add(new EntryRow(live, match, spawnRule && !rows.isEmpty()));
+			rows.add(new EntryRow(live, match, spawnRule && !rows.isEmpty(), live.entered() < logStart));
 		}
 		return rows;
 	}

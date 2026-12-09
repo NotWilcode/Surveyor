@@ -27,7 +27,7 @@ public final class NameMask {
 	private static final Pattern OWN_MASK = Pattern.compile("You|Player\\d+");
 	// line structure, not game text. a player named "mark" would break replay
 	private static final Set<String> STRUCTURE = Set.of("type", "auto", "category", "version", "event", "sound", "source", "color", "item",
-			"block");
+			"block", "particle");
 	private static final List<String> VOCABULARY_FILES = List.of("/skysurveyor/patterns.txt", "/skysurveyor/skyblock_items.txt",
 			"/skysurveyor/shaft_types.txt", "/skysurveyor/item_names.txt", "/skysurveyor/dev_watch.txt");
 

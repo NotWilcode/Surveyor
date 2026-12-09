@@ -14,6 +14,8 @@ import dev.skysurveyor.ability.AbilityText.Expired;
 import dev.skysurveyor.ability.AbilityText.OnCooldown;
 import dev.skysurveyor.ability.AbilityText.Used;
 import dev.skysurveyor.detection.LiveTracker;
+import dev.skysurveyor.detection.ShaftEvent;
+import dev.skysurveyor.detection.ShaftEvent.ShaftEntered;
 import dev.skysurveyor.detection.TextPatterns;
 import dev.skysurveyor.hud.AlertText;
 import dev.skysurveyor.hud.AlertTitle;
@@ -28,8 +30,7 @@ public final class LiveAbility {
 	private final AbilityTimer timer = new AbilityTimer();
 	private final BoostHold hold = new BoostHold();
 	private final LiveTracker tracker;
-	private final BooleanSupplier sound;
-	private final BooleanSupplier readyTitle;
+	private final BooleanSupplier ready;
 	private final Supplier<Long> freezeIn;
 	private final BooleanSupplier holdOn;
 	private final AlertTitle title;
@@ -44,11 +45,10 @@ public final class LiveAbility {
 	private boolean missing;
 	private int tick;
 
-	public LiveAbility(LiveTracker tracker, BooleanSupplier sound, BooleanSupplier readyTitle, Supplier<Long> freezeIn, BooleanSupplier holdOn, AlertTitle title,
+	public LiveAbility(LiveTracker tracker, BooleanSupplier ready, Supplier<Long> freezeIn, BooleanSupplier holdOn, AlertTitle title,
 			Consumer<String> recorder) {
 		this.tracker = tracker;
-		this.sound = sound;
-		this.readyTitle = readyTitle;
+		this.ready = ready;
 		this.freezeIn = freezeIn;
 		this.holdOn = holdOn;
 		this.title = title;
@@ -64,19 +64,17 @@ public final class LiveAbility {
 			read(client, now);
 		}
 		timer.tick(now);
-		BoostHold.Step step = hold.tick(now, freezeIn.get(), timer, holdOn.getAsBoolean());
+		BoostHold.Step step = hold.tick(now, freezeIn.get(), timer, holdOn.getAsBoolean(),
+				tracker.inMiningArea() || tracker.currentShaft() != null);
 		holding = step.holding();
 		if (step.title()) {
 			AbilityTimer.View view = timer.view(now);
 			title.show(AlertText.HOLD, BoostHold.text(view == null ? null : view.ability(), title.titles()), now);
 			title.sound(client, AlertSound.HOLD);
 		}
-		// same moment as the sound, its own switch
-		if (step.readyNow() && readyTitle.getAsBoolean()) {
+		if (step.readyNow() && ready.getAsBoolean()) {
 			AbilityTimer.View view = timer.view(now);
 			title.show(AlertText.READY, readyText(view == null ? null : view.ability(), title.titles()), now);
-		}
-		if (step.readyNow() && sound.getAsBoolean()) {
 			title.sound(client, AlertSound.READY);
 		}
 	}
@@ -94,7 +92,11 @@ public final class LiveAbility {
 	}
 
 	public void onWorldChange() {
-		timer.onWorldChange();
+		timer.onWorldChange(System.currentTimeMillis());
+	}
+
+	public void onEvent(ShaftEvent event) {
+		if (event instanceof ShaftEntered) timer.onShaftEntered(System.currentTimeMillis());
 	}
 
 	// own hits only, mines + shafts

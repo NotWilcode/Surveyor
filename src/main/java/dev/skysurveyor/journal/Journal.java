@@ -3,6 +3,7 @@ package dev.skysurveyor.journal;
 import java.util.List;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
+import java.util.function.LongSupplier;
 
 import dev.skysurveyor.detection.ShaftEvent;
 import dev.skysurveyor.detection.ShaftEvent.PortalSpawned;
@@ -12,7 +13,7 @@ import dev.skysurveyor.detection.TextPatterns;
 
 // only the finder gets "WOW!", others portals arent timed
 public final class Journal {
-	// default, not a game number
+	// the settings default, not a game number
 	public static final long SESSION_GAP_MILLIS = 15 * 60_000L;
 
 	// nicks pick, just > 32s pickobulus cd (research/08)
@@ -34,6 +35,8 @@ public final class Journal {
 	private final TextPatterns patterns;
 	private final MiningClock clock;
 	private final Consumer<JournalEntry> listener;
+	// read at each gap, so a change only splits from now on. saved sessions keep their ids
+	private final LongSupplier sessionGap;
 	private Session session;
 	private long lastActivity;
 	private boolean searching;
@@ -45,9 +48,14 @@ public final class Journal {
 	private Long timedSearch;
 
 	public Journal(TextPatterns patterns, BooleanSupplier inMiningArea, Consumer<JournalEntry> listener) {
+		this(patterns, inMiningArea, listener, () -> SESSION_GAP_MILLIS);
+	}
+
+	public Journal(TextPatterns patterns, BooleanSupplier inMiningArea, Consumer<JournalEntry> listener, LongSupplier sessionGap) {
 		this.patterns = patterns;
 		this.clock = new MiningClock(MiningClock.Scope.MINES_OR_SHAFT, inMiningArea);
 		this.listener = listener;
+		this.sessionGap = sessionGap;
 	}
 
 	public Session session() {
@@ -60,7 +68,7 @@ public final class Journal {
 
 	// session only ends at the next activity
 	public Session activeSession(long now) {
-		return session == null || now - lastActivity > SESSION_GAP_MILLIS ? null : session;
+		return session == null || now - lastActivity > sessionGap.getAsLong() ? null : session;
 	}
 
 	public void resume(List<JournalEntry> entries) {
@@ -163,7 +171,7 @@ public final class Journal {
 	}
 
 	private void touch(long now) {
-		if (session == null || now - lastActivity > SESSION_GAP_MILLIS) {
+		if (session == null || now - lastActivity > sessionGap.getAsLong()) {
 			newSession(now);
 		} else {
 			lastActivity = now;

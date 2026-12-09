@@ -4,18 +4,33 @@ import dev.skysurveyor.detection.TextPatterns;
 
 // ids saved in effects.json + pattern keys, never rename
 public enum Consumable {
-	PRISTINE_POTATO("pristine_potato", "Pristine Potato"),
-	FILET_O_FORTUNE("filet_o_fortune", "Filet O' Fortune"),
-	COLD_RESISTANCE("cold_resistance", "Cold Resistance"),
-	FIESTA_FLASK("fiesta_flask", "Fiesta Flask");
+	// price ids from the price cache 12-09. cold resistance isnt in the item list
+	PRISTINE_POTATO("pristine_potato", "Pristine Potato", "Chilled Pristine Potato", "CHILLED_PRISTINE_POTATO"),
+	FILET_O_FORTUNE("filet_o_fortune", "Filet O' Fortune", "Filet O' Fortune", "FILET_O_FORTUNE"),
+	COLD_RESISTANCE("cold_resistance", "Cold Resistance", "Cold Resistance potion", null),
+	FIESTA_FLASK("fiesta_flask", "Fiesta Flask", "Fiesta Flask", "FIESTA_FLASK");
 
 	private final String id;
 	// same as the hud lines
 	private final String label;
+	// coins hover
+	private final String item;
+	// null = no market price
+	private final String priceId;
 
-	Consumable(String id, String label) {
+	Consumable(String id, String label, String item, String priceId) {
 		this.id = id;
 		this.label = label;
+		this.item = item;
+		this.priceId = priceId;
+	}
+
+	public String item() {
+		return item;
+	}
+
+	public String priceId() {
+		return priceId;
 	}
 
 	public String id() {

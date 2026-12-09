@@ -132,8 +132,8 @@ class ShaftLoopsTest {
 		List<BreakEntry> breaks = List.of(new BreakEntry(BreakEntry.VERSION, START, START, START + 10 * MIN, null),
 				new BreakEntry(BreakEntry.VERSION, START, START + 5 * MIN, START + 8 * MIN, "manual"),
 				new BreakEntry(BreakEntry.VERSION, START, START + 20 * MIN, START + 21 * MIN, null));
-		assertEquals(8 * MIN, Breaks.counted(breaks, START, START + 30 * MIN));
-		assertEquals(3 * MIN, Breaks.within(Breaks.spans(breaks, START, START + 30 * MIN), START + 4 * MIN, START + 7 * MIN));
+		assertEquals(8 * MIN, Breaks.counted(breaks, START, START + 30 * MIN, Breaks.BREAK_MILLIS));
+		assertEquals(3 * MIN, Breaks.within(Breaks.spans(breaks, START, START + 30 * MIN, Breaks.BREAK_MILLIS), START + 4 * MIN, START + 7 * MIN));
 	}
 
 	private static void same(Worth expected, Worth actual, String what) {

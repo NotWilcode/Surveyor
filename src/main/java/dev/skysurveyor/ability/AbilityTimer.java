@@ -22,6 +22,10 @@ public final class AbilityTimer {
 	static final long LATE_CHAT_MILLIS = 10_000;
 	// no expired msg came, stop saying active. display choice
 	static final long ACTIVE_MAX_MILLIS = 60_000;
+	// shaft reset msg comes 0.6 to 2.2 s before the mod sees the shaft (138 entries, 57 logs). display choice
+	static final long ENTRY_HOLD_MILLIS = 4_000;
+	// reset msg can come up to 38 ms before the world change is seen (16 of 118 entries). display choice
+	static final long WARP_SETTLE_MILLIS = 250;
 
 	public enum Phase {
 		ACTIVE,
@@ -63,6 +67,11 @@ public final class AbilityTimer {
 	private boolean alerted;
 	// world change since the last use: an available msg then is the shaft reset, not a late one
 	private boolean warpedSinceUse;
+	private long worldAt = Long.MIN_VALUE / 2;
+	// last available msg that counted
+	private long availableAt = Long.MIN_VALUE / 2;
+	// it ended the cooldown way early (a reset), so a warp may still come. normal readys dont wait
+	private boolean availableEarly;
 
 	public void onUse(long now, String used, boolean inShaft) {
 		ability = used;
@@ -98,15 +107,28 @@ public final class AbilityTimer {
 		// pattern matches any "X is now available!", only a name the widget or a use gave
 		if (ability == null || !ability.equals(available)) return;
 		if (running && usedAt >= 0 && !warpedSinceUse && now - usedAt < LATE_CHAT_MILLIS) return;
+		availableAt = now;
+		// inside the timers own 1 s window = a normal ready, no wait
+		availableEarly = !running || readyAt < 0 || readyAt - now > SECOND;
 		ability = available;
 		endActive();
 		endNow(now);
 	}
 
 	// no expired msg comes after a warp (MiningMeter, 3/3 recs)
-	public void onWorldChange() {
+	public void onWorldChange(long now) {
+		worldAt = now;
 		warpedSinceUse = true;
 		endActive();
+	}
+
+	// the reset's ready alert is dropped, the entry title shows instead. true = dropped one
+	public boolean onShaftEntered(long now) {
+		if (!heldBack(now)) return false;
+		boolean dropped = !alerted;
+		alerted = true;
+		availableAt = Long.MIN_VALUE / 2;
+		return dropped;
 	}
 
 	// rounded up: N-1 to N s left
@@ -157,9 +179,9 @@ public final class AbilityTimer {
 		if (learnable && window && usedAt >= 0) lengths.put(key(usedAbility, usedInShaft), readyAt - usedAt);
 	}
 
-	// true once per cooldown, when its ready and ur mining
-	public boolean alert(long now) {
-		if (alerted || !seenCooldown || running || ability == null || !mining(now)) return false;
+	// true once per cooldown, at ready. inMines = mines or a shaft, elsewhere it waits for a hit there
+	public boolean alert(long now, boolean inMines) {
+		if (alerted || !seenCooldown || running || ability == null || !inMines && !mining(now) || heldBack(now)) return false;
 		alerted = true;
 		return true;
 	}
@@ -195,6 +217,14 @@ public final class AbilityTimer {
 	// -1 = not known
 	public long readyAt() {
 		return running ? readyAt : -1;
+	}
+
+	// an available msg near a warp waits for a shaft entry, up to ENTRY_HOLD_MILLIS late
+	private boolean heldBack(long now) {
+		long since = now - availableAt;
+		if (since < 0 || since >= ENTRY_HOLD_MILLIS) return false;
+		long afterWarp = availableAt - worldAt;
+		return availableEarly && since < WARP_SETTLE_MILLIS || afterWarp >= -WARP_SETTLE_MILLIS && afterWarp <= ENTRY_HOLD_MILLIS;
 	}
 
 	private void startIfIdle(long now) {

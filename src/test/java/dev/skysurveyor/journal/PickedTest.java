@@ -1,6 +1,7 @@
 package dev.skysurveyor.journal;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import org.junit.jupiter.api.Test;
@@ -136,5 +137,65 @@ class PickedTest {
 		assertEquals(Set.of("a", "d"), picked.keys());
 		picked.retain(List.of("a", "b"));
 		assertEquals(Set.of("a"), picked.keys());
+	}
+
+	// d + e on the folded not mined row
+	private void foldDandE() {
+		picked.together(Map.of("d", List.of("d", "e"), "e", List.of("d", "e")));
+	}
+
+	@Test
+	void aDragOverTheFoldPicksAllOfIt() {
+		foldDandE();
+		picked.down("b", false, false, ROWS);
+		picked.over("e", ROWS);
+		assertEquals(Set.of("b", "c", "d", "e"), picked.keys());
+		picked.over("c", ROWS);
+		assertEquals(Set.of("b", "c"), picked.keys());
+		picked.up();
+	}
+
+	@Test
+	void aDragFromTheFoldUpKeepsAllOfIt() {
+		foldDandE();
+		picked.down("d", false, false, ROWS);
+		// still on its own row
+		picked.over("e", ROWS);
+		assertEquals(Set.of(), picked.keys());
+		picked.over("c", ROWS);
+		assertEquals(Set.of("c", "d", "e"), picked.keys());
+		assertEquals(Click.NONE, picked.up());
+	}
+
+	@Test
+	void aPlainClickOnTheFoldIsTheCallers() {
+		foldDandE();
+		picked.down("d", false, false, ROWS);
+		assertEquals(Click.EMPTY, picked.up());
+		assertEquals(List.of("d", "e"), picked.row("d"));
+		assertEquals(List.of("a"), picked.row("a"));
+	}
+
+	@Test
+	void ctrlOnTheFoldTogglesAllOfIt() {
+		foldDandE();
+		picked.down("a", true, false, ROWS);
+		picked.up();
+		picked.down("e", true, false, ROWS);
+		picked.up();
+		assertEquals(Set.of("a", "d", "e"), picked.keys());
+		picked.down("d", true, false, ROWS);
+		picked.up();
+		assertEquals(Set.of("a"), picked.keys());
+	}
+
+	@Test
+	void shiftToTheFoldTakesAllOfIt() {
+		foldDandE();
+		picked.down("b", true, false, ROWS);
+		picked.up();
+		picked.down("d", false, true, ROWS);
+		picked.up();
+		assertEquals(Set.of("b", "c", "d", "e"), picked.keys());
 	}
 }

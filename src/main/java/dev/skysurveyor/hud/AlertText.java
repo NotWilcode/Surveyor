@@ -4,15 +4,16 @@ import java.util.List;
 
 import dev.skysurveyor.settings.SettingsList;
 
-// every alert title's text. & codes, {name} = the ability, effect or deployable. display choices
+// every alert title's text. & codes, {name} = the ability, effect, deployable or cold. display choices
 public enum AlertText {
-	READY("ready", SettingsList.READY_TITLE, "", "&a{ability} ready", "", "{ability}"),
+	READY("ready", SettingsList.READY_ALERT, "", "&a{ability} ready", "", "{ability}"),
 	HOLD("hold", SettingsList.HOLD_BOOST, "", "&6Hold your {ability}", "&7It won't be back before you freeze", "{ability}"),
 	PITY("pity", SettingsList.PITY_ALERT, "", "&cPity not going up", "&7Switch lobbies to fix it", null),
 	EFFECT("effect", SettingsList.EFFECT_ALERT, "", "&c{effect} ran out", "", "{effect}"),
 	DEPLOYABLE_OUT("deployable_out", SettingsList.DEPLOYABLE_ALERT, "Ran out", "&c{deployable} ran out", "", "{deployable}"),
 	DEPLOYABLE_NONE("deployable_none", SettingsList.DEPLOYABLE_ALERT, "None out", "&cNo {deployable}", "&7None active in this shaft",
-			"{deployable}");
+			"{deployable}"),
+	SWAP_DRILL("swap_drill", SettingsList.SWAP_DRILL, "", "&bSwap drill", "&7{cold} Cold", "{cold}");
 
 	private final String id;
 	private final String setting;
