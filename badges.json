@@ -1,6 +1,6 @@
 
 {
-  "updated": "2026-12-04",
+  "updated": "2026-12-09",
   "players": [
     {
       "uuid": "a50427ae-48e9-4dfa-b44e-f2814d58eda0",
@@ -15,6 +15,11 @@
     {
       "uuid": "fc6e1b11-772b-46e5-b9e7-d8e205035306",
       "name": "DefinetlyNotRay",
+      "roles": ["contributor"]
+    },
+    {
+      "uuid": "f200b4ac-6a05-4761-964c-2046a0f67e00",
+      "name": "willo__wisp",
       "roles": ["contributor"]
     }
   ]
