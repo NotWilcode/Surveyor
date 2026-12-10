@@ -24,6 +24,7 @@ public final class ShaftTracker {
 	private Shaft shaft;
 	private Integer cold;
 	private List<Corpse> corpses = List.of();
+	private boolean corpsesKnown;
 	private boolean inMiningArea;
 	// bar comes ~2x a sec, same text = nothing new
 	private String lastBar;
@@ -58,6 +59,7 @@ public final class ShaftTracker {
 		chat.reset();
 		cold = null;
 		corpses = List.of();
+		corpsesKnown = false;
 		inMiningArea = false;
 		lastBar = null;
 	}
@@ -119,10 +121,11 @@ public final class ShaftTracker {
 		// empty while loading, says nothing. first, tab listeners read it
 		if (!lines.isEmpty()) inMiningArea = tabList.inMiningArea(lines);
 		if (tabList.inMineshaft(lines)) candidate(now).confirmed = true;
-		// widget missing first few secs, empty = not shown
+		// A present empty widget means no corpses; an absent widget is still loading.
 		List<Corpse> newCorpses = tabList.corpses(lines);
-		if (!newCorpses.isEmpty() && !newCorpses.equals(corpses)) {
+		if (tabList.hasCorpsesWidget(lines) && (!corpsesKnown || !newCorpses.equals(corpses))) {
 			corpses = newCorpses;
+			corpsesKnown = true;
 			if (shaft != null) shaft.setCorpses(newCorpses);
 			listener.accept(new CorpsesChanged(newCorpses));
 		}

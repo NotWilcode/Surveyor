@@ -165,6 +165,7 @@ class SettingsListTest {
 	void labelsComeFromTheOptions() {
 		assertEquals("Tungsten or Umber", SettingsList.label(MoneySettings.MetalTier.RAW));
 		assertEquals("Enchanted", SettingsList.label(MoneySettings.MetalTier.ENCHANTED));
+		assertEquals("Christmas (auto)", SettingsList.label(LooksSettings.Look.AUTO.id()));
 	}
 
 	private static Category category(String id) {
@@ -186,7 +187,7 @@ class SettingsListTest {
 	void everyPreviewNamesASetting() {
 		Set<String> all = new HashSet<>();
 		for (Category c : SettingsList.CATEGORIES) c.settings().forEach(s -> all.add(s.name()));
-		for (String name : List.of("Shaft summary", "Toast style", "Toast position", "Toast time", "Entry title", "Title time",
+		for (String name : List.of("Shaft summary", "Toast style", "Toast position", "Toast time", "Entry title", "Title time", "GUI look",
 				"Mine or skip", "Fossil waypoints", "Corpse waypoints", "Pity stuck alert", "Effect ran out alert", "Deployable alert")) {
 			assertTrue(all.contains(name), name);
 			assertNotNull(SettingsList.preview(named(name)), name);
@@ -246,6 +247,8 @@ class SettingsListTest {
 		// coins: ironman only dims
 		assertEquals(money().settings().size(), money().shown(Settings.DEFAULTS).size());
 		assertEquals(money().settings().size(), money().shown(Settings.DEFAULTS.withMoney(MoneySettings.DEFAULTS.withIronman(true))).size());
+		Settings addonLook = Settings.DEFAULTS.withLooks(LooksSettings.DEFAULTS.withLook("unregistered"));
+		assertEquals(List.of("GUI look", "Colour", "Opacity", "HUD boxes", "Scoreboard"), shown(SettingsList.LOOKS, addonLook));
 	}
 
 	// a child sits right under its parent or another child

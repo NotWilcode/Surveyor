@@ -5,20 +5,29 @@ import java.time.Month;
 
 import com.google.gson.annotations.SerializedName;
 
+import dev.skysurveyor.api.look.LookAddonRegistry;
+
 // "looks" in config.json, names never rename. since 0.29.0-christmas.1
-public record LooksSettings(Look look, Style style, Accent accent, Snow snow, Boolean moves, Integer opacity, Boolean hud, Boolean board) {
+public record LooksSettings(String look, Style style, Accent accent, Snow snow, Boolean moves, Integer opacity, Boolean hud, Boolean board) {
 	// design round 2 (12-08): auto, snowfall, red, light, 85%
-	public static final LooksSettings DEFAULTS = new LooksSettings(Look.AUTO, Style.SNOWFALL, Accent.RED, Snow.LIGHT, true, 85, true, true);
+	public static final LooksSettings DEFAULTS = new LooksSettings(Look.AUTO.id(), Style.SNOWFALL, Accent.RED, Snow.LIGHT, true, 85, true, true);
 	public static final int MIN_OPACITY = 40;
 	public static final int MAX_OPACITY = 100;
 
 	public enum Look {
-		@SerializedName("auto")
-		AUTO,
-		@SerializedName("on")
-		ON,
-		@SerializedName("off")
-		OFF
+		AUTO("auto"),
+		ON("on"),
+		OFF("off");
+
+		private final String id;
+
+		Look(String id) {
+			this.id = id;
+		}
+
+		public String id() {
+			return id;
+		}
 	}
 
 	public enum Style {
@@ -70,10 +79,19 @@ public record LooksSettings(Look look, Style style, Accent accent, Snow snow, Bo
 	// auto = december
 	public boolean on(LocalDate today) {
 		return switch (look) {
-			case ON -> true;
-			case OFF -> false;
-			case AUTO -> today.getMonth() == Month.DECEMBER;
+			case "on" -> true;
+			case "off" -> false;
+			case "auto" -> today.getMonth() == Month.DECEMBER;
+			default -> LookAddonRegistry.find(look) != null;
 		};
+	}
+
+	public boolean isSeasonal() {
+		return Look.AUTO.id().equals(look) || Look.ON.id().equals(look);
+	}
+
+	public boolean isOff() {
+		return Look.OFF.id().equals(look);
 	}
 
 	public boolean isMoves() {
@@ -89,6 +107,10 @@ public record LooksSettings(Look look, Style style, Accent accent, Snow snow, Bo
 	}
 
 	public LooksSettings withLook(Look value) {
+		return withLook(value.id());
+	}
+
+	public LooksSettings withLook(String value) {
 		return new LooksSettings(value, style, accent, snow, moves, opacity, hud, board);
 	}
 

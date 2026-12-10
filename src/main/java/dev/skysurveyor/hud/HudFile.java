@@ -94,7 +94,7 @@ public final class HudFile {
 		try {
 			HudLayout layout = parse.apply(json);
 			// older format, repaired or cut hand edit, keep the original
-			if (!layout.toJson().equals(json)) backupSuffix = OLD;
+			if (!normalizeLineEndings(layout.toJson()).equals(normalizeLineEndings(json))) backupSuffix = OLD;
 			if (layout.cutParts() > 0) {
 				LOGGER.warn("Cut {} too long parts of {}, the first save keeps the original as a backup", layout.cutParts(), file);
 			}
@@ -110,6 +110,10 @@ public final class HudFile {
 			}
 			return null;
 		}
+	}
+
+	private static String normalizeLineEndings(String text) {
+		return text.replace("\r\n", "\n").replace('\r', '\n');
 	}
 
 	// io thread. backup fails = no write, try again next save

@@ -165,7 +165,7 @@ tasks.named('runClientGameTest') {
 // build fails until spotlessApply
 spotless {
 	java {
-		target 'src/*/java/**/*.java'
+		target 'src/*/java/**/*.java', 'gambler/src/*/java/**/*.java'
 		removeUnusedImports()
 		importOrder('java|javax', '', 'dev.skysurveyor', '\\#')
 		trimTrailingWhitespace()

@@ -8,7 +8,7 @@ public final class Buf {
 	final int oy;
 	private final float[] d;
 
-	Buf(int w, int h, int ox, int oy) {
+	public Buf(int w, int h, int ox, int oy) {
 		this.w = w;
 		this.h = h;
 		this.ox = ox;
@@ -31,6 +31,25 @@ public final class Buf {
 
 	public int top() {
 		return oy;
+	}
+
+	public void putArgb(int x, int y, int argb, double opacity) {
+		double alpha = (argb >>> 24) / 255.0 * opacity;
+		put(x, y, new double[] { argb >> 16 & 255, argb >> 8 & 255, argb & 255 }, alpha);
+	}
+
+	public void setArgb(int x, int y, int argb, double opacity) {
+		double alpha = (argb >>> 24) / 255.0 * opacity;
+		set(x, y, new double[] { argb >> 16 & 255, argb >> 8 & 255, argb & 255 }, alpha);
+	}
+
+	// RGB channels are 0-255 and alpha is 0-1.
+	public void putColor(int x, int y, double[] rgb, double alpha) {
+		put(x, y, rgb, alpha);
+	}
+
+	public void setColor(int x, int y, double[] rgb, double alpha) {
+		set(x, y, rgb, alpha);
 	}
 
 	// over what's there

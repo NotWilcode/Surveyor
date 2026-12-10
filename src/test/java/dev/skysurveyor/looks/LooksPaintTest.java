@@ -82,5 +82,6 @@ class LooksPaintTest {
 		assertTrue(auto.on(LocalDate.of(2026, 12, 24)));
 		assertTrue(!auto.on(LocalDate.of(2027, 1, 1)));
 		assertTrue(auto.withLook(LooksSettings.Look.ON).on(LocalDate.of(2027, 6, 1)));
+		assertTrue(!auto.withLook("unregistered").on(LocalDate.of(2027, 6, 1)));
 	}
 }

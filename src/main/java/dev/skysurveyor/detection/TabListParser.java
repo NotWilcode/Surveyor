@@ -20,6 +20,10 @@ public final class TabListParser {
 		return lines.stream().anyMatch(line -> patterns.matches("tab.mining_area", TextPatterns.clean(line)));
 	}
 
+	public boolean hasCorpsesWidget(List<String> lines) {
+		return lines.stream().anyMatch(line -> patterns.matches("tab.corpses_header", TextPatterns.clean(line)));
+	}
+
 	// null = widget not in the tab list
 	// widget only in the mines, not in shafts. empty tab = still loading
 	public static boolean pityMissing(List<String> lines, boolean inMiningArea, Pity pity) {

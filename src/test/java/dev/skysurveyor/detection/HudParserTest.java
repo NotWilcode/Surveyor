@@ -95,6 +95,19 @@ class HudParserTest {
 				new Corpse("Umber", false),
 				new Corpse("Tungsten", false)), tabList.corpses(SHAFT_TAB));
 		assertEquals(List.of(), tabList.corpses(List.of("§b§lArea: §7Mineshaft", "§r Scrap: §b0")));
+		assertTrue(tabList.hasCorpsesWidget(SHAFT_TAB));
+		assertFalse(tabList.hasCorpsesWidget(List.of("§b§lArea: §7Mineshaft", "§r Scrap: §b0")));
+	}
+
+	@Test
+	void emptyCorpseWidgetMeansTheCorpseDataIsReady() {
+		ShaftTracker tracker = new ShaftTracker(TextPatterns.defaults(), event -> {
+		});
+		tracker.onWorldChange(0);
+		tracker.onTabList(1, List.of("§b§lArea: §7Mineshaft", "§b§lFrozen Corpses:"));
+		assertNotNull(tracker.current());
+		assertTrue(tracker.current().corpsesKnown());
+		assertEquals(List.of(), tracker.current().corpses());
 	}
 
 	// real lines, recs 1-5

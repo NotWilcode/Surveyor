@@ -43,6 +43,7 @@ public final class Shaft {
 	private ExitReason exitReason;
 	boolean confirmed;
 	private ShaftId id;
+	private boolean corpsesKnown;
 	private ExitReason pendingExit;
 	private long exitPowder;
 	private Integer cold;
@@ -242,6 +243,11 @@ public final class Shaft {
 	void setCorpses(List<Corpse> corpses) {
 		version++;
 		this.corpses = corpses;
+		corpsesKnown = true;
+	}
+
+	public boolean corpsesKnown() {
+		return corpsesKnown;
 	}
 
 	void leave(long now) {

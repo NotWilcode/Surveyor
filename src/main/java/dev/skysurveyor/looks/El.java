@@ -49,6 +49,42 @@ public final class El {
 		return id;
 	}
 
+	public Kind kind() {
+		return kind;
+	}
+
+	public int x() {
+		return x;
+	}
+
+	public int y() {
+		return y;
+	}
+
+	public int width() {
+		return w;
+	}
+
+	public int height() {
+		return h;
+	}
+
+	public int boxWidth() {
+		return bw;
+	}
+
+	public int boxHeight() {
+		return bh;
+	}
+
+	public boolean ground() {
+		return ground;
+	}
+
+	public int header() {
+		return header;
+	}
+
 	double scale() {
 		return bw == 0 ? 1 : (double) w / bw;
 	}

@@ -17,13 +17,15 @@ import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Util;
 
+import dev.skysurveyor.api.look.LookAddon;
+import dev.skysurveyor.api.look.LookAddonRegistry;
 import dev.skysurveyor.hud.HudLayout;
 import dev.skysurveyor.hud.HudLayout.Box;
 import dev.skysurveyor.hud.HudLook;
 import dev.skysurveyor.hud.HudPlace;
 import dev.skysurveyor.settings.LooksSettings;
 
-// christmas look on hud boxes + the sidebar. client thread
+// HUD box and sidebar looks. client thread
 public final class LiveLooks implements HudLook {
 	// gametest forces a december day
 	public static volatile Supplier<LocalDate> today = LocalDate::now;
@@ -82,13 +84,19 @@ public final class LiveLooks implements HudLook {
 
 	public int version() {
 		LooksSettings s = settings.get();
-		return Objects.hash(hudOn(s), s.style());
+		return Objects.hash(hudOn(s), s.look(), s.style(), LookAddonRegistry.version());
 	}
 
 	public int[] room(Box box) {
 		LooksSettings s = settings.get();
 		if (!hudOn(s) || box.background == HudLayout.Background.NONE) return null;
-		return XmasPaint.room(s.style(), ground(box));
+		return room(s, ground(box));
+	}
+
+	public int[] room(LooksSettings s, boolean ground) {
+		LookAddon addon = LookAddonRegistry.find(s.look());
+		if (addon != null) return addon.room(ground);
+		return s.isSeasonal() ? XmasPaint.room(s.style(), ground) : new int[4];
 	}
 
 	// village only where nothing hangs under it, from stickTo so the room never moves boxes
@@ -133,18 +141,20 @@ public final class LiveLooks implements HudLook {
 		// only = index to draw alone, -1 = all. man null = no snowman
 		void paint(GuiGraphicsExtractor graphics, LooksSettings s, List<El> fresh, float[] scales, int only, Snowman man) {
 			long t = Util.getMillis() / FRAME * FRAME;
+			LookAddon addon = LookAddonRegistry.find(s.look());
 			XmasPaint.Opts opts = opts(s, t);
 			StringBuilder k = new StringBuilder().append(opts);
 			for (El e : fresh) {
 				k.append('|').append(e.id).append(e.x).append(',').append(e.y).append(',').append(e.w).append(',').append(e.h).append(',')
 						.append(e.bw).append(',').append(e.bh).append(e.ground);
 			}
+			k.append('|').append(s.look()).append('|').append(LookAddonRegistry.version());
 			if (!k.toString().equals(key)) {
 				key = k.toString();
-				XmasPaint.plan(fresh);
+				if (addon == null) XmasPaint.plan(fresh);
 				bufs.clear();
 				for (El e : fresh) {
-					Buf b = XmasPaint.paint(e, opts);
+					Buf b = addon == null ? XmasPaint.paint(e, opts) : addon.paint(e, s.accent().rgb, s.opacity() / 100.0, t);
 					bufs.add(b);
 					upload(e.id, b);
 				}
@@ -155,7 +165,7 @@ public final class LiveLooks implements HudLook {
 				El e = els.get(i);
 				blit(graphics, e.id, bufs.get(i), e.x, e.y, scales == null ? 1 : scales[i]);
 			}
-			if (man != null) {
+			if (man != null && addon == null && s.isSeasonal()) {
 				man.draw(els, s.style(), s.accent().rgb, s.isMoves(), Util.getMillis(), (x, y, argb) -> graphics.fill(x, y, x + 1, y + 1, argb));
 			}
 			sweep();
@@ -180,14 +190,21 @@ public final class LiveLooks implements HudLook {
 		int[] head = header;
 		if (head == null) return false;
 		LooksSettings s = settings.get();
-		int[] room = XmasPaint.room(s.style(), true);
+		LookAddon addon = LookAddonRegistry.find(s.look());
+		int[] room = room(s, true);
 		int bx = head[0] - room[0] - 1;
 		int by = head[1] - room[1] - 1;
 		int bw = Math.max(1, x1 - bx);
 		int bh = Math.max(1, y1 - by + room[3] + 1);
 		El e = new El("board", El.Kind.BOARD, bx, by, bw, bh, bw, bh, true, y0 - by);
-		XmasPaint.plan(List.of(e));
-		Buf b = XmasPaint.paint(e, opts(s, Util.getMillis() / FRAME * FRAME));
+		Buf b;
+		if (addon != null) {
+			long t = Util.getMillis() / FRAME * FRAME;
+			b = addon.paint(e, s.accent().rgb, s.opacity() / 100.0, t);
+		} else {
+			XmasPaint.plan(List.of(e));
+			b = XmasPaint.paint(e, opts(s, Util.getMillis() / FRAME * FRAME));
+		}
 		upload(e.id, b);
 		blit(graphics, e.id, b, bx, by, 1);
 		header = null;

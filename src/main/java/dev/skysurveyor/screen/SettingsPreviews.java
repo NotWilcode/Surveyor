@@ -13,6 +13,7 @@ import net.minecraft.client.gui.Font;
 import dev.skysurveyor.Surveyor;
 import dev.skysurveyor.ability.BoostHold;
 import dev.skysurveyor.ability.LiveAbility;
+import dev.skysurveyor.api.look.LookAddonRegistry;
 import dev.skysurveyor.deployable.DeployableAlert;
 import dev.skysurveyor.effects.Consumable;
 import dev.skysurveyor.effects.RanOutAlert;
@@ -23,7 +24,6 @@ import dev.skysurveyor.hud.FossilWaypoint;
 import dev.skysurveyor.hud.ToastRenderer;
 import dev.skysurveyor.journal.SummaryText;
 import dev.skysurveyor.journal.ToastText;
-import dev.skysurveyor.looks.XmasPaint;
 import dev.skysurveyor.settings.EntryTitleSettings;
 import dev.skysurveyor.settings.LooksSettings;
 import dev.skysurveyor.settings.Settings;
@@ -183,13 +183,13 @@ final class SettingsPreviews {
 			{ "§eSession profit", "§fTotal: §639.2M", "§fPer hour: §646.9M" } };
 
 	private static void looks(List<UIComponent> out, LooksSettings looks, Font font, int width) {
-		boolean on = looks.look() != LooksSettings.Look.OFF && looks.isHud();
+		boolean on = (looks.isSeasonal() || LookAddonRegistry.find(looks.look()) != null) && looks.isHud();
 		int[][] rects = new int[2][];
 		int[][] rooms = new int[2][];
-		int y = on ? 26 : 4;
+		int y = on ? Surveyor.LOOKS.room(looks, false)[1] : 4;
 		int widest = 0;
 		for (int i = 0; i < 2; i++) {
-			int[] room = on ? XmasPaint.room(looks.style(), i == 1) : new int[4];
+			int[] room = on ? Surveyor.LOOKS.room(looks, i == 1) : new int[4];
 			int tw = 0;
 			for (String row : LOOK_ROWS[i]) tw = Math.max(tw, font.width(row));
 			int w = tw + 6 + room[0] + room[2];

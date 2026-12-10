@@ -110,6 +110,14 @@ class EntryTitleTest {
 	}
 
 	@Test
+	void customFadeOutCanBeFasterWithoutChangingTheDefault() {
+		tracker.onWorldChange(0);
+		tracker.onScoreboard(0, SCOREBOARD);
+		assertEquals(0.1f, title.text(4_950, 5).alpha(), 1e-6);
+		assertEquals(0.5f, title.text(4_950, 5, 60, 100).alpha(), 1e-6);
+	}
+
+	@Test
 	void outsideAShaftNothing() {
 		tracker.onWorldChange(0);
 		tracker.onChat(0, MAYHEM, List.of());

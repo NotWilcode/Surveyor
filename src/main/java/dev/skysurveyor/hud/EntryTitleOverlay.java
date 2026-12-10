@@ -12,6 +12,9 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.util.ARGB;
 
 import dev.skysurveyor.Surveyor;
+import dev.skysurveyor.api.look.LookAddon;
+import dev.skysurveyor.api.look.LookAddonRegistry;
+import dev.skysurveyor.api.look.LookEntryContext;
 import dev.skysurveyor.calc.Fiesta;
 import dev.skysurveyor.calc.Verdict;
 import dev.skysurveyor.data.FossilSpots;
@@ -38,9 +41,13 @@ public final class EntryTitleOverlay {
 	// verdict once the corpses show, the lapis decide it
 	private EntryTitle.Look look(Shaft shaft) {
 		EntryTitleSettings shown = settings.get();
-		String verdict = shaft.corpses().isEmpty() ? null : verdict(shaft, shown);
-		EntryShaft facts = EntryShaft.atEntry(shaft, FossilSpots.defaults()::has, Surveyor.SHAFT_EVENTS.current(), fiesta(), verdict);
+		EntryShaft facts = facts(shaft, shown);
 		return EntryTitle.look(shown.template(), Surveyor.HUD.data(), facts, ShaftNames.defaults());
+	}
+
+	private EntryShaft facts(Shaft shaft, EntryTitleSettings shown) {
+		String verdict = shaft.corpses().isEmpty() ? null : verdict(shaft, shown);
+		return EntryShaft.atEntry(shaft, FossilSpots.defaults()::has, Surveyor.SHAFT_EVENTS.current(), fiesta(), verdict);
 	}
 
 	// null = off or unknown
@@ -74,8 +81,17 @@ public final class EntryTitleOverlay {
 		EntryTitleSettings shown = settings.get();
 		if (!shown.isShow() || !shown.showIn().title() || client.gui.hud.isHidden()) return;
 		// still counts down behind a screen
-		EntryTitle.Text text = title.text(System.currentTimeMillis(), shown.seconds());
+		long now = System.currentTimeMillis();
+		LookAddon addon = LookAddonRegistry.find(Surveyor.SETTINGS.get().looks().look());
+		EntryTitle.Text text = addon == null ? title.text(now, shown.seconds())
+				: title.text(now, shown.seconds(), addon.entryFadeInMillis(), addon.entryFadeOutMillis());
 		if (text == null || LiveHud.modScreenOpen()) return;
+		Shaft shaft = title.currentShaft();
+		if (addon != null && shaft != null
+				&& addon.drawEntryTitle(new LookEntryContext(graphics, client.font, facts(shaft, shown), ShaftNames.defaults(),
+						shaft.corpsesKnown(), now - shaft.enteredAt(), shown.isVerdict(), text.alpha()))) {
+			return;
+		}
 		draw(graphics, client.font, text);
 	}
 

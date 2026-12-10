@@ -63,7 +63,7 @@ class HudFileTest {
 		HudLayout read = load(file);
 		assertNotNull(read);
 		assertTrue(file.save(read.toJson(), () -> false));
-		assertEquals(json, read(dir.resolve("hud.json")));
+		assertEquals(OldSaves.normalizeLineEndings(json), OldSaves.normalizeLineEndings(read(dir.resolve("hud.json"))));
 		assertEquals(List.of("hud.json"), files(dir), "no backup");
 	}
 

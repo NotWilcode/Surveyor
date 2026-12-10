@@ -51,6 +51,10 @@ public final class EntryTitle {
 		this.look = look;
 	}
 
+	public Shaft currentShaft() {
+		return shaft;
+	}
+
 	// base = the huds values, the shafts own go on top
 	public static Look look(EntryTemplate template, HudData base, EntryShaft shaft, ShaftNames names) {
 		EntryTemplate.Rendered shown = template.render(base.withShaft(shaft, names));
@@ -80,6 +84,10 @@ public final class EntryTitle {
 
 	// null = nothing to show
 	public Text text(long now, double seconds) {
+		return text(now, seconds, FADE_IN_MILLIS, FADE_OUT_MILLIS);
+	}
+
+	public Text text(long now, double seconds, long fadeInMillis, long fadeOutMillis) {
 		if (shaft == null || shaft.id() == null) return null;
 		Look shown = look.apply(shaft);
 		if (!shown.key().equals(lastKey)) {
@@ -93,8 +101,8 @@ public final class EntryTitle {
 		}
 		Text text = shown.text();
 		if (text.title().isEmpty() && text.lines().isEmpty()) return null;
-		float in = Math.min(1, (now - shownAt) / (float) FADE_IN_MILLIS);
-		float out = Math.min(1, left / (float) FADE_OUT_MILLIS);
+		float in = Math.min(1, (now - shownAt) / (float) Math.max(1, fadeInMillis));
+		float out = Math.min(1, left / (float) Math.max(1, fadeOutMillis));
 		return new Text(text.title(), text.lines(), Math.max(0, Math.min(in, out)));
 	}
 

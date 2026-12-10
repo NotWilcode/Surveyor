@@ -1,9 +1,12 @@
 package dev.skysurveyor.settings;
 
+import java.util.AbstractList;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
+import dev.skysurveyor.api.look.LookAddon;
+import dev.skysurveyor.api.look.LookAddonRegistry;
 import dev.skysurveyor.calc.GameData;
 import dev.skysurveyor.calc.NumberId;
 import dev.skysurveyor.settings.BadgeSettings.Placement;
@@ -127,7 +130,19 @@ public final class SettingsList {
 	private static final Unused NO_TITLE = new Unused(s -> !s.entryTitle().isShow(), "Not used while the entry title is off", true);
 	// fold only: old auto recordings still get deleted w/ it off
 	// fold only, the rows mean nothing w/ it off
-	private static final Unused NO_LOOK = new Unused(s -> s.looks().look() == Look.OFF, null, true);
+	private static final Unused NO_LOOK = new Unused(s -> s.looks().isOff(), null, true);
+	private static final Unused NO_SEASONAL = new Unused(s -> !s.looks().isSeasonal(), null, true);
+	private static final List<Option<String>> LOOK_OPTIONS = new AbstractList<>() {
+		@Override
+		public Option<String> get(int index) {
+			return lookOptions().get(index);
+		}
+
+		@Override
+		public int size() {
+			return lookOptions().size();
+		}
+	};
 	private static final Unused NO_AUTO = new Unused(s -> s.dev().autoRecord() == AutoRecord.OFF, null, true);
 
 	public static final List<Category> CATEGORIES = List.of(
@@ -293,18 +308,15 @@ public final class SettingsList {
 													new Option<>(Placement.AFTER, "After everything",
 															"After the name and Hypixel's symbols.")),
 											s -> s.badges().placement(), (s, v) -> s.withBadges(s.badges().withPlacement(v))))))),
-			new Category(LOOKS, "Looks", "snowball", "A Christmas look for your HUD boxes and the scoreboard.", List.of(
-					new Section("Christmas", List.of(
-							new Choice<>("Christmas look", "Snow, a snowman and decorations on your HUD boxes.", List.of(
-											new Option<>(Look.AUTO, "Auto", "In December."),
-											new Option<>(Look.ON, "On", "All year."),
-											new Option<>(Look.OFF, "Off", "Your own backgrounds.")),
+			new Category(LOOKS, "Looks", "snowball", "Seasonal and add-on looks for your HUD boxes and the scoreboard.", List.of(
+					new Section("GUI look", List.of(
+							new Choice<>("GUI look", "Choose Christmas decorations, an add-on look, or your own backgrounds.", LOOK_OPTIONS,
 									s -> s.looks().look(), (s, v) -> s.withLooks(s.looks().withLook(v))),
 							new Choice<>("Style", "Which decorations.", List.of(
 											new Option<>(LooksSettings.Style.SNOWFALL, "Snowfall", "Deep snow, icicles and a little tree."),
 											new Option<>(LooksSettings.Style.GARLAND, "Garland", "Pine garland, a bow and presents.")),
-									s -> s.looks().style(), (s, v) -> s.withLooks(s.looks().withStyle(v)), NO_LOOK),
-							new Choice<>("Colour", "Colour of the scarf, bow and ties.", List.of(
+									s -> s.looks().style(), (s, v) -> s.withLooks(s.looks().withStyle(v)), NO_SEASONAL),
+							new Choice<>("Colour", "Accent colour for the selected look.", List.of(
 											accent(Accent.RED, "Red"), accent(Accent.GOLD, "Gold"), accent(Accent.AQUA, "Aqua"),
 											accent(Accent.GREEN, "Green"), accent(Accent.PINK, "Pink"), accent(Accent.WHITE, "White")),
 									s -> s.looks().accent(), (s, v) -> s.withLooks(s.looks().withAccent(v)), NO_LOOK),
@@ -312,10 +324,10 @@ public final class SettingsList {
 											new Option<>(Snow.LIGHT, "Light", "A few flakes."),
 											new Option<>(Snow.HEAVY, "Heavy", "About twice as many."),
 											new Option<>(Snow.OFF, "Off", "No falling snow.")),
-									s -> s.looks().snow(), (s, v) -> s.withLooks(s.looks().withSnow(v)), NO_LOOK),
+									s -> s.looks().snow(), (s, v) -> s.withLooks(s.looks().withSnow(v)), NO_SEASONAL),
 							new Toggle("Snowman moves", "He hops, jumps between boxes and throws snowballs.",
 									"He hops, jumps between boxes and throws snowballs.",
-									s -> s.looks().isMoves(), (s, v) -> s.withLooks(s.looks().withMoves(v)), NO_LOOK),
+									s -> s.looks().isMoves(), (s, v) -> s.withLooks(s.looks().withMoves(v)), NO_SEASONAL),
 							new Number("Opacity", "How much of the game shows through the boxes.", "How much of the game shows through the boxes.", "%",
 									LooksSettings.MIN_OPACITY, LooksSettings.MAX_OPACITY, s -> s.looks().opacity(),
 									(s, v) -> s.withLooks(s.looks().withOpacity((int) Math.round(v))), NO_LOOK, 5),
@@ -356,7 +368,16 @@ public final class SettingsList {
 	}
 
 	private static Option<Accent> accent(Accent accent, String name) {
-		return new Option<>(accent, name, name + " scarf, bow and ties.", accent.rgb);
+		return new Option<>(accent, name, name + " accent.", accent.rgb);
+	}
+
+	private static List<Option<String>> lookOptions() {
+		List<Option<String>> options = new ArrayList<>();
+		options.add(new Option<>(Look.AUTO.id(), "Christmas (auto)", "Snow, a snowman and decorations in December."));
+		options.add(new Option<>(Look.ON.id(), "Christmas (all year)", "Snow, a snowman and decorations all year."));
+		for (LookAddon addon : LookAddonRegistry.all()) options.add(new Option<>(addon.id(), addon.label(), addon.description()));
+		options.add(new Option<>(Look.OFF.id(), "Off", "Your own backgrounds."));
+		return options;
 	}
 
 	public enum Preview {
@@ -423,7 +444,7 @@ public final class SettingsList {
 			case "Keep game logs" -> "Checked when the game starts. Game logs you started yourself always stay.";
 			case "Log screens" -> "Never your own inventory.";
 			case "Debug overlay" -> "/sv debug log lists the last events.";
-			case "Christmas look" -> "Auto goes by your computer's date.";
+			case "GUI look" -> "Add-on looks are available when their mod is installed.";
 			default -> null;
 		};
 	}
@@ -442,7 +463,7 @@ public final class SettingsList {
 			case SWAP_DRILL -> Preview.SWAP;
 			case EFFECT_ALERT -> Preview.EFFECT;
 			case DEPLOYABLE_ALERT -> Preview.DEPLOYABLE;
-			case "Christmas look", "Style", "Colour", "Falling snow", "Snowman moves", "Opacity", "HUD boxes", "Scoreboard" -> Preview.LOOKS;
+			case "GUI look", "Style", "Colour", "Falling snow", "Snowman moves", "Opacity", "HUD boxes", "Scoreboard" -> Preview.LOOKS;
 			default -> null;
 		};
 	}

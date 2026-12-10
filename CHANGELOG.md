@@ -2,6 +2,13 @@
 
 [SemVer](https://semver.org). Betas are `X.Y.Z-beta.N` (GitHub pre-releases).
 
+## 0.29.2 (Unreleased)
+
+### Features
+
+#### Gambler add-on
+- Optional separate mod with the casino HUD look and slot-machine shaft-entry reveal. Install it alongside Surveyor to use it.
+
 ## 0.29.1 (2026-12-09)
 
 ### Features

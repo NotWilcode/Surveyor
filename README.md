@@ -123,6 +123,7 @@ Saves every shaft automatically:
 - custom text with `&` colour codes and `{tags}`
 - alerts with your own sounds: pickaxe ability ready, Hold your boost, pity stuck, effects and Will-o'-wisp running out
 - Christmas look in December: snow or garland, a snowman and falling snow
+- optional Gambler add-on: casino HUD look and a slot-machine shaft-entry reveal
 
 </td>
 </tr>
@@ -149,6 +150,7 @@ Saves every shaft automatically:
    - [Fabric API](https://modrinth.com/mod/fabric-api) 0.161.0+
    - [owo-lib](https://modrinth.com/mod/owo-lib) 0.13.1+ for 26.2
    - Surveyor from [Releases](../../releases)
+   - Optional: the separate Gambler: Surveyor Add-on jar, installed alongside Surveyor
 3. Join Hypixel and type `/sv`
 
 Coming from the older private mod ShaftJournal? Remove the old jar. Your data and hotkey will move over automatically.
@@ -196,7 +198,7 @@ Ideas go in a [feature idea](../../issues/new/choose).
 
 ### License
 [LGPL-3.0](LICENSE). Item IDs come from [NotEnoughUpdates-REPO](https://github.com/NotEnoughUpdates/NotEnoughUpdates-REPO)
-(MIT), see [NOTICE.md](NOTICE.md). Build it with `./gradlew build` (Java 25).
+(MIT), see [NOTICE.md](NOTICE.md). Build both mods with `./gradlew build :gambler:build` (Java 25).
 
 ### Credits
 Made by [forenick](https://github.com/forenick).
