@@ -110,7 +110,7 @@
    "mult": 1,
    "base": 0,
    "per": 0,
-   "txt": "Pickaxe ability: big Mining Speed boost (120s cooldown)"
+   "txt": "Pickaxe ability: Mining Speed boost.<br/>Grants +250% Mining Speed for 15s. (120s cooldown)"
   },
   {
    "id": 7,
@@ -124,7 +124,7 @@
    "mult": 1,
    "base": 0,
    "per": 0,
-   "txt": "Pickaxe ability: explode a nearby area of blocks (60s cooldown)"
+   "txt": "Pickaxe ability: Pickobulus.<br/>Throw your pickaxe to create an explosion mining all ores in a 3 block radius. (50s cooldown)"
   },
   {
    "id": 19,
@@ -137,7 +137,7 @@
    "mult": 1,
    "base": 0,
    "per": 0,
-   "txt": "When mining Ores, Pure Ores, or Dwarven Metals, a particle target appears on the block. Aiming at it increases Mining Speed by 30%."
+   "txt": "When mining Ores, Pure Ores, or Dwarven Metals, a particle target appears on the block that increases Mining Speed by 30% when aimed at."
   },
   {
    "id": 3,
@@ -270,7 +270,7 @@
    "mult": 1,
    "base": 0,
    "per": 1,
-   "txt": "At the beginning of each SkyBlock day, a random buff from the list below is granted (different for each player) while on Mining Islands."
+   "txt": "At the beginning of each SkyBlock day, a random buff from the list below is granted while on Mining Islands."
   },
   {
    "id": 21,
@@ -379,7 +379,7 @@
    "mult": 1,
    "base": 0,
    "per": 1,
-   "txt": "Grants all mining tools the Tunnel Vision ability."
+   "txt": "Pickaxe ability: Tunnel Vision.<br/>Increases the chance of triggering rare occurences by 40% for 30s. (120s cooldown)"
   },
   {
    "id": 40,
@@ -439,7 +439,7 @@
    "mult": 1,
    "base": 5,
    "per": 0.5,
-   "txt": "+{v} stats when mining alone",
+   "txt": "Grants +{v}% combat stats while on Mining Islands.",
    "stat": "Stats When Mining Alone",
    "unit": ""
   },
@@ -472,7 +472,7 @@
    "mult": 1,
    "base": 0,
    "per": 1,
-   "txt": "Grants all mining tools the Maniac Miner ability."
+   "txt": "Pickaxe ability: Maniac Miner.<br/>Grants +1 Breaking Power and a stack of +10 mining fortune per block broken for 30s. (120s cooldown)"
   },
   {
    "id": 8,
@@ -677,7 +677,7 @@
    "mult": 1,
    "base": 0,
    "per": 1,
-   "txt": "Grants all mining tools the Gemstone Infusion ability."
+   "txt": "Pickaxe ability: Gemstone Infusion.<br/>Increases the effectiveness of every Gemstone in your drill's Gemstone Slots by 100% for 25s. (120s cooldown)"
   },
   {
    "id": 53,
@@ -767,7 +767,7 @@
    "mult": 1,
    "base": 0,
    "per": 1,
-   "txt": "Grants all mining tools the Sheer Force ability."
+   "txt": "Pickaxe ability: Sheer Force.<br/>Grants +200 Mining Spread for 25s. (120s cooldown)"
   }
  ]
 }
