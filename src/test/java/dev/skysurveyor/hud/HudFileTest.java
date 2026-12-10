@@ -57,7 +57,7 @@ class HudFileTest {
 
 	@Test
 	void newestFileLoadsAndSavesUnchanged(@TempDir Path dir) throws IOException {
-		String json = OldSaves.read(OldSaves.newest("hud.json").resolve("hud.json"));
+		String json = OldSaves.normalizeLineEndings(OldSaves.read(OldSaves.newest("hud.json").resolve("hud.json")));
 		write(dir.resolve("hud.json"), json);
 		HudFile file = file(dir);
 		HudLayout read = load(file);

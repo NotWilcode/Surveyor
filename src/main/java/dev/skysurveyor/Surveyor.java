@@ -57,6 +57,7 @@ import dev.skysurveyor.detection.TextPatterns;
 import dev.skysurveyor.effects.Consumable;
 import dev.skysurveyor.effects.LiveEffects;
 import dev.skysurveyor.effects.LiveRanOut;
+import dev.skysurveyor.hotm.HotmClient;
 import dev.skysurveyor.hud.AlertTitle;
 import dev.skysurveyor.hud.EditHudScreen;
 import dev.skysurveyor.hud.EntryTitleOverlay;
@@ -198,6 +199,7 @@ public class Surveyor implements ClientModInitializer {
 		KeyMappingHelper.registerKeyMapping(JOURNAL_KEY);
 		KeyMappingHelper.registerKeyMapping(CALC_KEY);
 		registerMarkKey();
+		HotmClient.initialize();
 		ClientTickEvents.END_CLIENT_TICK.register(client -> Guard.run("open journal", () -> openJournalIfAsked(client)));
 		ClientLifecycleEvents.CLIENT_STARTED.register(client -> Guard.run("settings + prices start", () -> {
 			Path folder = DataFolder.in(client.gameDirectory.toPath());

@@ -2,5 +2,8 @@
 	"key.category.skysurveyor.main": "Surveyor",
 	"key.shaftjournal.journal": "Open the Shaft Journal",
 	"key.skysurveyor.mark": "Mark this moment in the game log",
-	"key.skysurveyor.calculator": "Open the Quick calculator"
+	"key.skysurveyor.calculator": "Open the Quick calculator",
+	"key.category.hotm.main": "Heart of the Mountain",
+	"key.hotm.open": "Open Heart of the Mountain",
+	"key.hotm.overlay": "Toggle guide overlay"
 }

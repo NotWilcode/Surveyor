@@ -50,6 +50,10 @@ public final class OldSaves {
 		}
 	}
 
+	public static String normalizeLineEndings(String text) {
+		return text.replace("\r\n", "\n").replace('\r', '\n');
+	}
+
 	// writes <name>.new, check by hand + rename
 	public static void assertExpected(Path dir, String name, String actual) {
 		Path file = dir.resolve(name);
@@ -59,9 +63,11 @@ public final class OldSaves {
 				fail("no " + file + " yet, wrote " + name + ".new: check it, then rename it");
 			}
 			String expected = Files.readString(file, StandardCharsets.UTF_8);
-			if (!expected.equals(actual)) Files.writeString(dir.resolve(name + ".new"), actual, StandardCharsets.UTF_8);
+			String normalizedExpected = normalizeLineEndings(expected);
+			String normalizedActual = normalizeLineEndings(actual);
+			if (!normalizedExpected.equals(normalizedActual)) Files.writeString(dir.resolve(name + ".new"), actual, StandardCharsets.UTF_8);
 			else Files.deleteIfExists(dir.resolve(name + ".new"));
-			assertEquals(expected, actual, "old data shows different numbers now: " + file);
+			assertEquals(normalizedExpected, normalizedActual, "old data shows different numbers now: " + file);
 		} catch (IOException e) {
 			throw new UncheckedIOException(e);
 		}

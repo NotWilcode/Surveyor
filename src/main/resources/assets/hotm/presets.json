@@ -1,0 +1,24 @@
+{
+ "presets": [
+  {
+   "name": "Mado's BP7Picko",
+   "code": "H1CgYuZAAAZAMCAAMAAgOYAgMoAAACFAAAAgAAAAAAZABkAAMAAGQoAgMAAwBkyAEUZGQA"
+  },
+  {
+   "name": "Spawn GemMSB",
+   "code": "H1CgIuZAICZAAAAAMAAgOYAgMoAAACFAAAAgAAAAAAZABkAAMAAGQoAgMAAwBkyAEUZGQA"
+  },
+  {
+   "name": "Shaft Gem",
+   "code": "H1CgIuZAICZAAAAMgBAAIDmAKQAygDAgAUAAAAAAMAAABkA2QCZAMUZAMAAMgByAEAAAAUAAAA"
+  },
+  {
+   "name": "Metal MSB",
+   "code": "H1CgIuZAICZAAAA8gBAAIDAAAAAAACFAAAKAAAAAAAZABkAmTIAQNkKAIoyAHIAQAAyAEDZAAA"
+  },
+  {
+   "name": "Metal Picko",
+   "code": "H1CgYuZAACZAMCAMgBAAIDAwMAAAACFAAAKAAAAAAAZABkAGTIAQNkKAIoyAHIAQAAAANkAAA"
+  }
+ ]
+}
