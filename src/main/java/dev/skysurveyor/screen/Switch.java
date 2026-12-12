@@ -2,6 +2,7 @@ package dev.skysurveyor.screen;
 
 import java.util.function.Consumer;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import io.wispforest.owo.ui.base.BaseUIComponent;
 import io.wispforest.owo.ui.core.CursorStyle;
 import io.wispforest.owo.ui.core.OwoUIGraphics;
@@ -81,7 +82,7 @@ public final class Switch extends BaseUIComponent {
 
 	@Override
 	public boolean onMouseDown(MouseButtonEvent click, boolean doubled) {
-		if (click.button() != 0 || !active) return super.onMouseDown(click, doubled);
+		if (click.button() != InputConstants.MOUSE_BUTTON_LEFT || !active) return super.onMouseDown(click, doubled);
 		toggle();
 		super.onMouseDown(click, doubled);
 		return true;

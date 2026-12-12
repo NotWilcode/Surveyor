@@ -10,6 +10,7 @@ import java.util.Objects;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import io.wispforest.owo.ui.base.BaseOwoScreen;
 import io.wispforest.owo.ui.component.ButtonComponent;
 import io.wispforest.owo.ui.component.DiscreteSliderComponent;
@@ -39,7 +40,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Util;
-import org.lwjgl.glfw.GLFW;
 
 import dev.skysurveyor.Surveyor;
 import dev.skysurveyor.hud.EditorParts.HoverRow;
@@ -590,7 +590,7 @@ public final class EditHudScreen extends BaseOwoScreen<FlowLayout> implements Mo
 		recordChanges(true);
 		mouseHeld = true;
 		swallowDrag = false;
-		boolean left = click.button() == 0;
+		boolean left = click.button() == InputConstants.MOUSE_BUTTON_LEFT;
 		boolean rebuilt = rebuiltByClick;
 		rebuiltByClick = false;
 		if (doubled && rebuilt && overPanel(click.x(), click.y())) return true;
@@ -754,7 +754,7 @@ public final class EditHudScreen extends BaseOwoScreen<FlowLayout> implements Mo
 
 	private boolean pressed(KeyEvent key) {
 		// esc = back one step, then close
-		if (key.key() == GLFW.GLFW_KEY_ESCAPE) {
+		if (key.isEscape()) {
 			if (menu.isOpen()) {
 				closeMenu();
 				return true;
@@ -769,7 +769,7 @@ public final class EditHudScreen extends BaseOwoScreen<FlowLayout> implements Mo
 			}
 		}
 		// also while typing, title field has no own undo
-		if (key.key() == GLFW.GLFW_KEY_Z && key.hasControlDownWithQuirk()) {
+		if (key.key() == InputConstants.KEY_Z && key.hasControlDownWithQuirk()) {
 			undo(key.hasShiftDown());
 			return true;
 		}

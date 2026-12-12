@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import io.wispforest.owo.ui.base.BaseOwoScreen;
 import io.wispforest.owo.ui.component.ButtonComponent;
 import io.wispforest.owo.ui.component.LabelComponent;
@@ -421,7 +422,7 @@ public final class EntryTitleScreen extends BaseOwoScreen<FlowLayout> implements
 			grip.cursorStyle(CursorStyle.MOVE);
 			tip(grip, "§7Drag to move this line");
 			grip.mouseDown().subscribe((click, doubled) -> {
-				if (click.button() != 0) return false;
+				if (click.button() != InputConstants.MOUSE_BUTTON_LEFT) return false;
 				dragFrom = index;
 				dropAt = index;
 				return true;

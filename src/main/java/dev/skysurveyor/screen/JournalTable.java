@@ -3,6 +3,7 @@ package dev.skysurveyor.screen;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import io.wispforest.owo.ui.component.BoxComponent;
 import io.wispforest.owo.ui.component.LabelComponent;
 import io.wispforest.owo.ui.component.UIComponents;
@@ -102,8 +103,8 @@ final class JournalTable {
 			// both, so whole cell shows it
 			if (tips != null) ScreenParts.applyTooltip(cell, tips);
 			cell.mouseDown().subscribe((event, doubleClick) -> {
-				if (event.button() == 1 && edit != null) edit.run();
-				else if (event.button() == 0 && sortable) sortShafts(column.key());
+				if (event.button() == InputConstants.MOUSE_BUTTON_RIGHT && edit != null) edit.run();
+				else if (event.button() == InputConstants.MOUSE_BUTTON_LEFT && sortable) sortShafts(column.key());
 				else return false;
 				return true;
 			});

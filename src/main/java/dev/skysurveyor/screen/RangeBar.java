@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import io.wispforest.owo.ui.component.LabelComponent;
 import io.wispforest.owo.ui.container.FlowLayout;
 import io.wispforest.owo.ui.container.UIContainers;
@@ -115,7 +116,7 @@ final class RangeBar {
 		chip.child(label((on ? "§e" : "§f") + text));
 		tip(chip, tip);
 		chip.mouseDown().subscribe((event, doubleClick) -> {
-			if (event.button() != 0) return false;
+			if (event.button() != InputConstants.MOUSE_BUTTON_LEFT) return false;
 			click.run();
 			return true;
 		});

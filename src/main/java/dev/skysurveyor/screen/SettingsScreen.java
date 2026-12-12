@@ -15,6 +15,7 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 
 import io.wispforest.owo.ui.base.BaseOwoScreen;
+import com.mojang.blaze3d.Blaze3D;
 import io.wispforest.owo.ui.component.ButtonComponent;
 import io.wispforest.owo.ui.component.ColorPickerComponent;
 import io.wispforest.owo.ui.component.DiscreteSliderComponent;
@@ -1073,7 +1074,7 @@ public final class SettingsScreen extends BaseOwoScreen<FlowLayout> implements M
 				} catch (IOException e) {
 					// file manager says so
 				}
-				Util.getPlatform().openPath(logs);
+				Blaze3D.openPath(logs);
 			}
 			default -> {
 			}
@@ -1499,7 +1500,7 @@ public final class SettingsScreen extends BaseOwoScreen<FlowLayout> implements M
 			Util.nonCriticalIoPool().execute(() -> {
 				try {
 					Files.createDirectories(folder);
-					Util.getPlatform().openPath(folder);
+					Blaze3D.openPath(folder);
 				} catch (IOException e) {
 					Surveyor.EVENT_LOG.add(System.currentTimeMillis(), EventLog.Kind.ERROR, "Could not open the sounds folder: " + e.getMessage());
 				}

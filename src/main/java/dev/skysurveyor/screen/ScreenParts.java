@@ -6,6 +6,7 @@ import java.util.Map;
 import java.util.function.Predicate;
 import java.util.regex.Pattern;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import io.wispforest.owo.ui.component.LabelComponent;
 import io.wispforest.owo.ui.component.TextBoxComponent;
 import io.wispforest.owo.ui.container.FlowLayout;
@@ -120,7 +121,7 @@ public final class ScreenParts {
 	static void clickable(UIComponent component, String what, Runnable click) {
 		component.cursorStyle(CursorStyle.HAND);
 		component.mouseDown().subscribe((event, doubleClick) -> {
-			if (event.button() != 0) return false;
+			if (event.button() != InputConstants.MOUSE_BUTTON_LEFT) return false;
 			Guard.run(what, click);
 			return true;
 		});

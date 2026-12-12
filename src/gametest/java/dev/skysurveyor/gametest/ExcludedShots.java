@@ -12,6 +12,7 @@ import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import io.wispforest.owo.ui.base.BaseOwoScreen;
 import io.wispforest.owo.ui.component.ButtonComponent;
 import io.wispforest.owo.ui.component.LabelComponent;
@@ -24,7 +25,6 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import org.lwjgl.glfw.GLFW;
 
 import dev.skysurveyor.Surveyor;
 import dev.skysurveyor.hud.HudLayout;
@@ -90,13 +90,13 @@ public class ExcludedShots implements FabricClientGameTest {
 				setScale(context, scale);
 				openSession(context, session);
 				if (scale == 2) shot(context, "excluded-session-before-scale2");
-				press(context, row(at), GLFW.GLFW_MOUSE_BUTTON_RIGHT, "row " + at);
+				press(context, row(at), InputConstants.MOUSE_BUTTON_RIGHT, "row " + at);
 				context.waitTicks(10);
 				if (!context.computeOnClient(mc -> Surveyor.MONEY.excluded().has(entry))) throw new AssertionError("right-click didnt exclude " + at);
 				shot(context, "excluded-row-scale" + scale);
 				hover(context, row(at), "row " + at);
 				shot(context, "excluded-row-hover-scale" + scale);
-				press(context, row(at), GLFW.GLFW_MOUSE_BUTTON_LEFT, "row " + at);
+				press(context, row(at), InputConstants.MOUSE_BUTTON_LEFT, "row " + at);
 				context.waitTicks(10);
 				reveal(context, button("Count in money"), "Count in money");
 				parkCursor(context);
@@ -108,12 +108,12 @@ public class ExcludedShots implements FabricClientGameTest {
 					shot(context, "excluded-stats-after-scale2");
 					hudShot(context, "excluded-hud-after-scale2");
 					openSession(context, session);
-					press(context, row(at), GLFW.GLFW_MOUSE_BUTTON_LEFT, "row " + at);
+					press(context, row(at), InputConstants.MOUSE_BUTTON_LEFT, "row " + at);
 					context.waitTicks(10);
 				}
 				// back via the detail button
 				reveal(context, button("Count in money"), "Count in money");
-				press(context, button("Count in money"), GLFW.GLFW_MOUSE_BUTTON_LEFT, "Count in money");
+				press(context, button("Count in money"), InputConstants.MOUSE_BUTTON_LEFT, "Count in money");
 				context.waitTicks(10);
 				if (context.computeOnClient(mc -> Surveyor.MONEY.excluded().has(entry))) throw new AssertionError("button didnt count " + at + " again");
 				if (scale == 2) {
@@ -168,7 +168,7 @@ public class ExcludedShots implements FabricClientGameTest {
 	private static void openSession(ClientGameTestContext context, SessionSummary session) {
 		context.setScreen(JournalScreen::new);
 		context.waitTicks(20);
-		press(context, label(clock(session.start())), GLFW.GLFW_MOUSE_BUTTON_LEFT, "session " + clock(session.start()));
+		press(context, label(clock(session.start())), InputConstants.MOUSE_BUTTON_LEFT, "session " + clock(session.start()));
 		context.waitTicks(10);
 	}
 
@@ -198,7 +198,7 @@ public class ExcludedShots implements FabricClientGameTest {
 	}
 
 	private static void clickButton(ClientGameTestContext context, String text) {
-		press(context, button(text), GLFW.GLFW_MOUSE_BUTTON_LEFT, text);
+		press(context, button(text), InputConstants.MOUSE_BUTTON_LEFT, text);
 		context.waitTicks(10);
 	}
 

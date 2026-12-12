@@ -8,6 +8,7 @@ import java.util.Map;
 import java.util.function.Consumer;
 
 import io.wispforest.owo.ui.base.BaseOwoScreen;
+import com.mojang.blaze3d.Blaze3D;
 import io.wispforest.owo.ui.component.ButtonComponent;
 import io.wispforest.owo.ui.component.LabelComponent;
 import io.wispforest.owo.ui.component.TextBoxComponent;
@@ -23,7 +24,6 @@ import io.wispforest.owo.ui.core.VerticalAlignment;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Util;
 
 import dev.skysurveyor.Surveyor;
 import dev.skysurveyor.debug.Checks;
@@ -506,7 +506,7 @@ public final class ReportScreen extends BaseOwoScreen<FlowLayout> implements Mod
 	private void openFolder() {
 		Path folder = LiveReport.folder(minecraft.gameDirectory.toPath());
 		if (ready()) {
-			saveZip(() -> Util.getPlatform().openPath(folder));
+			saveZip(() -> Blaze3D.openPath(folder));
 			return;
 		}
 		// still working it out, the zip comes w/ the next copy
@@ -515,7 +515,7 @@ public final class ReportScreen extends BaseOwoScreen<FlowLayout> implements Mod
 		} catch (java.io.IOException e) {
 			// file manager says so
 		}
-		Util.getPlatform().openPath(folder);
+		Blaze3D.openPath(folder);
 	}
 
 	// zip once per version, then: client thread

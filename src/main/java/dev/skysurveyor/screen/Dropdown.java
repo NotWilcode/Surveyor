@@ -3,6 +3,7 @@ package dev.skysurveyor.screen;
 import java.util.Objects;
 import java.util.function.Supplier;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import io.wispforest.owo.ui.container.FlowLayout;
 import io.wispforest.owo.ui.container.UIContainers;
 import io.wispforest.owo.ui.core.Insets;
@@ -163,7 +164,7 @@ final class Dropdown {
 		item.child(ScreenParts.label(text));
 		item.mouseDown().subscribe((event, doubleClick) -> {
 			// left only, like chips and rows
-			if (event.button() != 0) return false;
+			if (event.button() != InputConstants.MOUSE_BUTTON_LEFT) return false;
 			action.run();
 			return true;
 		});

@@ -8,6 +8,8 @@ base {
 }
 
 repositories {
+	// owo-lib has no official 26.3 build yet, a self-built one in ~/.m2 (./gradlew publishToMavenLocal in the owo checkout) is picked up here
+	mavenLocal()
 	mavenCentral()
 	maven { url = "https://maven.wispforest.io/releases/" }
 	maven { url = "https://maven.terraformersmc.com/releases/" }

@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import io.wispforest.owo.ui.base.BaseOwoScreen;
 import io.wispforest.owo.ui.component.ButtonComponent;
 import io.wispforest.owo.ui.component.LabelComponent;
@@ -424,7 +425,7 @@ public final class MathScreen extends BaseOwoScreen<FlowLayout> implements ModSc
 		item.child(UIContainers.horizontalFlow(Sizing.expand(), Sizing.fixed(1)));
 		item.child(label(colourOr(section.result().text(), "§f")));
 		item.mouseDown().subscribe((event, doubleClick) -> {
-			if (event.button() != 0) return false;
+			if (event.button() != InputConstants.MOUSE_BUTTON_LEFT) return false;
 			Guard.run("math jump", () -> jump(section.id()));
 			return true;
 		});

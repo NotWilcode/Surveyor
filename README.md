@@ -21,7 +21,7 @@
 
 <p align="center">
   <a href="../../releases"><img src="https://img.shields.io/github/v/release/forenick/surveyor?include_prereleases&label=download&color=e0a526" alt="Download"></a>
-  <img src="https://img.shields.io/badge/Minecraft-26.2-5b8731" alt="Minecraft 26.2">
+  <img src="https://img.shields.io/badge/Minecraft-26.3-5b8731" alt="Minecraft 26.3">
   <img src="https://img.shields.io/badge/Fabric-0.20.1+-dbd0b4" alt="Fabric">
 </p>
 
@@ -144,10 +144,10 @@ Saves every shaft automatically:
 
 ## Install
 
-1. Minecraft 26.2 with [Fabric Loader](https://fabricmc.net/use/) 0.20.1+
+1. Minecraft 26.3 with [Fabric Loader](https://fabricmc.net/use/) 0.20.1+
 2. Put these in your `mods` folder:
-   - [Fabric API](https://modrinth.com/mod/fabric-api) 0.161.0+
-   - [owo-lib](https://modrinth.com/mod/owo-lib) 0.13.1+ for 26.2
+   - [Fabric API](https://modrinth.com/mod/fabric-api) 0.164.0+
+   - [owo-lib](https://modrinth.com/mod/owo-lib) for 26.3
    - Surveyor from [Releases](../../releases)
 3. Join Hypixel and type `/sv`
 

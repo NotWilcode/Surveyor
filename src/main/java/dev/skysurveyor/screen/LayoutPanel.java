@@ -9,6 +9,7 @@ import java.util.Map;
 import java.util.function.Consumer;
 import java.util.function.Function;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import io.wispforest.owo.ui.component.BoxComponent;
 import io.wispforest.owo.ui.component.ButtonComponent;
 import io.wispforest.owo.ui.component.LabelComponent;
@@ -355,7 +356,7 @@ final class LayoutPanel {
 
 	// true = a row or a title took the click
 	boolean grab(MouseButtonEvent click) {
-		if (!editing || click.button() != 0) return false;
+		if (!editing || click.button() != InputConstants.MOUSE_BUTTON_LEFT) return false;
 		pressX = click.x();
 		pressY = click.y();
 		moved = false;

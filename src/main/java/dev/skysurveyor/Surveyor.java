@@ -168,13 +168,13 @@ public class Surveyor implements ClientModInitializer {
 	});
 
 	// unbound, opens our own screen only. old key name, options.txt saves by name
-	private static final KeyMapping JOURNAL_KEY = new KeyMapping("key.shaftjournal.journal", InputConstants.Type.KEYSYM,
+	private static final KeyMapping JOURNAL_KEY = new KeyMapping("key.shaftjournal.journal", InputConstants.Type.KEYBOARD,
 			InputConstants.UNKNOWN.getValue(), KeyMapping.Category.register(Identifier.fromNamespaceAndPath(MOD_ID, "main")));
 
 	// unbound, only opens our own screen. null = not in controls (MarkKey)
 	private static KeyMapping markKey;
 	// unbound, our own screen only
-	private static final KeyMapping CALC_KEY = new KeyMapping("key.skysurveyor.calculator", InputConstants.Type.KEYSYM,
+	private static final KeyMapping CALC_KEY = new KeyMapping("key.skysurveyor.calculator", InputConstants.Type.KEYBOARD,
 			InputConstants.UNKNOWN.getValue(), JOURNAL_KEY.getCategory());
 
 	// next tick, after chat closes. null = none
@@ -449,7 +449,7 @@ public class Surveyor implements ClientModInitializer {
 	private static void registerMarkKey() {
 		Path gameDir = FabricLoader.getInstance().getGameDir();
 		if (!MarkKey.inControls(gameDir, DataFolder.in(gameDir))) return;
-		markKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(MarkKey.NAME, InputConstants.Type.KEYSYM,
+		markKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(MarkKey.NAME, InputConstants.Type.KEYBOARD,
 				InputConstants.UNKNOWN.getValue(), JOURNAL_KEY.getCategory()));
 	}
 

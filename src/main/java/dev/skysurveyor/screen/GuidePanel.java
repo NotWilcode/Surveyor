@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import io.wispforest.owo.ui.component.ButtonComponent;
 import io.wispforest.owo.ui.component.LabelComponent;
 import io.wispforest.owo.ui.component.TextBoxComponent;
@@ -1019,7 +1020,7 @@ final class GuidePanel {
 		List<String> lines = new ArrayList<>(tip == null ? List.of("§f" + heading) : tip);
 		tip(head, lines);
 		head.mouseDown().subscribe((event, doubleClick) -> {
-			if (event.button() != 0) return false;
+			if (event.button() != InputConstants.MOUSE_BUTTON_LEFT) return false;
 			boolean fold = open;
 			Surveyor.SETTINGS.change(s -> s.withCalculator(s.calculator().withFolded(id, fold)));
 			screen.rebuild(true);
@@ -1344,7 +1345,7 @@ final class GuidePanel {
 			ScreenParts.clickable(value, "guide edit", () -> edit(key));
 			row.child(value);
 			row.mouseDown().subscribe((event, doubleClick) -> {
-				if (event.button() != 1 || num.source() != Source.SET) return false;
+				if (event.button() != InputConstants.MOUSE_BUTTON_RIGHT || num.source() != Source.SET) return false;
 				reset(key);
 				return true;
 			});
@@ -1358,7 +1359,7 @@ final class GuidePanel {
 			fields.add(new Field(parseAs, key, field, field.getValue()));
 			row.child(doubt && bad == null ? doubt(field, text) : field);
 			row.mouseDown().subscribe((event, doubleClick) -> {
-				if (event.button() != 1 || num.source() != Source.SET && bad == null) return false;
+				if (event.button() != InputConstants.MOUSE_BUTTON_RIGHT || num.source() != Source.SET && bad == null) return false;
 				// unread text goes first, a 2nd right-click undoes the number
 				if (bad != null) dropUnread(key);
 				else reset(key);

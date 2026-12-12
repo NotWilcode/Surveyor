@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.function.Consumer;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import io.wispforest.owo.ui.base.BaseUIComponent;
 import io.wispforest.owo.ui.component.ButtonComponent;
 import io.wispforest.owo.ui.component.LabelComponent;
@@ -195,7 +196,7 @@ final class EditorParts {
 		LabelComponent name = label(text);
 		name.cursorStyle(CursorStyle.HAND);
 		name.mouseDown().subscribe((click, doubled) -> {
-			if (click.button() != 0) return false;
+			if (click.button() != InputConstants.MOUSE_BUTTON_LEFT) return false;
 			toggle.toggle();
 			return true;
 		});
@@ -226,7 +227,7 @@ final class EditorParts {
 
 		@Override
 		public boolean onMouseDown(MouseButtonEvent click, boolean doubled) {
-			if (click.button() != 0) return super.onMouseDown(click, doubled);
+			if (click.button() != InputConstants.MOUSE_BUTTON_LEFT) return super.onMouseDown(click, doubled);
 			on = !on;
 			UISounds.playButtonSound();
 			changed.accept(on);
@@ -248,7 +249,7 @@ final class EditorParts {
 		crumb.padding(Insets.horizontal(1));
 		crumb.child(label("§7" + text));
 		crumb.mouseDown().subscribe((click, doubled) -> {
-			if (click.button() != 0) return false;
+			if (click.button() != InputConstants.MOUSE_BUTTON_LEFT) return false;
 			action.run();
 			return true;
 		});
@@ -316,7 +317,7 @@ final class EditorParts {
 			color(color);
 			child(label);
 			mouseDown().subscribe((click, doubled) -> {
-				if (click.button() != 0) return false;
+				if (click.button() != InputConstants.MOUSE_BUTTON_LEFT) return false;
 				action.run();
 				return true;
 			});

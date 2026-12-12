@@ -72,8 +72,10 @@ public abstract class ClientPacketListenerMixin {
 	// extra game logs only, near a portal
 	@Inject(method = "handleParticleEvent", require = 0, at = @At(value = "INVOKE", target = ENSURE_THREAD, shift = At.Shift.AFTER))
 	private void skysurveyor$onParticle(ClientboundLevelParticlesPacket packet, CallbackInfo ci) {
-		Guard.run("recorder particle", () -> Surveyor.RECORDER.onParticle(packet.getParticle(), packet.getX(), packet.getY(), packet.getZ(),
-				packet.getCount(), packet.getXDist(), packet.getYDist(), packet.getZDist(), packet.getMaxSpeed()));
+		Guard.run("recorder particle", () -> Surveyor.RECORDER.onParticle(packet.particle(), packet.x(), packet.y(), packet.z(),
+        packet.count(), packet.xDist(), packet.yDist(), packet.zDist(),
+        // 26.3 split the one speed into 3, the log keeps one number like the spread
+        Math.max(packet.xMaxSpeed(), Math.max(packet.yMaxSpeed(), packet.zMaxSpeed()))));
 	}
 
 	@Inject(method = "handleBlockChangedAck", require = 0, at = @At(value = "INVOKE", target = ENSURE_THREAD, shift = At.Shift.AFTER))
