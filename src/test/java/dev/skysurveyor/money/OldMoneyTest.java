@@ -85,7 +85,7 @@ class OldMoneyTest {
 			Double hudPerShaft = worth.perShaft();
 			same(hudPerShaft, tile.perShaft(), "per shaft " + session.id());
 			out.append(String.format(Locale.ROOT,
-					"session %d shafts=%d excluded=%d valued=%d shaftCoins=%s outside=%s coins=%s rateMillis=%d moneyMillis=%d perHour=%s outsidePerHour=%s perShaft=%s hudPerShaft=%s tax=%s%n",
+					"session %d shafts=%d excluded=%d valued=%d shaftCoins=%s outside=%s coins=%s rateMillis=%d moneyMillis=%d perHour=%s outsidePerHour=%s perShaft=%s hudPerShaft=%s tax=%s\n",
 					session.id(), session.shafts(), worth.excluded(), worth.valued(), n(worth.shafts()), n(worth.outside()), n(coins), worth.rateMillis(),
 					worth.moneyMillis(), n(worth.perHour()), n(worth.outsidePerHour()), n(tile.perShaft()), n(hudPerShaft),
 					n(money.tax(session.entries(), session.mining(), tile))));
@@ -94,7 +94,7 @@ class OldMoneyTest {
 		}
 		days.forEach((day, list) -> {
 			Worth worth = money.of(list);
-			out.append(String.format(Locale.ROOT, "day %s sessions=%d coins=%s moneyMillis=%d perHour=%s%n", day, list.size(), n(worth.coins()),
+			out.append(String.format(Locale.ROOT, "day %s sessions=%d coins=%s moneyMillis=%d perHour=%s\n", day, list.size(), n(worth.coins()),
 					worth.moneyMillis(), n(worth.perHour())));
 		});
 
@@ -115,28 +115,28 @@ class OldMoneyTest {
 		MoneyStats range = money.breakdown(entries, inSessions);
 		Worth all = money.of(sessions);
 		same(all.coins(), range.total(), "range");
-		out.append(String.format(Locale.ROOT, "range shaftCoins=%s outside=%s coins=%s valued=%d moneyMillis=%d perHour=%s perShaft=%s income=%s costs=%s tax=%s%n",
+		out.append(String.format(Locale.ROOT, "range shaftCoins=%s outside=%s coins=%s valued=%d moneyMillis=%d perHour=%s perShaft=%s income=%s costs=%s tax=%s\n",
 				n(range.coins()), n(range.outside()), n(range.total()), range.valued(), all.moneyMillis(), n(all.perHour()), n(range.perShaft()),
 				n(range.income()), n(range.costs()), n(money.tax(entries, inSessions, range))));
-		range.parts().forEach((part, coins) -> out.append(String.format(Locale.ROOT, "part %s %s%n", part, n(coins))));
-		range.types().forEach((type, coins) -> out.append(String.format(Locale.ROOT, "type %s shafts=%d coins=%s best=%s%n", type, coins.shafts(),
+		range.parts().forEach((part, coins) -> out.append(String.format(Locale.ROOT, "part %s %s\n", part, n(coins))));
+		range.types().forEach((type, coins) -> out.append(String.format(Locale.ROOT, "type %s shafts=%d coins=%s best=%s\n", type, coins.shafts(),
 				n(coins.coins()), n(coins.best()))));
-		range.corpses().forEach((type, coins) -> out.append(String.format(Locale.ROOT, "corpse %s corpses=%d loot=%s keys=%s%n", type, coins.corpses(),
+		range.corpses().forEach((type, coins) -> out.append(String.format(Locale.ROOT, "corpse %s corpses=%d loot=%s keys=%s\n", type, coins.corpses(),
 				n(coins.loot()), n(coins.keys()))));
 		MoneyStats mined = money.breakdown(entries.stream().filter(Learner::mined).toList(), List.of());
-		out.append(String.format(Locale.ROOT, "mined shaftCoins=%s valued=%d%n", n(mined.coins()), mined.valued()));
+		out.append(String.format(Locale.ROOT, "mined shaftCoins=%s valued=%d\n", n(mined.coins()), mined.valued()));
 
 		// hud all-time = what stats shows (slice 5)
 		Worth hud = money.allTime(entries, mining);
 		same(all.coins(), hud.coins(), "hud all time");
 		same(all.outside(), hud.outside(), "hud all time outside");
-		out.append(String.format(Locale.ROOT, "hud allTime shaftCoins=%s outside=%s coins=%s shafts=%d perShaft=%s%n", n(hud.shafts()), n(hud.outside()),
+		out.append(String.format(Locale.ROOT, "hud allTime shaftCoins=%s outside=%s coins=%s shafts=%d perShaft=%s\n", n(hud.shafts()), n(hud.outside()),
 				n(hud.coins()), hud.counted(), n(hud.perShaft())));
 
 		List<SessionSummary> newestFirst = JournalStats.sessions(entries, mining, breaks);
 		for (PersonalBests.Def def : PBS) {
 			PersonalBests.Result best = PersonalBests.best(def, entries, newestFirst, money);
-			out.append(String.format(Locale.ROOT, "pb %s value=%s shaft=%s session=%s%n", PersonalBests.key(def), n(best.value()),
+			out.append(String.format(Locale.ROOT, "pb %s value=%s shaft=%s session=%s\n", PersonalBests.key(def), n(best.value()),
 					best.entry() == null ? "-" : Long.toString(best.entry().enteredAt()), best.session() == null ? "-" : Long.toString(best.session().id())));
 		}
 	}
