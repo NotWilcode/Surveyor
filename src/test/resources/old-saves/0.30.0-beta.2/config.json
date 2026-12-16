@@ -1,0 +1,154 @@
+{
+  "money": {
+    "sellPrice": "insta_sell_or_npc",
+    "gemTier": "flawless",
+    "bazaarTax": 1.125,
+    "oldShafts": "that_day",
+    "crystals": "perfect_minus_flawless",
+    "ironman": false,
+    "flaskPrice": 0.0,
+    "ownMetal": "insta_buy",
+    "vanguardSales": false
+  },
+  "journal": {
+    "byDay": false,
+    "coinChart": "line",
+    "spawnChart": "line",
+    "statsRange": "all_time",
+    "sessionMinutes": 30,
+    "groupNotMined": true
+  },
+  "summary": {
+    "position": "top_right",
+    "seconds": 20.0,
+    "show": "both"
+  },
+  "personalBests": {
+    "list": [
+      {
+        "stat": "session_rate"
+      },
+      {
+        "stat": "session_shafts"
+      },
+      {
+        "stat": "shaft_gems"
+      },
+      {
+        "stat": "shaft_coins"
+      },
+      {
+        "stat": "session_coin_rate"
+      },
+      {
+        "stat": "drystreak",
+        "shaft": "JASP"
+      },
+      {
+        "stat": "drystreak",
+        "shaft": "FAIR"
+      }
+    ]
+  },
+  "dev": {
+    "autoRecord": "mining_areas",
+    "debugOverlay": false,
+    "keepRecordings": "forever"
+  },
+  "waypoints": {
+    "fossil": true,
+    "color": "#C1C1C1",
+    "corpse": true,
+    "corpseColor": "#45FFFE"
+  },
+  "calculator": {
+    "typed": {},
+    "keyLoot": "wiki",
+    "minedShafts": "newest_5",
+    "range": "last_5_sessions",
+    "spawnGem": "ONYX",
+    "folded": [
+      "layouts",
+      "routes",
+      "play",
+      "gear",
+      "shafts",
+      "past"
+    ]
+  },
+  "badges": {
+    "placement": "front"
+  },
+  "sounds": {
+    "ready": "chime",
+    "readyVolume": 100,
+    "hold": "pling",
+    "effect": "file:perfect-fart.ogg",
+    "deployable": "file:perfect-fart.ogg",
+    "pity": "file:perfect-fart.ogg",
+    "effectVolume": 80,
+    "swapDrill": "file:perfect-fart.ogg"
+  },
+  "looks": {
+    "style": "snowfall",
+    "look": "off",
+    "opacity": 40
+  },
+  "entryTitle": {
+    "verdict": true,
+    "showIn": "both",
+    "title": "{shaft_name}",
+    "lines": [
+      "\u00269{corpses:lapis}L \u00266{corpses:umber}U \u00267{corpses:tungsten}T \u0026b{corpses:vanguard} V \u0026d{fossil}",
+      "{verdict}",
+      "{mayhem}",
+      "{event}"
+    ],
+    "rules": ""
+  },
+  "titles": {
+    "texts": {
+      "effect.line": "Take a new one bruv",
+      "hold.title": "\u0026bHOLD YOUR {ability}",
+      "ready.line": "\u00267right click right click right click",
+      "ready.title": "\u00266{ability} nerd"
+    }
+  },
+  "portal": {
+    "lineWidth": 3,
+    "lineFrom": "eyes",
+    "boxWidth": 2,
+    "boxFill": "#3355FFFF",
+    "beamColor": "#4055FFFF",
+    "beamHeight": 30,
+    "beam": true,
+    "labelText": "\u0026bPortal! \u0026f{distance}",
+    "labelSize": "1x",
+    "labelBacking": "#80070707",
+    "whose": "yours",
+    "hideAfter": "entering",
+    "lineStyle": "solid",
+    "label": true
+  },
+  "mining": {
+    "swapDrillCold": 50,
+    "swapDrillAlert": true,
+    "readySound": true,
+    "readyTitle": true,
+    "holdBoostAlert": true,
+    "nextBlock": true,
+    "nextBlockColor": "#FFFFFF"
+  },
+  "journalLayout": {
+    "sessions": [
+      "date",
+      "start",
+      "length",
+      "shafts",
+      "spawn",
+      "right",
+      "coins",
+      "coinRate"
+    ]
+  }
+}

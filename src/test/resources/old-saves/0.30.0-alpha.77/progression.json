@@ -1,0 +1,1740 @@
+{
+  "version": 1,
+  "slots": {
+    "menu.necklace": {
+      "at": 4102444800000,
+      "name": "Blazing Pendant of Divan",
+      "data": {
+        "id": "DIVAN_PENDANT",
+        "modifier": "blazing",
+        "rarity_upgrades": 1,
+        "gems": {
+          "JADE_0": {
+            "quality": "PERFECT"
+          },
+          "unlocked_slots": [
+            "AMBER_0",
+            "JADE_0"
+          ],
+          "AMBER_0": {
+            "quality": "PERFECT"
+          }
+        },
+        "divan_powder_coating": 1
+      }
+    },
+    "menu.helmet": {
+      "at": 4102444800000,
+      "name": "Jaded Helmet of Divan",
+      "data": {
+        "id": "DIVAN_HELMET",
+        "modifier": "jaded",
+        "rarity_upgrades": 1,
+        "enchantments": {
+          "ultimate_wisdom": 5,
+          "growth": 5,
+          "protection": 5,
+          "ice_cold": 5
+        },
+        "gems": {
+          "JADE_1": {
+            "quality": "PERFECT"
+          },
+          "JADE_0": {
+            "quality": "PERFECT"
+          },
+          "unlocked_slots": [
+            "AMBER_0",
+            "JADE_0",
+            "AMBER_1",
+            "JADE_1",
+            "TOPAZ_0"
+          ],
+          "AMBER_0": {
+            "quality": "PERFECT"
+          },
+          "AMBER_1": {
+            "quality": "PERFECT"
+          },
+          "TOPAZ_0": {
+            "quality": "PERFECT"
+          }
+        },
+        "divan_powder_coating": 1
+      }
+    },
+    "menu.cloak": {
+      "at": 4102444800000,
+      "name": "Blazing Sapphire Cloak",
+      "data": {
+        "id": "SAPPHIRE_CLOAK",
+        "modifier": "blazing",
+        "rarity_upgrades": 1
+      }
+    },
+    "menu.chestplate": {
+      "at": 4102444800000,
+      "name": "Jaded Chestplate of Divan",
+      "data": {
+        "id": "DIVAN_CHESTPLATE",
+        "modifier": "jaded",
+        "rarity_upgrades": 1,
+        "enchantments": {
+          "ultimate_wisdom": 5,
+          "growth": 5,
+          "protection": 5,
+          "ice_cold": 5
+        },
+        "gems": {
+          "JADE_1": {
+            "quality": "PERFECT"
+          },
+          "JADE_0": {
+            "quality": "PERFECT"
+          },
+          "unlocked_slots": [
+            "AMBER_0",
+            "JADE_0",
+            "AMBER_1",
+            "JADE_1",
+            "TOPAZ_0"
+          ],
+          "AMBER_0": {
+            "quality": "PERFECT"
+          },
+          "AMBER_1": {
+            "quality": "PERFECT"
+          },
+          "TOPAZ_0": {
+            "quality": "PERFECT"
+          }
+        },
+        "divan_powder_coating": 1
+      }
+    },
+    "menu.belt": {
+      "at": 4102444800000,
+      "name": "Blazing Jade Belt",
+      "data": {
+        "id": "JADE_BELT",
+        "modifier": "blazing",
+        "rarity_upgrades": 1
+      }
+    },
+    "menu.leggings": {
+      "at": 4102444800000,
+      "name": "Jaded Leggings of Divan",
+      "data": {
+        "id": "DIVAN_LEGGINGS",
+        "modifier": "jaded",
+        "rarity_upgrades": 1,
+        "enchantments": {
+          "ultimate_wisdom": 5,
+          "growth": 5,
+          "protection": 5,
+          "ice_cold": 5
+        },
+        "gems": {
+          "JADE_1": {
+            "quality": "PERFECT"
+          },
+          "JADE_0": {
+            "quality": "PERFECT"
+          },
+          "unlocked_slots": [
+            "AMBER_0",
+            "JADE_0",
+            "AMBER_1",
+            "JADE_1",
+            "TOPAZ_0"
+          ],
+          "AMBER_0": {
+            "quality": "PERFECT"
+          },
+          "AMBER_1": {
+            "quality": "PERFECT"
+          },
+          "TOPAZ_0": {
+            "quality": "PERFECT"
+          }
+        },
+        "divan_powder_coating": 1
+      }
+    },
+    "menu.gloves": {
+      "at": 4102444800000,
+      "name": "Blazing Dwarven Handwarmers",
+      "data": {
+        "id": "DWARVEN_HANDWARMERS",
+        "modifier": "blazing",
+        "rarity_upgrades": 1
+      }
+    },
+    "menu.boots": {
+      "at": 4102444800000,
+      "name": "Jaded Boots of Divan",
+      "data": {
+        "id": "DIVAN_BOOTS",
+        "modifier": "jaded",
+        "rarity_upgrades": 1,
+        "enchantments": {
+          "growth": 5,
+          "protection": 5,
+          "ice_cold": 5
+        },
+        "gems": {
+          "JADE_1": {
+            "quality": "PERFECT"
+          },
+          "JADE_0": {
+            "quality": "PERFECT"
+          },
+          "unlocked_slots": [
+            "AMBER_0",
+            "JADE_0",
+            "AMBER_1",
+            "JADE_1",
+            "TOPAZ_0"
+          ],
+          "AMBER_0": {
+            "quality": "PERFECT"
+          },
+          "AMBER_1": {
+            "quality": "PERFECT"
+          },
+          "TOPAZ_0": {
+            "quality": "PERFECT"
+          }
+        },
+        "divan_powder_coating": 1
+      }
+    },
+    "menu.pet": {
+      "at": 4102444800000,
+      "name": "[Lvl 100] Glacite Golem",
+      "data": {
+        "id": "PET",
+        "petInfo": {
+          "type": "GLACITE_GOLEM",
+          "tier": "LEGENDARY",
+          "heldItem": "PET_ITEM_QUICK_CLAW",
+          "level": 100
+        }
+      }
+    },
+    "shaft.drill": {
+      "at": 4102444800000,
+      "name": "Glacial Divan\u0027s Drill",
+      "data": {
+        "id": "DIVAN_DRILL",
+        "modifier": "glacial",
+        "rarity_upgrades": 1,
+        "enchantments": {
+          "efficiency": 10,
+          "lapidary": 5,
+          "fortune": 4,
+          "smelting_touch": 1,
+          "compact": 10,
+          "paleontologist": 5,
+          "pristine": 5,
+          "ultimate_flowstate": 3,
+          "experience": 4
+        },
+        "gems": {
+          "JADE_1": {
+            "quality": "PERFECT"
+          },
+          "JADE_0": {
+            "quality": "PERFECT"
+          },
+          "MINING_0": "PERFECT",
+          "unlocked_slots": [
+            "JADE_0",
+            "MINING_0",
+            "JADE_1"
+          ],
+          "AMBER_0": {
+            "quality": "PERFECT"
+          },
+          "AMBER_1": {
+            "quality": "PERFECT"
+          },
+          "MINING_0_gem": "TOPAZ"
+        },
+        "drill_part_engine": "amber_polished_drill_engine",
+        "drill_part_fuel_tank": "perfectly_cut_fuel_tank",
+        "polarvoid": 5,
+        "divan_powder_coating": 1
+      }
+    }
+  },
+  "pages": {
+    "accessories": {
+      "1": {
+        "at": 4102444800000,
+        "of": 6,
+        "items": [
+          {
+            "name": "Farming Talisman",
+            "data": {
+              "id": "FARMING_TALISMAN"
+            }
+          },
+          {
+            "name": "Mine Affinity Talisman",
+            "data": {
+              "id": "MINE_TALISMAN"
+            }
+          },
+          {
+            "name": "Safety Badge",
+            "data": {
+              "id": "SAFETY_BADGE"
+            }
+          },
+          {
+            "name": "Scavenger Talisman",
+            "data": {
+              "id": "SCAVENGER_TALISMAN"
+            }
+          },
+          {
+            "name": "Skeleton Talisman",
+            "data": {
+              "id": "SKELETON_TALISMAN"
+            }
+          },
+          {
+            "name": "Village Affinity Talisman",
+            "data": {
+              "id": "VILLAGE_TALISMAN"
+            }
+          },
+          {
+            "name": "Wolf Paw",
+            "data": {
+              "id": "WOLF_PAW"
+            }
+          },
+          {
+            "name": "Archaeologist\u0027s Compass",
+            "data": {
+              "id": "ARCHAEOLOGIST_COMPASS"
+            }
+          },
+          {
+            "name": "Book of Progression",
+            "data": {
+              "id": "BOOK_OF_PROGRESSION"
+            }
+          },
+          {
+            "name": " Cheetah Talisman",
+            "data": {
+              "id": "CHEETAH_TALISMAN",
+              "rarity_upgrades": 1
+            }
+          },
+          {
+            "name": "Gravity Talisman",
+            "data": {
+              "id": "GRAVITY_TALISMAN"
+            }
+          },
+          {
+            "name": "Green Jerry Talisman",
+            "data": {
+              "id": "JERRY_TALISMAN_GREEN"
+            }
+          },
+          {
+            "name": "Hotspot Talisman",
+            "data": {
+              "id": "HOTSPOT_TALISMAN"
+            }
+          },
+          {
+            "name": "King Talisman",
+            "data": {
+              "id": "KING_TALISMAN"
+            }
+          },
+          {
+            "name": "Magnetic Talisman",
+            "data": {
+              "id": "MAGNETIC_TALISMAN"
+            }
+          },
+          {
+            "name": "Moonglade Artifact",
+            "data": {
+              "id": "MOONGLADE_ARTIFACT",
+              "rarity_upgrades": 1
+            }
+          },
+          {
+            "name": "Personal Combat Compactor 4000",
+            "data": {
+              "id": "PERSONAL_COMPACTOR_COMBAT_4000"
+            }
+          },
+          {
+            "name": "Personal Farming Compactor 4000",
+            "data": {
+              "id": "PERSONAL_COMPACTOR_FARMING_4000"
+            }
+          },
+          {
+            "name": "Personal Fishing Compactor 4000",
+            "data": {
+              "id": "PERSONAL_COMPACTOR_FISHING_4000"
+            }
+          },
+          {
+            "name": "Personal Foraging Compactor 4000",
+            "data": {
+              "id": "PERSONAL_COMPACTOR_FORAGING_4000"
+            }
+          },
+          {
+            "name": "Personal Husbandry Compactor 4000",
+            "data": {
+              "id": "PERSONAL_COMPACTOR_HUSBANDRY_4000"
+            }
+          },
+          {
+            "name": "Personal Mining Compactor 4000",
+            "data": {
+              "id": "PERSONAL_COMPACTOR_MINING_4000"
+            }
+          },
+          {
+            "name": "Pressure Artifact",
+            "data": {
+              "id": "PRESSURE_ARTIFACT",
+              "rarity_upgrades": 1
+            }
+          },
+          {
+            "name": "Respiration Artifact",
+            "data": {
+              "id": "RESPIRATION_ARTIFACT",
+              "rarity_upgrades": 1
+            }
+          },
+          {
+            "name": "Talisman of Coins",
+            "data": {
+              "id": "COIN_TALISMAN"
+            }
+          },
+          {
+            "name": " Bat Artifact",
+            "data": {
+              "id": "BAT_ARTIFACT",
+              "rarity_upgrades": 1
+            }
+          },
+          {
+            "name": "Bat Person Talisman",
+            "data": {
+              "id": "BAT_PERSON_TALISMAN"
+            }
+          },
+          {
+            "name": "Big Brain Talisman",
+            "data": {
+              "id": "BIG_BRAIN_TALISMAN"
+            }
+          }
+        ]
+      },
+      "0": {
+        "at": 4102444800000,
+        "of": 0,
+        "items": [
+          {
+            "name": "Mineral Talisman",
+            "data": {
+              "id": "MINERAL_TALISMAN",
+              "modifier": "none",
+              "rarity_upgrades": 1
+            }
+          }
+        ]
+      },
+      "3": {
+        "at": 4102444800000,
+        "of": 6,
+        "items": [
+          {
+            "name": "Anita\u0027s Artifact",
+            "data": {
+              "id": "ANITA_ARTIFACT",
+              "rarity_upgrades": 1
+            }
+          },
+          {
+            "name": "Atmospheric Filter",
+            "data": {
+              "id": "ATMOSPHERIC_FILTER",
+              "rarity_upgrades": 1
+            }
+          },
+          {
+            "name": "Beastslayer\u0027s Codex",
+            "data": {
+              "id": "BEASTSLAYERS_CODEX"
+            }
+          },
+          {
+            "name": "Blood Donor Ring",
+            "data": {
+              "id": "BLOOD_DONOR_RING"
+            }
+          },
+          {
+            "name": "Dante\u0027s Talisman",
+            "data": {
+              "id": "DANTE_TALISMAN",
+              "modifier": "none",
+              "rarity_upgrades": 1
+            }
+          },
+          {
+            "name": " Experience Artifact",
+            "data": {
+              "id": "EXPERIENCE_ARTIFACT",
+              "rarity_upgrades": 1
+            }
+          },
+          {
+            "name": "Feather Artifact",
+            "data": {
+              "id": "FEATHER_ARTIFACT",
+              "rarity_upgrades": 1
+            }
+          },
+          {
+            "name": "Fish Affinity Talisman",
+            "data": {
+              "id": "FISH_AFFINITY_TALISMAN",
+              "rarity_upgrades": 1
+            }
+          },
+          {
+            "name": "Glacial Artifact",
+            "data": {
+              "id": "GLACIAL_ARTIFACT",
+              "rarity_upgrades": 1
+            }
+          },
+          {
+            "name": " Haste Artifact",
+            "data": {
+              "id": "HASTE_ARTIFACT",
+              "rarity_upgrades": 1
+            }
+          },
+          {
+            "name": "Honeycomb Artifact",
+            "data": {
+              "id": "HONEYCOMB_ARTIFACT"
+            }
+          },
+          {
+            "name": "InfiniPot™",
+            "data": {
+              "id": "INFINIPOT"
+            }
+          },
+          {
+            "name": "Jungle Amulet",
+            "data": {
+              "id": "JUNGLE_AMULET"
+            }
+          },
+          {
+            "name": "Junk Artifact",
+            "data": {
+              "id": "JUNK_ARTIFACT",
+              "rarity_upgrades": 1
+            }
+          },
+          {
+            "name": "Large Fish Bowl",
+            "data": {
+              "id": "LARGE_FISH_BOWL",
+              "rarity_upgrades": 1
+            }
+          },
+          {
+            "name": " Lush Artifact",
+            "data": {
+              "id": "LUSH_ARTIFACT",
+              "rarity_upgrades": 1
+            }
+          },
+          {
+            "name": " Glossy Mineral Talisman",
+            "data": {
+              "id": "GLOSSY_MINERAL_TALISMAN",
+              "modifier": "none",
+              "rarity_upgrades": 1
+            }
+          },
+          {
+            "name": "Night Vision Charm",
+            "data": {
+              "id": "NIGHT_VISION_CHARM"
+            }
+          },
+          {
+            "name": " Pesthunter Relic",
+            "data": {
+              "id": "PESTHUNTER_RELIC",
+              "rarity_upgrades": 1
+            }
+          },
+          {
+            "name": "Potion Affinity Artifact",
+            "data": {
+              "id": "ARTIFACT_POTION_AFFINITY",
+              "rarity_upgrades": 1
+            }
+          },
+          {
+            "name": " Prestige Chocolate Realm",
+            "data": {
+              "id": "PRESTIGE_CHOCOLATE_REALM",
+              "rarity_upgrades": 1
+            }
+          },
+          {
+            "name": "Soul Campfire Scion Badge III",
+            "data": {
+              "id": "SOUL_CAMPFIRE_TALISMAN_15",
+              "rarity_upgrades": 1
+            }
+          },
+          {
+            "name": "Speed Artifact",
+            "data": {
+              "id": "SPEED_ARTIFACT",
+              "rarity_upgrades": 1
+            }
+          },
+          {
+            "name": "Student\u0027s Studies",
+            "data": {
+              "id": "STUDENT_STUDIES"
+            }
+          },
+          {
+            "name": "Trapper Crest",
+            "data": {
+              "id": "TRAPPER_CREST",
+              "rarity_upgrades": 1
+            }
+          }
+        ]
+      },
+      "2": {
+        "at": 4102444800000,
+        "of": 6,
+        "items": [
+          {
+            "name": "Bluetooth Ring",
+            "data": {
+              "id": "BLUETOOTH_RING",
+              "rarity_upgrades": 1
+            }
+          },
+          {
+            "name": " Candy Artifact",
+            "data": {
+              "id": "CANDY_ARTIFACT",
+              "rarity_upgrades": 1
+            }
+          },
+          {
+            "name": "Carnival Mask Bag",
+            "data": {
+              "id": "CARNIVAL_MASK_BAG"
+            }
+          },
+          {
+            "name": "Chumming Talisman",
+            "data": {
+              "id": "CHUMMING_TALISMAN"
+            }
+          },
+          {
+            "name": "Emerald Ring",
+            "data": {
+              "id": "EMERALD_RING"
+            }
+          },
+          {
+            "name": "General\u0027s Medallion",
+            "data": {
+              "id": "GENERAL_MEDALLION"
+            }
+          },
+          {
+            "name": "Lumberjack Talisman",
+            "data": {
+              "id": "LUMBERJACK_TALISMAN"
+            }
+          },
+          {
+            "name": " Melody\u0027s Hair",
+            "data": {
+              "id": "MELODY_HAIR",
+              "rarity_upgrades": 1
+            }
+          },
+          {
+            "name": "Miniaturized Tubulator",
+            "data": {
+              "id": "MINIATURIZED_TUBULATOR"
+            }
+          },
+          {
+            "name": "New Year Cake Bag",
+            "data": {
+              "id": "NEW_YEAR_CAKE_BAG"
+            }
+          },
+          {
+            "name": "Pig\u0027s Foot",
+            "data": {
+              "id": "PIGS_FOOT"
+            }
+          },
+          {
+            "name": "Piggy Bank",
+            "data": {
+              "id": "PIGGY_BANK"
+            }
+          },
+          {
+            "name": "Runeblade Artifact",
+            "data": {
+              "id": "RUNEBLADE_ARTIFACT",
+              "rarity_upgrades": 1
+            }
+          },
+          {
+            "name": "Seal Ring",
+            "data": {
+              "id": "SEAL_RING",
+              "rarity_upgrades": 1
+            }
+          },
+          {
+            "name": "Tiny Dancer",
+            "data": {
+              "id": "TINY_DANCER"
+            }
+          },
+          {
+            "name": "Vaccine Artifact",
+            "data": {
+              "id": "VACCINE_ARTIFACT",
+              "rarity_upgrades": 1
+            }
+          },
+          {
+            "name": "Voter\u0027s Badge",
+            "data": {
+              "id": "VOTER_BADGE"
+            }
+          },
+          {
+            "name": "Witch\u0027s Talisman",
+            "data": {
+              "id": "WITCH_TALISMAN"
+            }
+          },
+          {
+            "name": "Wood Affinity Talisman",
+            "data": {
+              "id": "WOOD_TALISMAN"
+            }
+          },
+          {
+            "name": "Accretion Ring",
+            "data": {
+              "id": "ACCRETION_RING"
+            }
+          },
+          {
+            "name": "Agarimoo Artifact",
+            "data": {
+              "id": "AGARIMOO_ARTIFACT",
+              "rarity_upgrades": 1
+            }
+          }
+        ]
+      },
+      "4": {
+        "at": 4102444800000,
+        "of": 6,
+        "items": [
+          {
+            "name": "Anguish Talisman",
+            "data": {
+              "id": "ANGUISH_TALISMAN",
+              "rarity_upgrades": 1
+            }
+          },
+          {
+            "name": "Blood God Crest",
+            "data": {
+              "id": "BLOOD_GOD_CREST"
+            }
+          },
+          {
+            "name": "Bucket of Dye",
+            "data": {
+              "id": "BUCKET_OF_DYE",
+              "rarity_upgrades": 1
+            }
+          },
+          {
+            "name": "Campfire God Badge I",
+            "data": {
+              "id": "CAMPFIRE_TALISMAN_21",
+              "rarity_upgrades": 1
+            }
+          },
+          {
+            "name": "Devour Ring",
+            "data": {
+              "id": "DEVOUR_RING",
+              "rarity_upgrades": 1
+            }
+          },
+          {
+            "name": "Eternal Hoof",
+            "data": {
+              "id": "ETERNAL_HOOF",
+              "rarity_upgrades": 1
+            }
+          },
+          {
+            "name": "Farmer Orb",
+            "data": {
+              "id": "FARMER_ORB"
+            }
+          },
+          {
+            "name": "Fermento Artifact",
+            "data": {
+              "id": "FERMENTO_ARTIFACT",
+              "rarity_upgrades": 1
+            }
+          },
+          {
+            "name": "Fire Talisman",
+            "data": {
+              "id": "FIRE_TALISMAN"
+            }
+          },
+          {
+            "name": " Glossy Mineral Talisman",
+            "data": {
+              "id": "GLOSSY_MINERAL_TALISMAN",
+              "modifier": "none",
+              "rarity_upgrades": 1
+            }
+          },
+          {
+            "name": "Healing Ring",
+            "data": {
+              "id": "HEALING_RING"
+            }
+          },
+          {
+            "name": "Lava Talisman",
+            "data": {
+              "id": "LAVA_TALISMAN"
+            }
+          },
+          {
+            "name": " Legendary Ring of Love",
+            "data": {
+              "id": "WEDDING_RING_9",
+              "rarity_upgrades": 1
+            }
+          },
+          {
+            "name": " Moonlight Crystal",
+            "data": {
+              "id": "MOONLIGHT_CRYSTAL",
+              "rarity_upgrades": 1
+            }
+          },
+          {
+            "name": "Odger\u0027s Silver Tooth",
+            "data": {
+              "id": "ODGERS_SILVER_TOOTH"
+            }
+          },
+          {
+            "name": " Personal Deletor 7000",
+            "data": {
+              "id": "PERSONAL_DELETOR_7000",
+              "rarity_upgrades": 1
+            }
+          },
+          {
+            "name": "Runebook",
+            "data": {
+              "id": "RUNEBOOK"
+            }
+          },
+          {
+            "name": " Scarf\u0027s Grimoire",
+            "data": {
+              "id": "SCARF_GRIMOIRE",
+              "rarity_upgrades": 1
+            }
+          },
+          {
+            "name": "Sea Creature Artifact",
+            "data": {
+              "id": "SEA_CREATURE_ARTIFACT",
+              "rarity_upgrades": 1
+            }
+          },
+          {
+            "name": " Shark Tooth Heirloom",
+            "data": {
+              "id": "RAZOR_SHARP_SHARK_TOOTH_NECKLACE",
+              "rarity_upgrades": 1
+            }
+          },
+          {
+            "name": " Spider Artifact",
+            "data": {
+              "id": "SPIDER_ARTIFACT",
+              "rarity_upgrades": 1
+            }
+          },
+          {
+            "name": " Sunshine Crystal",
+            "data": {
+              "id": "SUNSHINE_CRYSTAL",
+              "rarity_upgrades": 1
+            }
+          },
+          {
+            "name": "Survivor Cube",
+            "data": {
+              "id": "SURVIVOR_CUBE",
+              "rarity_upgrades": 1
+            }
+          },
+          {
+            "name": " Tarantula Talisman",
+            "data": {
+              "id": "TARANTULA_TALISMAN",
+              "rarity_upgrades": 1
+            }
+          },
+          {
+            "name": " Treasure Ring",
+            "data": {
+              "id": "TREASURE_RING",
+              "rarity_upgrades": 1
+            }
+          }
+        ]
+      },
+      "5": {
+        "at": 4102444800000,
+        "of": 6,
+        "items": [
+          {
+            "name": "Zombie Artifact",
+            "data": {
+              "id": "ZOMBIE_ARTIFACT",
+              "rarity_upgrades": 1
+            }
+          },
+          {
+            "name": "Sumsung© G3 Abicase",
+            "data": {
+              "id": "ABICASE",
+              "rarity_upgrades": 1
+            }
+          },
+          {
+            "name": " Auto Recombobulator 3000",
+            "data": {
+              "id": "AUTO_RECOMBOBULATOR",
+              "rarity_upgrades": 1
+            }
+          },
+          {
+            "name": "Bits Talisman",
+            "data": {
+              "id": "BITS_TALISMAN",
+              "rarity_upgrades": 1
+            }
+          },
+          {
+            "name": " Catacombs Expert Ring",
+            "data": {
+              "id": "CATACOMBS_EXPERT_RING",
+              "rarity_upgrades": 1
+            }
+          },
+          {
+            "name": "Draconic Ring",
+            "data": {
+              "id": "DRACONIC_RING",
+              "rarity_upgrades": 1
+            }
+          },
+          {
+            "name": " Exalted Beastmaster Crest",
+            "data": {
+              "id": "BEASTMASTER_CREST_LEGENDARY",
+              "rarity_upgrades": 1
+            }
+          },
+          {
+            "name": " Fried Frozen Chicken",
+            "data": {
+              "id": "FRIED_FROZEN_CHICKEN",
+              "rarity_upgrades": 1
+            }
+          },
+          {
+            "name": " Jacobus Register",
+            "data": {
+              "id": "JACOBUS_REGISTER",
+              "rarity_upgrades": 1
+            }
+          },
+          {
+            "name": "Netherrack-Looking Sunshade",
+            "data": {
+              "id": "NETHERRACK_LOOKING_SUNSHADE"
+            }
+          },
+          {
+            "name": "Organ Donor Ring",
+            "data": {
+              "id": "ORGAN_DONOR_RING"
+            }
+          },
+          {
+            "name": "Pulse Artifact",
+            "data": {
+              "id": "PULSE_RING",
+              "rarity_upgrades": 1
+            }
+          },
+          {
+            "name": " Red Claw Artifact",
+            "data": {
+              "id": "RED_CLAW_ARTIFACT",
+              "rarity_upgrades": 1
+            }
+          },
+          {
+            "name": "Soulflow Battery",
+            "data": {
+              "id": "SOULFLOW_BATTERY",
+              "rarity_upgrades": 1
+            }
+          },
+          {
+            "name": " Titanium Relic",
+            "data": {
+              "id": "TITANIUM_RELIC",
+              "rarity_upgrades": 1
+            }
+          },
+          {
+            "name": "Blaze Talisman",
+            "data": {
+              "id": "BLAZE_TALISMAN",
+              "rarity_upgrades": 1
+            }
+          },
+          {
+            "name": "Burning Kuudra Core",
+            "data": {
+              "id": "BURNING_KUUDRA_CORE",
+              "rarity_upgrades": 1
+            }
+          },
+          {
+            "name": " Ender Relic",
+            "data": {
+              "id": "ENDER_RELIC",
+              "rarity_upgrades": 1
+            }
+          },
+          {
+            "name": " Gold Gift Talisman",
+            "data": {
+              "id": "GOLD_GIFT_TALISMAN",
+              "rarity_upgrades": 1
+            }
+          }
+        ]
+      },
+      "6": {
+        "at": 4102444800000,
+        "of": 6,
+        "items": [
+          {
+            "name": "Handy Blood Chalice",
+            "data": {
+              "id": "HANDY_BLOOD_CHALICE"
+            }
+          },
+          {
+            "name": " Intimidation Relic",
+            "data": {
+              "id": "INTIMIDATION_RELIC",
+              "rarity_upgrades": 1
+            }
+          },
+          {
+            "name": "Master Skull - Tier 3",
+            "data": {
+              "id": "MASTER_SKULL_TIER_3"
+            }
+          },
+          {
+            "name": "Pocket Espresso Machine",
+            "data": {
+              "id": "POCKET_ESPRESSO_MACHINE"
+            }
+          },
+          {
+            "name": " Relic of Power",
+            "data": {
+              "id": "POWER_RELIC",
+              "rarity_upgrades": 1,
+              "gems": {
+                "RUBY_0": "PERFECT",
+                "JADE_0": {
+                  "quality": "PERFECT"
+                },
+                "JASPER_0": "PERFECT",
+                "AMBER_0": "PERFECT",
+                "OPAL_0": "PERFECT",
+                "PERIDOT_0": "PERFECT",
+                "SAPPHIRE_0": "PERFECT",
+                "ONYX_0": "PERFECT",
+                "CITRINE_0": "PERFECT",
+                "AMETHYST_0": "PERFECT",
+                "AQUAMARINE_0": "PERFECT",
+                "TOPAZ_0": {
+                  "quality": "PERFECT"
+                }
+              }
+            }
+          },
+          {
+            "name": "Ring of the Century",
+            "data": {
+              "id": "CENTURY_RING",
+              "rarity_upgrades": 1
+            }
+          }
+        ]
+      }
+    },
+    "pets": {
+      "1": {
+        "at": 4102444800000,
+        "of": 3,
+        "items": [
+          {
+            "name": "⭐ [Lvl 100] Hermit Crab",
+            "data": {
+              "id": "PET",
+              "petInfo": {
+                "type": "HERMIT_CRAB",
+                "tier": "MYTHIC",
+                "heldItem": "BURNT_TEXTS",
+                "level": 100
+              }
+            }
+          },
+          {
+            "name": "⭐ [Lvl 98] Precursor Drone",
+            "data": {
+              "id": "PET",
+              "petInfo": {
+                "type": "PRECURSOR_DRONE",
+                "tier": "LEGENDARY",
+                "heldItem": "PET_ITEM_FISHING_SKILL_BOOST_EPIC",
+                "level": 98
+              }
+            }
+          },
+          {
+            "name": "⭐ [Lvl 73] Parrot",
+            "data": {
+              "id": "PET",
+              "petInfo": {
+                "type": "PARROT",
+                "tier": "EPIC",
+                "heldItem": "PET_ITEM_MINING_SKILL_BOOST_RARE",
+                "level": 73
+              }
+            }
+          },
+          {
+            "name": "[Lvl 100] Enderman ✦",
+            "data": {
+              "id": "PET",
+              "petInfo": {
+                "type": "ENDERMAN",
+                "tier": "MYTHIC",
+                "heldItem": "CROCHET_TIGER_PLUSHIE",
+                "level": 100
+              }
+            }
+          },
+          {
+            "name": "[Lvl 100] Flying Fish",
+            "data": {
+              "id": "PET",
+              "petInfo": {
+                "type": "FLYING_FISH",
+                "tier": "MYTHIC",
+                "heldItem": "EDIBLE_SEAWEED",
+                "level": 100
+              }
+            }
+          },
+          {
+            "name": "[Lvl 100] Guardian",
+            "data": {
+              "id": "PET",
+              "petInfo": {
+                "type": "GUARDIAN",
+                "tier": "MYTHIC",
+                "heldItem": "PET_ITEM_ALL_SKILLS_BOOST_COMMON",
+                "level": 100
+              }
+            }
+          },
+          {
+            "name": "[Lvl 100] Mithril Golem",
+            "data": {
+              "id": "PET",
+              "petInfo": {
+                "type": "MITHRIL_GOLEM",
+                "tier": "MYTHIC",
+                "heldItem": "PET_ITEM_MINING_SKILL_BOOST_RARE",
+                "level": 100
+              }
+            }
+          },
+          {
+            "name": "[Lvl 200] Golden Dragon",
+            "data": {
+              "id": "PET",
+              "petInfo": {
+                "type": "GOLDEN_DRAGON",
+                "tier": "LEGENDARY",
+                "heldItem": "ANTIQUE_REMEDIES",
+                "level": 200
+              }
+            }
+          },
+          {
+            "name": "[Lvl 100] Ammonite",
+            "data": {
+              "id": "PET",
+              "petInfo": {
+                "type": "AMMONITE",
+                "tier": "LEGENDARY",
+                "heldItem": "BEJEWELED_COLLAR",
+                "level": 100
+              }
+            }
+          },
+          {
+            "name": "[Lvl 100] Armadillo",
+            "data": {
+              "id": "PET",
+              "petInfo": {
+                "type": "ARMADILLO",
+                "tier": "LEGENDARY",
+                "level": 100
+              }
+            }
+          },
+          {
+            "name": "[Lvl 100] Bal",
+            "data": {
+              "id": "PET",
+              "petInfo": {
+                "type": "BAL",
+                "tier": "LEGENDARY",
+                "heldItem": "PET_ITEM_MINING_SKILL_BOOST_RARE",
+                "level": 100
+              }
+            }
+          },
+          {
+            "name": "[Lvl 100] Black Cat ✦",
+            "data": {
+              "id": "PET",
+              "petInfo": {
+                "type": "BLACK_CAT",
+                "tier": "LEGENDARY",
+                "heldItem": "UNALLOYED_SPEED",
+                "level": 100
+              }
+            }
+          },
+          {
+            "name": "[Lvl 100] Blue Whale",
+            "data": {
+              "id": "PET",
+              "petInfo": {
+                "type": "BLUE_WHALE",
+                "tier": "LEGENDARY",
+                "heldItem": "CROCHET_TIGER_PLUSHIE",
+                "level": 100
+              }
+            }
+          },
+          {
+            "name": "[Lvl 100] Glacite Golem",
+            "data": {
+              "id": "PET",
+              "petInfo": {
+                "type": "GLACITE_GOLEM",
+                "tier": "LEGENDARY",
+                "heldItem": "PET_ITEM_QUICK_CLAW",
+                "level": 100
+              }
+            }
+          },
+          {
+            "name": "[Lvl 100] Goblin",
+            "data": {
+              "id": "PET",
+              "petInfo": {
+                "type": "GOBLIN",
+                "tier": "LEGENDARY",
+                "heldItem": "BEJEWELED_COLLAR",
+                "level": 100
+              }
+            }
+          },
+          {
+            "name": "[Lvl 100] Griffin",
+            "data": {
+              "id": "PET",
+              "petInfo": {
+                "type": "GRIFFIN",
+                "tier": "LEGENDARY",
+                "heldItem": "DWARF_TURTLE_SHELMET",
+                "level": 100
+              }
+            }
+          },
+          {
+            "name": "[Lvl 100] Mammoth",
+            "data": {
+              "id": "PET",
+              "petInfo": {
+                "type": "MAMMOTH",
+                "tier": "LEGENDARY",
+                "heldItem": "PET_ITEM_MINING_SKILL_BOOST_RARE",
+                "level": 100
+              }
+            }
+          },
+          {
+            "name": "[Lvl 100] Mole",
+            "data": {
+              "id": "PET",
+              "petInfo": {
+                "type": "MOLE",
+                "tier": "LEGENDARY",
+                "heldItem": "PET_ITEM_MINING_SKILL_BOOST_RARE",
+                "level": 100
+              }
+            }
+          },
+          {
+            "name": "[Lvl 100] Mooshroom Cow",
+            "data": {
+              "id": "PET",
+              "petInfo": {
+                "type": "MOOSHROOM_COW",
+                "tier": "LEGENDARY",
+                "heldItem": "GREEN_BANDANA",
+                "level": 100
+              }
+            }
+          },
+          {
+            "name": "[Lvl 100] Scatha",
+            "data": {
+              "id": "PET",
+              "petInfo": {
+                "type": "SCATHA",
+                "tier": "LEGENDARY",
+                "heldItem": "PET_ITEM_QUICK_CLAW",
+                "level": 100
+              }
+            }
+          },
+          {
+            "name": "[Lvl 100] Silverfish",
+            "data": {
+              "id": "PET",
+              "petInfo": {
+                "type": "SILVERFISH",
+                "tier": "LEGENDARY",
+                "heldItem": "PET_ITEM_MINING_SKILL_BOOST_RARE",
+                "level": 100
+              }
+            }
+          },
+          {
+            "name": "[Lvl 100] Sloth",
+            "data": {
+              "id": "PET",
+              "petInfo": {
+                "type": "SLOTH",
+                "tier": "LEGENDARY",
+                "heldItem": "WINDING_IVY",
+                "level": 100
+              }
+            }
+          },
+          {
+            "name": "[Lvl 100] Squid",
+            "data": {
+              "id": "PET",
+              "petInfo": {
+                "type": "SQUID",
+                "tier": "LEGENDARY",
+                "heldItem": "PET_ITEM_BUBBLEGUM",
+                "level": 100
+              }
+            }
+          },
+          {
+            "name": "[Lvl 98] Megalodon",
+            "data": {
+              "id": "PET",
+              "petInfo": {
+                "type": "MEGALODON",
+                "tier": "LEGENDARY",
+                "heldItem": "PET_ITEM_FISHING_SKILL_BOOST_RARE",
+                "level": 98
+              }
+            }
+          },
+          {
+            "name": "[Lvl 97] Ghoul",
+            "data": {
+              "id": "PET",
+              "petInfo": {
+                "type": "GHOUL",
+                "tier": "LEGENDARY",
+                "heldItem": "PET_ITEM_COMBAT_SKILL_BOOST_UNCOMMON",
+                "level": 97
+              }
+            }
+          },
+          {
+            "name": "[Lvl 94] Baby Yeti",
+            "data": {
+              "id": "PET",
+              "petInfo": {
+                "type": "BABY_YETI",
+                "tier": "LEGENDARY",
+                "heldItem": "DWARF_TURTLE_SHELMET",
+                "level": 94
+              }
+            }
+          },
+          {
+            "name": "[Lvl 94] Tarantula",
+            "data": {
+              "id": "PET",
+              "petInfo": {
+                "type": "TARANTULA",
+                "tier": "LEGENDARY",
+                "level": 94
+              }
+            }
+          },
+          {
+            "name": "[Lvl 93] Monkey",
+            "data": {
+              "id": "PET",
+              "petInfo": {
+                "type": "MONKEY",
+                "tier": "LEGENDARY",
+                "heldItem": "PET_ITEM_FORAGING_SKILL_BOOST_EPIC",
+                "level": 93
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "perks": {
+    "Crystalline": {
+      "at": 4102444800000,
+      "level": 51,
+      "max": 0,
+      "enabled": true
+    },
+    "Gifts from the Departed": {
+      "at": 4102444800000,
+      "level": 101,
+      "max": 0,
+      "enabled": true
+    },
+    "Mining Master": {
+      "at": 4102444800000,
+      "level": 11,
+      "max": 0,
+      "enabled": true
+    },
+    "Dead Man\u0027s Chest": {
+      "at": 4102444800000,
+      "level": 51,
+      "max": 0,
+      "enabled": true
+    },
+    "Vanguard Seeker": {
+      "at": 4102444800000,
+      "level": 51,
+      "max": 0,
+      "enabled": true
+    },
+    "Metal Head": {
+      "at": 4102444800000,
+      "level": 21,
+      "max": 0,
+      "enabled": true
+    },
+    "Rags to Riches": {
+      "at": 4102444800000,
+      "level": 0,
+      "max": 50,
+      "enabled": false
+    },
+    "Eager Adventurer": {
+      "at": 4102444800000,
+      "level": 101,
+      "max": 0,
+      "enabled": true
+    },
+    "No Stone Unturned": {
+      "at": 4102444800000,
+      "level": 51,
+      "max": 0,
+      "enabled": true
+    },
+    "Strong Arm": {
+      "at": 4102444800000,
+      "level": 0,
+      "max": 100,
+      "enabled": false
+    },
+    "Steady Hand": {
+      "at": 4102444800000,
+      "level": 0,
+      "max": 100,
+      "enabled": false
+    },
+    "Warm Heart": {
+      "at": 4102444800000,
+      "level": 50,
+      "max": 0,
+      "enabled": false
+    },
+    "Surveyor": {
+      "at": 4102444800000,
+      "level": 21,
+      "max": 0,
+      "enabled": true
+    },
+    "Speedy Mineman": {
+      "at": 4102444800000,
+      "level": 42,
+      "max": 50,
+      "enabled": true
+    },
+    "Powder Buff": {
+      "at": 4102444800000,
+      "level": 0,
+      "max": 50,
+      "enabled": false
+    },
+    "Fortunate Mineman": {
+      "at": 4102444800000,
+      "level": 51,
+      "max": 0,
+      "enabled": true
+    },
+    "Blockhead": {
+      "at": 4102444800000,
+      "level": 2,
+      "max": 20,
+      "enabled": true
+    },
+    "Subterranean Fisher": {
+      "at": 4102444800000,
+      "level": 0,
+      "max": 40,
+      "enabled": false
+    },
+    "Keep It Cool": {
+      "at": 4102444800000,
+      "level": 0,
+      "max": 50,
+      "enabled": false
+    },
+    "Lonesome Miner": {
+      "at": 4102444800000,
+      "level": 0,
+      "max": 45,
+      "enabled": false
+    },
+    "Great Explorer": {
+      "at": 4102444800000,
+      "level": 0,
+      "max": 20,
+      "enabled": false
+    }
+  },
+  "active_pet": {
+    "shaft": {
+      "at": 4102444800000,
+      "name": "Scatha",
+      "level": 100
+    }
+  },
+  "marks": {
+    "drill_lapidary": {
+      "at": 4102444800000,
+      "tier": 1
+    },
+    "drill_prismatic": {
+      "at": 4102444800000,
+      "tier": -1
+    },
+    "drill_flowstate": {
+      "at": 4102444800000,
+      "tier": 0
+    },
+    "drill_fortune": {
+      "at": 4102444800000,
+      "tier": -1
+    },
+    "cut_loose": {
+      "at": 4102444800000,
+      "tier": 2
+    }
+  },
+  "trees": {
+    "Heart of the Mountain 1": {
+      "shaft": 4102444800000,
+      "outside": 0,
+      "perks": {
+        "Mining Speed": {
+          "at": 4102444800000,
+          "level": 46,
+          "max": 50,
+          "enabled": true,
+          "next": 47
+        },
+        "Professional": {
+          "at": 4102444800000,
+          "level": 120,
+          "max": 140,
+          "enabled": true,
+          "next": 121
+        },
+        "Rags to Riches": {
+          "at": 4102444800000,
+          "level": 41,
+          "max": 50,
+          "enabled": true,
+          "next": 42
+        },
+        "Mining Master": {
+          "at": 4102444800000,
+          "level": 7,
+          "max": 10,
+          "enabled": true,
+          "next": 8
+        },
+        "Mining Fortune": {
+          "at": 4102444800000,
+          "level": 51,
+          "max": 0,
+          "enabled": true
+        },
+        "Gem Lover": {
+          "at": 4102444800000,
+          "level": 21,
+          "max": 0,
+          "enabled": true
+        }
+      }
+    },
+    "Heart of the Mountain 2": {
+      "shaft": 0,
+      "outside": 4102444800000,
+      "perks": {
+        "Fortunate Mineman": {
+          "at": 4102444800000,
+          "level": 40,
+          "max": 50,
+          "enabled": true,
+          "next": 41
+        },
+        "Surveyor": {
+          "at": 4102444800000,
+          "level": 15,
+          "max": 20,
+          "enabled": true,
+          "next": 16
+        },
+        "Eager Adventurer": {
+          "at": 4102444800000,
+          "level": 60,
+          "max": 100,
+          "enabled": true,
+          "next": 61
+        },
+        "Warm Heart": {
+          "at": 4102444800000,
+          "level": 50,
+          "max": 0,
+          "enabled": false
+        }
+      }
+    }
+  },
+  "loadouts_read": 1797410966888,
+  "tiers": 3
+}

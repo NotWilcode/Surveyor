@@ -1,0 +1,25 @@
+{
+	"required": true,
+	"package": "dev.skysurveyor.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"client": [
+		"AbstractContainerScreenAccessor",
+		"AbstractContainerScreenMixin",
+		"AvatarRendererMixin",
+		"BossHealthOverlayAccessor",
+		"ChatComponentMixin",
+		"ClientCommonPacketListenerMixin",
+		"ClientPacketListenerMixin",
+		"EntryClickMixin",
+		"HudSidebarMixin",
+		"MultiPlayerGameModeMixin",
+		"PlayerTabOverlayAccessor",
+		"PlayerTabOverlayMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	},
+	"overwrites": {
+		"requireAnnotations": true
+	}
+}

@@ -1,0 +1,15 @@
+# mining deployables, Docs/0.28.4-design.md slice 3. all from nicks 58 game logs (11-08 to 12-06)
+# ID = name on the stand, &colour the stand shows, shaft or near
+# ids + "Mining Deployable" lore line 1 from held items. names + colours from the name stands, all five seen
+# shaft = lore "Affects all players inside a Glacite Mineshaft, regardless of distance", only these two have it
+# order = which one a title names when u carry several. display choice
+WILL_O_WISP = Will-o'-wisp, &6, shaft
+GLACITE_LANTERN = Glacite Lantern, &5, shaft
+TITANIUM_LANTERN = Titanium Lantern, &9, near
+MITHRIL_LANTERN = Mithril Lantern, &a, near
+LANTERN = Dwarven Lantern, &f, near
+# lore of all five: "players within 30 blocks"
+range = 30
+# countdown starts seen on the stand: 300 (180 of 183 fresh ones in his shafts), 600 once (bubblegum pet? unconfirmed)
+# never assume 300, the stand says. these only say what a fresh one looks like
+full = 300, 600

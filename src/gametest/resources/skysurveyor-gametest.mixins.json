@@ -1,0 +1,11 @@
+{
+	"required": true,
+	"package": "dev.skysurveyor.gametest.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"client": [
+		"OtherChatModMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

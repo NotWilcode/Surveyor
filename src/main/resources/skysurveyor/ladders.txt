@@ -1,0 +1,17 @@
+# tiers low to high, number = how many of the tier below
+# gem 80:1 (research/05), metal 160:1 (neu ENCHANTED_*, REFINED_* recipes)
+# key = shaft code, gem = every gem shaft ({gem} = the gems name)
+# every step is also what a compactor in sacks makes (detection/Compaction)
+# "+ item" = bought input, no compaction and never mined. plate = 4 refined + 1 amalgamation
+# (neu UMBER_PLATE, TUNGSTEN_PLATE forge recipes), only a metal tier choice
+# gems: flawed to fine seen (report FXN6 log, 12-06). only what a tier holds over 25% of the
+# gem's sack capacity counted in rough (56,000 flawed of 17.92M), whole 80s, off by default
+# (hypixel 0.27.3 notes + nov 24 fix). rough to flawed + fine to flawless not seen yet
+gem  = Rough {gem} Gemstone, 80 Flawed {gem} Gemstone, 80 Fine {gem} Gemstone, 80 Flawless {gem} Gemstone
+TUNG = Tungsten, 160 Enchanted Tungsten, 160 Refined Tungsten, 4 Tungsten Plate + Glacite Amalgamation
+UMBE = Umber, 160 Enchanted Umber, 160 Refined Umber, 4 Umber Plate + Glacite Amalgamation
+# compact.* = sacks compaction only, no shafts own
+# rec 6: removes always 160s, f.e. -320 Glacite +2 Enchanted Glacite at 6:11.6
+compact.glacite    = Glacite, 160 Enchanted Glacite
+# rec 6: removes always 576s, f.e. -576 Hard Stone +1 Enchanted Hard Stone at 14:43.7
+compact.hard_stone = Hard Stone, 576 Enchanted Hard Stone

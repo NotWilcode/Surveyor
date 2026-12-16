@@ -1,0 +1,10657 @@
+{
+ "_readme": [
+  "Built by Docs/research/calc-prototype/upgrades_build.py from Kokito's upgrade data (Docs/research/kokito, NOTICE.md) and ours.json. Don't edit by hand.",
+  "Format: Docs/progression-design.md section 5."
+ ],
+ "format": 3,
+ "built": "2026-12-16T11:43",
+ "numbers": {
+  "base_drops": {
+   "value": 4.0,
+   "source": "WIKI",
+   "why": "every gem block drops 3 to 5 Rough, fortune multiplies it"
+  },
+  "pity_full": {
+   "value": 2000.0,
+   "source": "WIKI",
+   "why": "a sure portal at 2,000 pity"
+  },
+  "boost_x": {
+   "value": [
+    3.0,
+    3.5,
+    4.0
+   ],
+   "source": "WIKI",
+   "why": "Mining Speed Boost +200 / 250 / 300% at level 1 to 3"
+  },
+  "boost_seconds": {
+   "value": [
+    10.0,
+    15.0,
+    20.0
+   ],
+   "source": "WIKI",
+   "why": "its seconds at level 1 to 3, cooldown 120 s at every level"
+  },
+  "start.cold_tunnel": {
+   "value": 4.7,
+   "source": "MEASURED",
+   "why": "mean Cold at Nick's tunnel gem blocks, 16.6k blocks. starting value"
+  },
+  "start.pity_block": {
+   "value": 10.0,
+   "source": "WIKI",
+   "why": "pity a BP9 gem block adds. starting value"
+  },
+  "start.chance": {
+   "value": 1.25,
+   "source": "WIKI",
+   "why": "1 + Surveyor 15% + Core of the Mountain 10%, his 85 spawns give 1.26 (research/18). starting value"
+  },
+  "start.boost_level": {
+   "value": 3,
+   "source": "MEASURED",
+   "why": "Nick's ability level. starting value"
+  },
+  "start.boost_level_items": {
+   "value": 1,
+   "source": "MEASURED",
+   "why": "of that, what his Blue Cheese Goblin Omelette adds (on his drill in every log). taken off, then what the player's own gear adds is put back"
+  },
+  "start.boost_gem_speed": {
+   "value": 850.0,
+   "source": "MEASURED",
+   "why": "Nick's gem-only speed, Professional + Lapidary (research/11 s12). starting value"
+  }
+ },
+ "upgrades": [
+  {
+   "id": "divan_helmet",
+   "name": "Helmet",
+   "group": "Armor",
+   "on": {
+    "item": true,
+    "slot": "helmet"
+   },
+   "tiers": [
+    {
+     "name": "Glacite Helmet",
+     "items": [
+      "GLACITE_HELMET"
+     ],
+     "stats": {
+      "mining_speed": 10,
+      "mining_fortune": 5
+     },
+     "buy": [
+      {
+       "bin": "GLACITE_HELMET"
+      }
+     ]
+    },
+    {
+     "name": "Yog Helmet",
+     "items": [
+      "ARMOR_OF_YOG_HELMET"
+     ],
+     "stats": {
+      "mining_speed": 25,
+      "mining_fortune": 20
+     },
+     "buy": [
+      {
+       "bin": "ARMOR_OF_YOG_HELMET"
+      }
+     ]
+    },
+    {
+     "name": "Sorrow Helmet",
+     "items": [
+      "SORROW_HELMET"
+     ],
+     "stats": {
+      "mining_speed": 50,
+      "mining_fortune": 20
+     },
+     "buy": [
+      {
+       "bin": "SORROW_HELMET"
+      }
+     ],
+     "hotm": 5
+    },
+    {
+     "name": "Divan's Helmet",
+     "items": [
+      "DIVAN_HELMET"
+     ],
+     "stats": {
+      "mining_speed": 80,
+      "mining_fortune": 30,
+      "pristine": 2
+     },
+     "bare": {
+      "mining_speed": 80,
+      "mining_fortune": 30
+     },
+     "with": "with a Perfect Topaz",
+     "buy": [
+      {
+       "bin": "DIVAN_HELMET"
+      },
+      {
+       "bazaar": "PERFECT_TOPAZ_GEM"
+      },
+      {
+       "item": "GEMSTONE_CHAMBER"
+      }
+     ],
+     "comes_with": {
+      "divan_helmet_topaz": 4
+     },
+     "hotm": 6
+    }
+   ],
+   "added": 3,
+   "others": {
+    "FLAMEBREAKER_HELMET": {
+     "mining_speed": 15,
+     "mining_fortune": 5
+    },
+    "FLAME_BREAKER_HELMET": {
+     "mining_speed": 25,
+     "mining_fortune": 15
+    },
+    "GOBLIN_HELMET": {
+     "mining_speed": 10,
+     "mining_fortune": 4
+    },
+    "HEAT_HELMET": {
+     "mining_speed": 15,
+     "mining_fortune": 10
+    },
+    "LAPIS_ARMOR_HELMET": {
+     "mining_speed": 20,
+     "mining_fortune": 10
+    },
+    "MINER_OUTFIT_HELMET": {
+     "mining_speed": 5,
+     "mining_fortune": 5
+    },
+    "NETHERITE_HELMET": {
+     "mining_speed": 25,
+     "mining_fortune": 10
+    },
+    "TANK_MINER_HELMET": {
+     "mining_speed": 10
+    },
+    "VANGUARD_HELMET": {
+     "cold_resistance": 1
+    }
+   },
+   "source": "KOKITO"
+  },
+  {
+   "id": "divan_helmet_jaded",
+   "name": "Jaded reforge",
+   "group": "Divan's Helmet",
+   "on": {
+    "items": [
+     "DIVAN_HELMET",
+     "SORROW_HELMET"
+    ],
+    "value": "modifier",
+    "slot": "helmet"
+   },
+   "tiers": [
+    {
+     "name": "Jaded reforge",
+     "is": "jaded",
+     "stats": {
+      "mining_fortune": 25,
+      "mining_speed": 45
+     },
+     "recomb": {
+      "mining_fortune": 30,
+      "mining_speed": 60
+     },
+     "buy": [
+      {
+       "item": "JADERALD"
+      }
+     ]
+    }
+   ],
+   "replaces": [
+    {
+     "name": "Slimy",
+     "is": "slimy",
+     "stats": {
+      "mining_speed": -14,
+      "mining_fortune": 14
+     }
+    },
+    {
+     "name": "Dimensional",
+     "is": "dimensional",
+     "stats": {
+      "mining_speed": 40
+     }
+    }
+   ],
+   "source": "KOKITO"
+  },
+  {
+   "id": "divan_helmet_amber_0",
+   "name": "Amber Slot 0",
+   "group": "Divan's Helmet",
+   "on": {
+    "items": [
+     "DIVAN_HELMET"
+    ],
+    "gem": {
+     "slot": "AMBER_0"
+    },
+    "slot": "helmet"
+   },
+   "tiers": [
+    {
+     "name": "Rough Amber",
+     "quality": "ROUGH",
+     "stats": {
+      "mining_speed": 20
+     },
+     "recomb": {
+      "mining_speed": 24
+     },
+     "buy": [
+      {
+       "bazaar": "ROUGH_AMBER_GEM"
+      }
+     ]
+    },
+    {
+     "name": "Flawed Amber",
+     "quality": "FLAWED",
+     "stats": {
+      "mining_speed": 24
+     },
+     "recomb": {
+      "mining_speed": 30
+     },
+     "buy": [
+      {
+       "bazaar": "FLAWED_AMBER_GEM"
+      }
+     ]
+    },
+    {
+     "name": "Fine Amber",
+     "quality": "FINE",
+     "stats": {
+      "mining_speed": 36
+     },
+     "recomb": {
+      "mining_speed": 45
+     },
+     "buy": [
+      {
+       "bazaar": "FINE_AMBER_GEM"
+      }
+     ]
+    },
+    {
+     "name": "Flawless Amber",
+     "quality": "FLAWLESS",
+     "stats": {
+      "mining_speed": 58
+     },
+     "recomb": {
+      "mining_speed": 75
+     },
+     "buy": [
+      {
+       "bazaar": "FLAWLESS_AMBER_GEM"
+      }
+     ]
+    },
+    {
+     "name": "Perfect Amber",
+     "quality": "PERFECT",
+     "stats": {
+      "mining_speed": 80
+     },
+     "recomb": {
+      "mining_speed": 100
+     },
+     "buy": [
+      {
+       "bazaar": "PERFECT_AMBER_GEM"
+      }
+     ]
+    }
+   ],
+   "unlock": [
+    {
+     "item": "GEMSTONE_CHAMBER"
+    }
+   ],
+   "source": "KOKITO"
+  },
+  {
+   "id": "divan_helmet_amber_1",
+   "name": "Amber Slot 1",
+   "group": "Divan's Helmet",
+   "on": {
+    "items": [
+     "DIVAN_HELMET"
+    ],
+    "gem": {
+     "slot": "AMBER_1"
+    },
+    "slot": "helmet"
+   },
+   "tiers": [
+    {
+     "name": "Rough Amber",
+     "quality": "ROUGH",
+     "stats": {
+      "mining_speed": 20
+     },
+     "recomb": {
+      "mining_speed": 24
+     },
+     "buy": [
+      {
+       "bazaar": "ROUGH_AMBER_GEM"
+      }
+     ]
+    },
+    {
+     "name": "Flawed Amber",
+     "quality": "FLAWED",
+     "stats": {
+      "mining_speed": 24
+     },
+     "recomb": {
+      "mining_speed": 30
+     },
+     "buy": [
+      {
+       "bazaar": "FLAWED_AMBER_GEM"
+      }
+     ]
+    },
+    {
+     "name": "Fine Amber",
+     "quality": "FINE",
+     "stats": {
+      "mining_speed": 36
+     },
+     "recomb": {
+      "mining_speed": 45
+     },
+     "buy": [
+      {
+       "bazaar": "FINE_AMBER_GEM"
+      }
+     ]
+    },
+    {
+     "name": "Flawless Amber",
+     "quality": "FLAWLESS",
+     "stats": {
+      "mining_speed": 58
+     },
+     "recomb": {
+      "mining_speed": 75
+     },
+     "buy": [
+      {
+       "bazaar": "FLAWLESS_AMBER_GEM"
+      }
+     ]
+    },
+    {
+     "name": "Perfect Amber",
+     "quality": "PERFECT",
+     "stats": {
+      "mining_speed": 80
+     },
+     "recomb": {
+      "mining_speed": 100
+     },
+     "buy": [
+      {
+       "bazaar": "PERFECT_AMBER_GEM"
+      }
+     ]
+    }
+   ],
+   "unlock": [
+    {
+     "item": "GEMSTONE_CHAMBER"
+    }
+   ],
+   "source": "KOKITO"
+  },
+  {
+   "id": "divan_helmet_jade_0",
+   "name": "Jade Slot 0",
+   "group": "Divan's Helmet",
+   "on": {
+    "items": [
+     "DIVAN_HELMET"
+    ],
+    "gem": {
+     "slot": "JADE_0"
+    },
+    "slot": "helmet"
+   },
+   "tiers": [
+    {
+     "name": "Rough Jade",
+     "quality": "ROUGH",
+     "stats": {
+      "mining_fortune": 10
+     },
+     "recomb": {
+      "mining_fortune": 12
+     },
+     "buy": [
+      {
+       "bazaar": "ROUGH_JADE_GEM"
+      }
+     ]
+    },
+    {
+     "name": "Flawed Jade",
+     "quality": "FLAWED",
+     "stats": {
+      "mining_fortune": 14
+     },
+     "recomb": {
+      "mining_fortune": 18
+     },
+     "buy": [
+      {
+       "bazaar": "FLAWED_JADE_GEM"
+      }
+     ]
+    },
+    {
+     "name": "Fine Jade",
+     "quality": "FINE",
+     "stats": {
+      "mining_fortune": 20
+     },
+     "recomb": {
+      "mining_fortune": 25
+     },
+     "buy": [
+      {
+       "bazaar": "FINE_JADE_GEM"
+      }
+     ]
+    },
+    {
+     "name": "Flawless Jade",
+     "quality": "FLAWLESS",
+     "stats": {
+      "mining_fortune": 27
+     },
+     "recomb": {
+      "mining_fortune": 35
+     },
+     "buy": [
+      {
+       "bazaar": "FLAWLESS_JADE_GEM"
+      }
+     ]
+    },
+    {
+     "name": "Perfect Jade",
+     "quality": "PERFECT",
+     "stats": {
+      "mining_fortune": 40
+     },
+     "recomb": {
+      "mining_fortune": 50
+     },
+     "buy": [
+      {
+       "bazaar": "PERFECT_JADE_GEM"
+      }
+     ]
+    }
+   ],
+   "unlock": [
+    {
+     "item": "GEMSTONE_CHAMBER"
+    }
+   ],
+   "source": "KOKITO"
+  },
+  {
+   "id": "divan_helmet_jade_1",
+   "name": "Jade Slot 1",
+   "group": "Divan's Helmet",
+   "on": {
+    "items": [
+     "DIVAN_HELMET"
+    ],
+    "gem": {
+     "slot": "JADE_1"
+    },
+    "slot": "helmet"
+   },
+   "tiers": [
+    {
+     "name": "Rough Jade",
+     "quality": "ROUGH",
+     "stats": {
+      "mining_fortune": 10
+     },
+     "recomb": {
+      "mining_fortune": 12
+     },
+     "buy": [
+      {
+       "bazaar": "ROUGH_JADE_GEM"
+      }
+     ]
+    },
+    {
+     "name": "Flawed Jade",
+     "quality": "FLAWED",
+     "stats": {
+      "mining_fortune": 14
+     },
+     "recomb": {
+      "mining_fortune": 18
+     },
+     "buy": [
+      {
+       "bazaar": "FLAWED_JADE_GEM"
+      }
+     ]
+    },
+    {
+     "name": "Fine Jade",
+     "quality": "FINE",
+     "stats": {
+      "mining_fortune": 20
+     },
+     "recomb": {
+      "mining_fortune": 25
+     },
+     "buy": [
+      {
+       "bazaar": "FINE_JADE_GEM"
+      }
+     ]
+    },
+    {
+     "name": "Flawless Jade",
+     "quality": "FLAWLESS",
+     "stats": {
+      "mining_fortune": 27
+     },
+     "recomb": {
+      "mining_fortune": 35
+     },
+     "buy": [
+      {
+       "bazaar": "FLAWLESS_JADE_GEM"
+      }
+     ]
+    },
+    {
+     "name": "Perfect Jade",
+     "quality": "PERFECT",
+     "stats": {
+      "mining_fortune": 40
+     },
+     "recomb": {
+      "mining_fortune": 50
+     },
+     "buy": [
+      {
+       "bazaar": "PERFECT_JADE_GEM"
+      }
+     ]
+    }
+   ],
+   "unlock": [
+    {
+     "item": "GEMSTONE_CHAMBER"
+    }
+   ],
+   "source": "KOKITO"
+  },
+  {
+   "id": "divan_helmet_recomb",
+   "name": "Recombobulator",
+   "group": "Divan's Helmet",
+   "on": {
+    "items": [
+     "DIVAN_HELMET",
+     "SORROW_HELMET"
+    ],
+    "level": "rarity_upgrades",
+    "slot": "helmet"
+   },
+   "tiers": [
+    {
+     "name": "Recombobulator",
+     "stats": {},
+     "buy": [
+      {
+       "item": "RECOMBOBULATOR_3000"
+      }
+     ]
+    }
+   ],
+   "boosts": [
+    "divan_helmet_jaded",
+    "divan_helmet_amber_0",
+    "divan_helmet_amber_1",
+    "divan_helmet_jade_0",
+    "divan_helmet_jade_1"
+   ],
+   "source": "KOKITO"
+  },
+  {
+   "id": "divan_helmet_coating",
+   "name": "Divan's Powder Coating",
+   "group": "Divan's Helmet",
+   "on": {
+    "items": [
+     "DIVAN_HELMET"
+    ],
+    "level": "divan_powder_coating",
+    "slot": "helmet"
+   },
+   "tiers": [
+    {
+     "name": "Divan's Powder Coating",
+     "stats": {
+      "mining_fortune": 10
+     },
+     "buy": [
+      {
+       "item": "DIVAN_POWDER_COATING"
+      }
+     ]
+    }
+   ],
+   "source": "KOKITO"
+  },
+  {
+   "id": "divan_chestplate",
+   "name": "Chestplate",
+   "group": "Armor",
+   "on": {
+    "item": true,
+    "slot": "chestplate"
+   },
+   "tiers": [
+    {
+     "name": "Glacite Chestplate",
+     "items": [
+      "GLACITE_CHESTPLATE"
+     ],
+     "stats": {
+      "mining_speed": 10,
+      "mining_fortune": 5
+     },
+     "buy": [
+      {
+       "bin": "GLACITE_CHESTPLATE"
+      }
+     ]
+    },
+    {
+     "name": "Yog Chestplate",
+     "items": [
+      "ARMOR_OF_YOG_CHESTPLATE"
+     ],
+     "stats": {
+      "mining_speed": 25,
+      "mining_fortune": 20
+     },
+     "buy": [
+      {
+       "bin": "ARMOR_OF_YOG_CHESTPLATE"
+      }
+     ]
+    },
+    {
+     "name": "Sorrow Chestplate",
+     "items": [
+      "SORROW_CHESTPLATE"
+     ],
+     "stats": {
+      "mining_speed": 50,
+      "mining_fortune": 20
+     },
+     "buy": [
+      {
+       "bin": "SORROW_CHESTPLATE"
+      }
+     ],
+     "hotm": 5
+    },
+    {
+     "name": "Divan's Chestplate",
+     "items": [
+      "DIVAN_CHESTPLATE"
+     ],
+     "stats": {
+      "mining_speed": 80,
+      "mining_fortune": 30,
+      "pristine": 2
+     },
+     "bare": {
+      "mining_speed": 80,
+      "mining_fortune": 30
+     },
+     "with": "with a Perfect Topaz",
+     "buy": [
+      {
+       "bin": "DIVAN_CHESTPLATE"
+      },
+      {
+       "bazaar": "PERFECT_TOPAZ_GEM"
+      },
+      {
+       "item": "GEMSTONE_CHAMBER"
+      }
+     ],
+     "comes_with": {
+      "divan_chestplate_topaz": 4
+     },
+     "hotm": 6
+    }
+   ],
+   "added": 3,
+   "others": {
+    "FLAMEBREAKER_CHESTPLATE": {
+     "mining_speed": 15,
+     "mining_fortune": 5
+    },
+    "FLAME_BREAKER_CHESTPLATE": {
+     "mining_speed": 25,
+     "mining_fortune": 15
+    },
+    "GOBLIN_CHESTPLATE": {
+     "mining_speed": 10,
+     "mining_fortune": 4
+    },
+    "HEAT_CHESTPLATE": {
+     "mining_speed": 15,
+     "mining_fortune": 10
+    },
+    "LAPIS_ARMOR_CHESTPLATE": {
+     "mining_speed": 20,
+     "mining_fortune": 10
+    },
+    "MINER_OUTFIT_CHESTPLATE": {
+     "mining_speed": 5,
+     "mining_fortune": 5
+    },
+    "TANK_MINER_CHESTPLATE": {
+     "mining_speed": 10
+    },
+    "VANGUARD_CHESTPLATE": {
+     "cold_resistance": 1
+    }
+   },
+   "source": "KOKITO"
+  },
+  {
+   "id": "divan_chestplate_jaded",
+   "name": "Jaded reforge",
+   "group": "Divan's Chestplate",
+   "on": {
+    "items": [
+     "DIVAN_CHESTPLATE",
+     "SORROW_CHESTPLATE"
+    ],
+    "value": "modifier",
+    "slot": "chestplate"
+   },
+   "tiers": [
+    {
+     "name": "Jaded reforge",
+     "is": "jaded",
+     "stats": {
+      "mining_fortune": 25,
+      "mining_speed": 45
+     },
+     "recomb": {
+      "mining_fortune": 30,
+      "mining_speed": 60
+     },
+     "buy": [
+      {
+       "item": "JADERALD"
+      }
+     ]
+    }
+   ],
+   "replaces": [
+    {
+     "name": "Slimy",
+     "is": "slimy",
+     "stats": {
+      "mining_speed": -14,
+      "mining_fortune": 14
+     }
+    },
+    {
+     "name": "Dimensional",
+     "is": "dimensional",
+     "stats": {
+      "mining_speed": 40
+     }
+    }
+   ],
+   "source": "KOKITO"
+  },
+  {
+   "id": "divan_chestplate_amber_0",
+   "name": "Amber Slot 0",
+   "group": "Divan's Chestplate",
+   "on": {
+    "items": [
+     "DIVAN_CHESTPLATE"
+    ],
+    "gem": {
+     "slot": "AMBER_0"
+    },
+    "slot": "chestplate"
+   },
+   "tiers": [
+    {
+     "name": "Rough Amber",
+     "quality": "ROUGH",
+     "stats": {
+      "mining_speed": 20
+     },
+     "recomb": {
+      "mining_speed": 24
+     },
+     "buy": [
+      {
+       "bazaar": "ROUGH_AMBER_GEM"
+      }
+     ]
+    },
+    {
+     "name": "Flawed Amber",
+     "quality": "FLAWED",
+     "stats": {
+      "mining_speed": 24
+     },
+     "recomb": {
+      "mining_speed": 30
+     },
+     "buy": [
+      {
+       "bazaar": "FLAWED_AMBER_GEM"
+      }
+     ]
+    },
+    {
+     "name": "Fine Amber",
+     "quality": "FINE",
+     "stats": {
+      "mining_speed": 36
+     },
+     "recomb": {
+      "mining_speed": 45
+     },
+     "buy": [
+      {
+       "bazaar": "FINE_AMBER_GEM"
+      }
+     ]
+    },
+    {
+     "name": "Flawless Amber",
+     "quality": "FLAWLESS",
+     "stats": {
+      "mining_speed": 58
+     },
+     "recomb": {
+      "mining_speed": 75
+     },
+     "buy": [
+      {
+       "bazaar": "FLAWLESS_AMBER_GEM"
+      }
+     ]
+    },
+    {
+     "name": "Perfect Amber",
+     "quality": "PERFECT",
+     "stats": {
+      "mining_speed": 80
+     },
+     "recomb": {
+      "mining_speed": 100
+     },
+     "buy": [
+      {
+       "bazaar": "PERFECT_AMBER_GEM"
+      }
+     ]
+    }
+   ],
+   "unlock": [
+    {
+     "item": "GEMSTONE_CHAMBER"
+    }
+   ],
+   "source": "KOKITO"
+  },
+  {
+   "id": "divan_chestplate_amber_1",
+   "name": "Amber Slot 1",
+   "group": "Divan's Chestplate",
+   "on": {
+    "items": [
+     "DIVAN_CHESTPLATE"
+    ],
+    "gem": {
+     "slot": "AMBER_1"
+    },
+    "slot": "chestplate"
+   },
+   "tiers": [
+    {
+     "name": "Rough Amber",
+     "quality": "ROUGH",
+     "stats": {
+      "mining_speed": 20
+     },
+     "recomb": {
+      "mining_speed": 24
+     },
+     "buy": [
+      {
+       "bazaar": "ROUGH_AMBER_GEM"
+      }
+     ]
+    },
+    {
+     "name": "Flawed Amber",
+     "quality": "FLAWED",
+     "stats": {
+      "mining_speed": 24
+     },
+     "recomb": {
+      "mining_speed": 30
+     },
+     "buy": [
+      {
+       "bazaar": "FLAWED_AMBER_GEM"
+      }
+     ]
+    },
+    {
+     "name": "Fine Amber",
+     "quality": "FINE",
+     "stats": {
+      "mining_speed": 36
+     },
+     "recomb": {
+      "mining_speed": 45
+     },
+     "buy": [
+      {
+       "bazaar": "FINE_AMBER_GEM"
+      }
+     ]
+    },
+    {
+     "name": "Flawless Amber",
+     "quality": "FLAWLESS",
+     "stats": {
+      "mining_speed": 58
+     },
+     "recomb": {
+      "mining_speed": 75
+     },
+     "buy": [
+      {
+       "bazaar": "FLAWLESS_AMBER_GEM"
+      }
+     ]
+    },
+    {
+     "name": "Perfect Amber",
+     "quality": "PERFECT",
+     "stats": {
+      "mining_speed": 80
+     },
+     "recomb": {
+      "mining_speed": 100
+     },
+     "buy": [
+      {
+       "bazaar": "PERFECT_AMBER_GEM"
+      }
+     ]
+    }
+   ],
+   "unlock": [
+    {
+     "item": "GEMSTONE_CHAMBER"
+    }
+   ],
+   "source": "KOKITO"
+  },
+  {
+   "id": "divan_chestplate_jade_0",
+   "name": "Jade Slot 0",
+   "group": "Divan's Chestplate",
+   "on": {
+    "items": [
+     "DIVAN_CHESTPLATE"
+    ],
+    "gem": {
+     "slot": "JADE_0"
+    },
+    "slot": "chestplate"
+   },
+   "tiers": [
+    {
+     "name": "Rough Jade",
+     "quality": "ROUGH",
+     "stats": {
+      "mining_fortune": 10
+     },
+     "recomb": {
+      "mining_fortune": 12
+     },
+     "buy": [
+      {
+       "bazaar": "ROUGH_JADE_GEM"
+      }
+     ]
+    },
+    {
+     "name": "Flawed Jade",
+     "quality": "FLAWED",
+     "stats": {
+      "mining_fortune": 14
+     },
+     "recomb": {
+      "mining_fortune": 18
+     },
+     "buy": [
+      {
+       "bazaar": "FLAWED_JADE_GEM"
+      }
+     ]
+    },
+    {
+     "name": "Fine Jade",
+     "quality": "FINE",
+     "stats": {
+      "mining_fortune": 20
+     },
+     "recomb": {
+      "mining_fortune": 25
+     },
+     "buy": [
+      {
+       "bazaar": "FINE_JADE_GEM"
+      }
+     ]
+    },
+    {
+     "name": "Flawless Jade",
+     "quality": "FLAWLESS",
+     "stats": {
+      "mining_fortune": 27
+     },
+     "recomb": {
+      "mining_fortune": 35
+     },
+     "buy": [
+      {
+       "bazaar": "FLAWLESS_JADE_GEM"
+      }
+     ]
+    },
+    {
+     "name": "Perfect Jade",
+     "quality": "PERFECT",
+     "stats": {
+      "mining_fortune": 40
+     },
+     "recomb": {
+      "mining_fortune": 50
+     },
+     "buy": [
+      {
+       "bazaar": "PERFECT_JADE_GEM"
+      }
+     ]
+    }
+   ],
+   "unlock": [
+    {
+     "item": "GEMSTONE_CHAMBER"
+    }
+   ],
+   "source": "KOKITO"
+  },
+  {
+   "id": "divan_chestplate_jade_1",
+   "name": "Jade Slot 1",
+   "group": "Divan's Chestplate",
+   "on": {
+    "items": [
+     "DIVAN_CHESTPLATE"
+    ],
+    "gem": {
+     "slot": "JADE_1"
+    },
+    "slot": "chestplate"
+   },
+   "tiers": [
+    {
+     "name": "Rough Jade",
+     "quality": "ROUGH",
+     "stats": {
+      "mining_fortune": 10
+     },
+     "recomb": {
+      "mining_fortune": 12
+     },
+     "buy": [
+      {
+       "bazaar": "ROUGH_JADE_GEM"
+      }
+     ]
+    },
+    {
+     "name": "Flawed Jade",
+     "quality": "FLAWED",
+     "stats": {
+      "mining_fortune": 14
+     },
+     "recomb": {
+      "mining_fortune": 18
+     },
+     "buy": [
+      {
+       "bazaar": "FLAWED_JADE_GEM"
+      }
+     ]
+    },
+    {
+     "name": "Fine Jade",
+     "quality": "FINE",
+     "stats": {
+      "mining_fortune": 20
+     },
+     "recomb": {
+      "mining_fortune": 25
+     },
+     "buy": [
+      {
+       "bazaar": "FINE_JADE_GEM"
+      }
+     ]
+    },
+    {
+     "name": "Flawless Jade",
+     "quality": "FLAWLESS",
+     "stats": {
+      "mining_fortune": 27
+     },
+     "recomb": {
+      "mining_fortune": 35
+     },
+     "buy": [
+      {
+       "bazaar": "FLAWLESS_JADE_GEM"
+      }
+     ]
+    },
+    {
+     "name": "Perfect Jade",
+     "quality": "PERFECT",
+     "stats": {
+      "mining_fortune": 40
+     },
+     "recomb": {
+      "mining_fortune": 50
+     },
+     "buy": [
+      {
+       "bazaar": "PERFECT_JADE_GEM"
+      }
+     ]
+    }
+   ],
+   "unlock": [
+    {
+     "item": "GEMSTONE_CHAMBER"
+    }
+   ],
+   "source": "KOKITO"
+  },
+  {
+   "id": "divan_chestplate_recomb",
+   "name": "Recombobulator",
+   "group": "Divan's Chestplate",
+   "on": {
+    "items": [
+     "DIVAN_CHESTPLATE",
+     "SORROW_CHESTPLATE"
+    ],
+    "level": "rarity_upgrades",
+    "slot": "chestplate"
+   },
+   "tiers": [
+    {
+     "name": "Recombobulator",
+     "stats": {},
+     "buy": [
+      {
+       "item": "RECOMBOBULATOR_3000"
+      }
+     ]
+    }
+   ],
+   "boosts": [
+    "divan_chestplate_jaded",
+    "divan_chestplate_amber_0",
+    "divan_chestplate_amber_1",
+    "divan_chestplate_jade_0",
+    "divan_chestplate_jade_1"
+   ],
+   "source": "KOKITO"
+  },
+  {
+   "id": "divan_chestplate_coating",
+   "name": "Divan's Powder Coating",
+   "group": "Divan's Chestplate",
+   "on": {
+    "items": [
+     "DIVAN_CHESTPLATE"
+    ],
+    "level": "divan_powder_coating",
+    "slot": "chestplate"
+   },
+   "tiers": [
+    {
+     "name": "Divan's Powder Coating",
+     "stats": {
+      "mining_fortune": 10
+     },
+     "buy": [
+      {
+       "item": "DIVAN_POWDER_COATING"
+      }
+     ]
+    }
+   ],
+   "source": "KOKITO"
+  },
+  {
+   "id": "divan_leggings",
+   "name": "Leggings",
+   "group": "Armor",
+   "on": {
+    "item": true,
+    "slot": "leggings"
+   },
+   "tiers": [
+    {
+     "name": "Glacite Leggings",
+     "items": [
+      "GLACITE_LEGGINGS"
+     ],
+     "stats": {
+      "mining_speed": 10,
+      "mining_fortune": 5
+     },
+     "buy": [
+      {
+       "bin": "GLACITE_LEGGINGS"
+      }
+     ]
+    },
+    {
+     "name": "Yog Leggings",
+     "items": [
+      "ARMOR_OF_YOG_LEGGINGS"
+     ],
+     "stats": {
+      "mining_speed": 25,
+      "mining_fortune": 20
+     },
+     "buy": [
+      {
+       "bin": "ARMOR_OF_YOG_LEGGINGS"
+      }
+     ]
+    },
+    {
+     "name": "Sorrow Leggings",
+     "items": [
+      "SORROW_LEGGINGS"
+     ],
+     "stats": {
+      "mining_speed": 50,
+      "mining_fortune": 20
+     },
+     "buy": [
+      {
+       "bin": "SORROW_LEGGINGS"
+      }
+     ],
+     "hotm": 5
+    },
+    {
+     "name": "Divan's Leggings",
+     "items": [
+      "DIVAN_LEGGINGS"
+     ],
+     "stats": {
+      "mining_speed": 80,
+      "mining_fortune": 30,
+      "pristine": 2
+     },
+     "bare": {
+      "mining_speed": 80,
+      "mining_fortune": 30
+     },
+     "with": "with a Perfect Topaz",
+     "buy": [
+      {
+       "bin": "DIVAN_LEGGINGS"
+      },
+      {
+       "bazaar": "PERFECT_TOPAZ_GEM"
+      },
+      {
+       "item": "GEMSTONE_CHAMBER"
+      }
+     ],
+     "comes_with": {
+      "divan_leggings_topaz": 4
+     },
+     "hotm": 6
+    }
+   ],
+   "added": 3,
+   "others": {
+    "FLAMEBREAKER_LEGGINGS": {
+     "mining_speed": 15,
+     "mining_fortune": 5
+    },
+    "FLAME_BREAKER_LEGGINGS": {
+     "mining_speed": 25,
+     "mining_fortune": 15
+    },
+    "GOBLIN_LEGGINGS": {
+     "mining_speed": 10,
+     "mining_fortune": 4
+    },
+    "HEAT_LEGGINGS": {
+     "mining_speed": 15,
+     "mining_fortune": 10
+    },
+    "LAPIS_ARMOR_LEGGINGS": {
+     "mining_speed": 20,
+     "mining_fortune": 10
+    },
+    "MINER_OUTFIT_LEGGINGS": {
+     "mining_speed": 5,
+     "mining_fortune": 5
+    },
+    "TANK_MINER_LEGGINGS": {
+     "mining_speed": 10
+    },
+    "VANGUARD_LEGGINGS": {
+     "cold_resistance": 1
+    }
+   },
+   "source": "KOKITO"
+  },
+  {
+   "id": "divan_leggings_jaded",
+   "name": "Jaded reforge",
+   "group": "Divan's Leggings",
+   "on": {
+    "items": [
+     "DIVAN_LEGGINGS",
+     "SORROW_LEGGINGS"
+    ],
+    "value": "modifier",
+    "slot": "leggings"
+   },
+   "tiers": [
+    {
+     "name": "Jaded reforge",
+     "is": "jaded",
+     "stats": {
+      "mining_fortune": 25,
+      "mining_speed": 45
+     },
+     "recomb": {
+      "mining_fortune": 30,
+      "mining_speed": 60
+     },
+     "buy": [
+      {
+       "item": "JADERALD"
+      }
+     ]
+    }
+   ],
+   "replaces": [
+    {
+     "name": "Slimy",
+     "is": "slimy",
+     "stats": {
+      "mining_speed": -14,
+      "mining_fortune": 14
+     }
+    },
+    {
+     "name": "Dimensional",
+     "is": "dimensional",
+     "stats": {
+      "mining_speed": 40
+     }
+    }
+   ],
+   "source": "KOKITO"
+  },
+  {
+   "id": "divan_leggings_amber_0",
+   "name": "Amber Slot 0",
+   "group": "Divan's Leggings",
+   "on": {
+    "items": [
+     "DIVAN_LEGGINGS"
+    ],
+    "gem": {
+     "slot": "AMBER_0"
+    },
+    "slot": "leggings"
+   },
+   "tiers": [
+    {
+     "name": "Rough Amber",
+     "quality": "ROUGH",
+     "stats": {
+      "mining_speed": 20
+     },
+     "recomb": {
+      "mining_speed": 24
+     },
+     "buy": [
+      {
+       "bazaar": "ROUGH_AMBER_GEM"
+      }
+     ]
+    },
+    {
+     "name": "Flawed Amber",
+     "quality": "FLAWED",
+     "stats": {
+      "mining_speed": 24
+     },
+     "recomb": {
+      "mining_speed": 30
+     },
+     "buy": [
+      {
+       "bazaar": "FLAWED_AMBER_GEM"
+      }
+     ]
+    },
+    {
+     "name": "Fine Amber",
+     "quality": "FINE",
+     "stats": {
+      "mining_speed": 36
+     },
+     "recomb": {
+      "mining_speed": 45
+     },
+     "buy": [
+      {
+       "bazaar": "FINE_AMBER_GEM"
+      }
+     ]
+    },
+    {
+     "name": "Flawless Amber",
+     "quality": "FLAWLESS",
+     "stats": {
+      "mining_speed": 58
+     },
+     "recomb": {
+      "mining_speed": 75
+     },
+     "buy": [
+      {
+       "bazaar": "FLAWLESS_AMBER_GEM"
+      }
+     ]
+    },
+    {
+     "name": "Perfect Amber",
+     "quality": "PERFECT",
+     "stats": {
+      "mining_speed": 80
+     },
+     "recomb": {
+      "mining_speed": 100
+     },
+     "buy": [
+      {
+       "bazaar": "PERFECT_AMBER_GEM"
+      }
+     ]
+    }
+   ],
+   "unlock": [
+    {
+     "item": "GEMSTONE_CHAMBER"
+    }
+   ],
+   "source": "KOKITO"
+  },
+  {
+   "id": "divan_leggings_amber_1",
+   "name": "Amber Slot 1",
+   "group": "Divan's Leggings",
+   "on": {
+    "items": [
+     "DIVAN_LEGGINGS"
+    ],
+    "gem": {
+     "slot": "AMBER_1"
+    },
+    "slot": "leggings"
+   },
+   "tiers": [
+    {
+     "name": "Rough Amber",
+     "quality": "ROUGH",
+     "stats": {
+      "mining_speed": 20
+     },
+     "recomb": {
+      "mining_speed": 24
+     },
+     "buy": [
+      {
+       "bazaar": "ROUGH_AMBER_GEM"
+      }
+     ]
+    },
+    {
+     "name": "Flawed Amber",
+     "quality": "FLAWED",
+     "stats": {
+      "mining_speed": 24
+     },
+     "recomb": {
+      "mining_speed": 30
+     },
+     "buy": [
+      {
+       "bazaar": "FLAWED_AMBER_GEM"
+      }
+     ]
+    },
+    {
+     "name": "Fine Amber",
+     "quality": "FINE",
+     "stats": {
+      "mining_speed": 36
+     },
+     "recomb": {
+      "mining_speed": 45
+     },
+     "buy": [
+      {
+       "bazaar": "FINE_AMBER_GEM"
+      }
+     ]
+    },
+    {
+     "name": "Flawless Amber",
+     "quality": "FLAWLESS",
+     "stats": {
+      "mining_speed": 58
+     },
+     "recomb": {
+      "mining_speed": 75
+     },
+     "buy": [
+      {
+       "bazaar": "FLAWLESS_AMBER_GEM"
+      }
+     ]
+    },
+    {
+     "name": "Perfect Amber",
+     "quality": "PERFECT",
+     "stats": {
+      "mining_speed": 80
+     },
+     "recomb": {
+      "mining_speed": 100
+     },
+     "buy": [
+      {
+       "bazaar": "PERFECT_AMBER_GEM"
+      }
+     ]
+    }
+   ],
+   "unlock": [
+    {
+     "item": "GEMSTONE_CHAMBER"
+    }
+   ],
+   "source": "KOKITO"
+  },
+  {
+   "id": "divan_leggings_jade_0",
+   "name": "Jade Slot 0",
+   "group": "Divan's Leggings",
+   "on": {
+    "items": [
+     "DIVAN_LEGGINGS"
+    ],
+    "gem": {
+     "slot": "JADE_0"
+    },
+    "slot": "leggings"
+   },
+   "tiers": [
+    {
+     "name": "Rough Jade",
+     "quality": "ROUGH",
+     "stats": {
+      "mining_fortune": 10
+     },
+     "recomb": {
+      "mining_fortune": 12
+     },
+     "buy": [
+      {
+       "bazaar": "ROUGH_JADE_GEM"
+      }
+     ]
+    },
+    {
+     "name": "Flawed Jade",
+     "quality": "FLAWED",
+     "stats": {
+      "mining_fortune": 14
+     },
+     "recomb": {
+      "mining_fortune": 18
+     },
+     "buy": [
+      {
+       "bazaar": "FLAWED_JADE_GEM"
+      }
+     ]
+    },
+    {
+     "name": "Fine Jade",
+     "quality": "FINE",
+     "stats": {
+      "mining_fortune": 20
+     },
+     "recomb": {
+      "mining_fortune": 25
+     },
+     "buy": [
+      {
+       "bazaar": "FINE_JADE_GEM"
+      }
+     ]
+    },
+    {
+     "name": "Flawless Jade",
+     "quality": "FLAWLESS",
+     "stats": {
+      "mining_fortune": 27
+     },
+     "recomb": {
+      "mining_fortune": 35
+     },
+     "buy": [
+      {
+       "bazaar": "FLAWLESS_JADE_GEM"
+      }
+     ]
+    },
+    {
+     "name": "Perfect Jade",
+     "quality": "PERFECT",
+     "stats": {
+      "mining_fortune": 40
+     },
+     "recomb": {
+      "mining_fortune": 50
+     },
+     "buy": [
+      {
+       "bazaar": "PERFECT_JADE_GEM"
+      }
+     ]
+    }
+   ],
+   "unlock": [
+    {
+     "item": "GEMSTONE_CHAMBER"
+    }
+   ],
+   "source": "KOKITO"
+  },
+  {
+   "id": "divan_leggings_jade_1",
+   "name": "Jade Slot 1",
+   "group": "Divan's Leggings",
+   "on": {
+    "items": [
+     "DIVAN_LEGGINGS"
+    ],
+    "gem": {
+     "slot": "JADE_1"
+    },
+    "slot": "leggings"
+   },
+   "tiers": [
+    {
+     "name": "Rough Jade",
+     "quality": "ROUGH",
+     "stats": {
+      "mining_fortune": 10
+     },
+     "recomb": {
+      "mining_fortune": 12
+     },
+     "buy": [
+      {
+       "bazaar": "ROUGH_JADE_GEM"
+      }
+     ]
+    },
+    {
+     "name": "Flawed Jade",
+     "quality": "FLAWED",
+     "stats": {
+      "mining_fortune": 14
+     },
+     "recomb": {
+      "mining_fortune": 18
+     },
+     "buy": [
+      {
+       "bazaar": "FLAWED_JADE_GEM"
+      }
+     ]
+    },
+    {
+     "name": "Fine Jade",
+     "quality": "FINE",
+     "stats": {
+      "mining_fortune": 20
+     },
+     "recomb": {
+      "mining_fortune": 25
+     },
+     "buy": [
+      {
+       "bazaar": "FINE_JADE_GEM"
+      }
+     ]
+    },
+    {
+     "name": "Flawless Jade",
+     "quality": "FLAWLESS",
+     "stats": {
+      "mining_fortune": 27
+     },
+     "recomb": {
+      "mining_fortune": 35
+     },
+     "buy": [
+      {
+       "bazaar": "FLAWLESS_JADE_GEM"
+      }
+     ]
+    },
+    {
+     "name": "Perfect Jade",
+     "quality": "PERFECT",
+     "stats": {
+      "mining_fortune": 40
+     },
+     "recomb": {
+      "mining_fortune": 50
+     },
+     "buy": [
+      {
+       "bazaar": "PERFECT_JADE_GEM"
+      }
+     ]
+    }
+   ],
+   "unlock": [
+    {
+     "item": "GEMSTONE_CHAMBER"
+    }
+   ],
+   "source": "KOKITO"
+  },
+  {
+   "id": "divan_leggings_recomb",
+   "name": "Recombobulator",
+   "group": "Divan's Leggings",
+   "on": {
+    "items": [
+     "DIVAN_LEGGINGS",
+     "SORROW_LEGGINGS"
+    ],
+    "level": "rarity_upgrades",
+    "slot": "leggings"
+   },
+   "tiers": [
+    {
+     "name": "Recombobulator",
+     "stats": {},
+     "buy": [
+      {
+       "item": "RECOMBOBULATOR_3000"
+      }
+     ]
+    }
+   ],
+   "boosts": [
+    "divan_leggings_jaded",
+    "divan_leggings_amber_0",
+    "divan_leggings_amber_1",
+    "divan_leggings_jade_0",
+    "divan_leggings_jade_1"
+   ],
+   "source": "KOKITO"
+  },
+  {
+   "id": "divan_leggings_coating",
+   "name": "Divan's Powder Coating",
+   "group": "Divan's Leggings",
+   "on": {
+    "items": [
+     "DIVAN_LEGGINGS"
+    ],
+    "level": "divan_powder_coating",
+    "slot": "leggings"
+   },
+   "tiers": [
+    {
+     "name": "Divan's Powder Coating",
+     "stats": {
+      "mining_fortune": 10
+     },
+     "buy": [
+      {
+       "item": "DIVAN_POWDER_COATING"
+      }
+     ]
+    }
+   ],
+   "source": "KOKITO"
+  },
+  {
+   "id": "divan_boots",
+   "name": "Boots",
+   "group": "Armor",
+   "on": {
+    "item": true,
+    "slot": "boots"
+   },
+   "tiers": [
+    {
+     "name": "Glacite Boots",
+     "items": [
+      "GLACITE_BOOTS"
+     ],
+     "stats": {
+      "mining_speed": 10,
+      "mining_fortune": 5
+     },
+     "buy": [
+      {
+       "bin": "GLACITE_BOOTS"
+      }
+     ]
+    },
+    {
+     "name": "Yog Boots",
+     "items": [
+      "ARMOR_OF_YOG_BOOTS"
+     ],
+     "stats": {
+      "mining_speed": 25,
+      "mining_fortune": 20
+     },
+     "buy": [
+      {
+       "bin": "ARMOR_OF_YOG_BOOTS"
+      }
+     ]
+    },
+    {
+     "name": "Sorrow Boots",
+     "items": [
+      "SORROW_BOOTS"
+     ],
+     "stats": {
+      "mining_speed": 50,
+      "mining_fortune": 20
+     },
+     "buy": [
+      {
+       "bin": "SORROW_BOOTS"
+      }
+     ],
+     "hotm": 5
+    },
+    {
+     "name": "Divan's Boots",
+     "items": [
+      "DIVAN_BOOTS"
+     ],
+     "stats": {
+      "mining_speed": 80,
+      "mining_fortune": 30,
+      "pristine": 2
+     },
+     "bare": {
+      "mining_speed": 80,
+      "mining_fortune": 30
+     },
+     "with": "with a Perfect Topaz",
+     "buy": [
+      {
+       "bin": "DIVAN_BOOTS"
+      },
+      {
+       "bazaar": "PERFECT_TOPAZ_GEM"
+      },
+      {
+       "item": "GEMSTONE_CHAMBER"
+      }
+     ],
+     "comes_with": {
+      "divan_boots_topaz": 4
+     },
+     "hotm": 6
+    }
+   ],
+   "added": 3,
+   "others": {
+    "FLAMEBREAKER_BOOTS": {
+     "mining_speed": 15,
+     "mining_fortune": 5
+    },
+    "FLAME_BREAKER_BOOTS": {
+     "mining_speed": 25,
+     "mining_fortune": 15
+    },
+    "GOBLIN_BOOTS": {
+     "mining_speed": 10,
+     "mining_fortune": 4
+    },
+    "HEAT_BOOTS": {
+     "mining_speed": 15,
+     "mining_fortune": 10
+    },
+    "LAPIS_ARMOR_BOOTS": {
+     "mining_speed": 20,
+     "mining_fortune": 10
+    },
+    "MINER_OUTFIT_BOOTS": {
+     "mining_speed": 5,
+     "mining_fortune": 5
+    },
+    "TANK_MINER_BOOTS": {
+     "mining_speed": 10
+    },
+    "VANGUARD_BOOTS": {
+     "cold_resistance": 1
+    }
+   },
+   "source": "KOKITO"
+  },
+  {
+   "id": "divan_boots_jaded",
+   "name": "Jaded reforge",
+   "group": "Divan's Boots",
+   "on": {
+    "items": [
+     "DIVAN_BOOTS",
+     "SORROW_BOOTS"
+    ],
+    "value": "modifier",
+    "slot": "boots"
+   },
+   "tiers": [
+    {
+     "name": "Jaded reforge",
+     "is": "jaded",
+     "stats": {
+      "mining_fortune": 25,
+      "mining_speed": 45
+     },
+     "recomb": {
+      "mining_fortune": 30,
+      "mining_speed": 60
+     },
+     "buy": [
+      {
+       "item": "JADERALD"
+      }
+     ]
+    }
+   ],
+   "replaces": [
+    {
+     "name": "Slimy",
+     "is": "slimy",
+     "stats": {
+      "mining_speed": -14,
+      "mining_fortune": 14
+     }
+    },
+    {
+     "name": "Dimensional",
+     "is": "dimensional",
+     "stats": {
+      "mining_speed": 40
+     }
+    }
+   ],
+   "source": "KOKITO"
+  },
+  {
+   "id": "divan_boots_amber_0",
+   "name": "Amber Slot 0",
+   "group": "Divan's Boots",
+   "on": {
+    "items": [
+     "DIVAN_BOOTS"
+    ],
+    "gem": {
+     "slot": "AMBER_0"
+    },
+    "slot": "boots"
+   },
+   "tiers": [
+    {
+     "name": "Rough Amber",
+     "quality": "ROUGH",
+     "stats": {
+      "mining_speed": 20
+     },
+     "recomb": {
+      "mining_speed": 24
+     },
+     "buy": [
+      {
+       "bazaar": "ROUGH_AMBER_GEM"
+      }
+     ]
+    },
+    {
+     "name": "Flawed Amber",
+     "quality": "FLAWED",
+     "stats": {
+      "mining_speed": 24
+     },
+     "recomb": {
+      "mining_speed": 30
+     },
+     "buy": [
+      {
+       "bazaar": "FLAWED_AMBER_GEM"
+      }
+     ]
+    },
+    {
+     "name": "Fine Amber",
+     "quality": "FINE",
+     "stats": {
+      "mining_speed": 36
+     },
+     "recomb": {
+      "mining_speed": 45
+     },
+     "buy": [
+      {
+       "bazaar": "FINE_AMBER_GEM"
+      }
+     ]
+    },
+    {
+     "name": "Flawless Amber",
+     "quality": "FLAWLESS",
+     "stats": {
+      "mining_speed": 58
+     },
+     "recomb": {
+      "mining_speed": 75
+     },
+     "buy": [
+      {
+       "bazaar": "FLAWLESS_AMBER_GEM"
+      }
+     ]
+    },
+    {
+     "name": "Perfect Amber",
+     "quality": "PERFECT",
+     "stats": {
+      "mining_speed": 80
+     },
+     "recomb": {
+      "mining_speed": 100
+     },
+     "buy": [
+      {
+       "bazaar": "PERFECT_AMBER_GEM"
+      }
+     ]
+    }
+   ],
+   "unlock": [
+    {
+     "item": "GEMSTONE_CHAMBER"
+    }
+   ],
+   "source": "KOKITO"
+  },
+  {
+   "id": "divan_boots_amber_1",
+   "name": "Amber Slot 1",
+   "group": "Divan's Boots",
+   "on": {
+    "items": [
+     "DIVAN_BOOTS"
+    ],
+    "gem": {
+     "slot": "AMBER_1"
+    },
+    "slot": "boots"
+   },
+   "tiers": [
+    {
+     "name": "Rough Amber",
+     "quality": "ROUGH",
+     "stats": {
+      "mining_speed": 20
+     },
+     "recomb": {
+      "mining_speed": 24
+     },
+     "buy": [
+      {
+       "bazaar": "ROUGH_AMBER_GEM"
+      }
+     ]
+    },
+    {
+     "name": "Flawed Amber",
+     "quality": "FLAWED",
+     "stats": {
+      "mining_speed": 24
+     },
+     "recomb": {
+      "mining_speed": 30
+     },
+     "buy": [
+      {
+       "bazaar": "FLAWED_AMBER_GEM"
+      }
+     ]
+    },
+    {
+     "name": "Fine Amber",
+     "quality": "FINE",
+     "stats": {
+      "mining_speed": 36
+     },
+     "recomb": {
+      "mining_speed": 45
+     },
+     "buy": [
+      {
+       "bazaar": "FINE_AMBER_GEM"
+      }
+     ]
+    },
+    {
+     "name": "Flawless Amber",
+     "quality": "FLAWLESS",
+     "stats": {
+      "mining_speed": 58
+     },
+     "recomb": {
+      "mining_speed": 75
+     },
+     "buy": [
+      {
+       "bazaar": "FLAWLESS_AMBER_GEM"
+      }
+     ]
+    },
+    {
+     "name": "Perfect Amber",
+     "quality": "PERFECT",
+     "stats": {
+      "mining_speed": 80
+     },
+     "recomb": {
+      "mining_speed": 100
+     },
+     "buy": [
+      {
+       "bazaar": "PERFECT_AMBER_GEM"
+      }
+     ]
+    }
+   ],
+   "unlock": [
+    {
+     "item": "GEMSTONE_CHAMBER"
+    }
+   ],
+   "source": "KOKITO"
+  },
+  {
+   "id": "divan_boots_jade_0",
+   "name": "Jade Slot 0",
+   "group": "Divan's Boots",
+   "on": {
+    "items": [
+     "DIVAN_BOOTS"
+    ],
+    "gem": {
+     "slot": "JADE_0"
+    },
+    "slot": "boots"
+   },
+   "tiers": [
+    {
+     "name": "Rough Jade",
+     "quality": "ROUGH",
+     "stats": {
+      "mining_fortune": 10
+     },
+     "recomb": {
+      "mining_fortune": 12
+     },
+     "buy": [
+      {
+       "bazaar": "ROUGH_JADE_GEM"
+      }
+     ]
+    },
+    {
+     "name": "Flawed Jade",
+     "quality": "FLAWED",
+     "stats": {
+      "mining_fortune": 14
+     },
+     "recomb": {
+      "mining_fortune": 18
+     },
+     "buy": [
+      {
+       "bazaar": "FLAWED_JADE_GEM"
+      }
+     ]
+    },
+    {
+     "name": "Fine Jade",
+     "quality": "FINE",
+     "stats": {
+      "mining_fortune": 20
+     },
+     "recomb": {
+      "mining_fortune": 25
+     },
+     "buy": [
+      {
+       "bazaar": "FINE_JADE_GEM"
+      }
+     ]
+    },
+    {
+     "name": "Flawless Jade",
+     "quality": "FLAWLESS",
+     "stats": {
+      "mining_fortune": 27
+     },
+     "recomb": {
+      "mining_fortune": 35
+     },
+     "buy": [
+      {
+       "bazaar": "FLAWLESS_JADE_GEM"
+      }
+     ]
+    },
+    {
+     "name": "Perfect Jade",
+     "quality": "PERFECT",
+     "stats": {
+      "mining_fortune": 40
+     },
+     "recomb": {
+      "mining_fortune": 50
+     },
+     "buy": [
+      {
+       "bazaar": "PERFECT_JADE_GEM"
+      }
+     ]
+    }
+   ],
+   "unlock": [
+    {
+     "item": "GEMSTONE_CHAMBER"
+    }
+   ],
+   "source": "KOKITO"
+  },
+  {
+   "id": "divan_boots_jade_1",
+   "name": "Jade Slot 1",
+   "group": "Divan's Boots",
+   "on": {
+    "items": [
+     "DIVAN_BOOTS"
+    ],
+    "gem": {
+     "slot": "JADE_1"
+    },
+    "slot": "boots"
+   },
+   "tiers": [
+    {
+     "name": "Rough Jade",
+     "quality": "ROUGH",
+     "stats": {
+      "mining_fortune": 10
+     },
+     "recomb": {
+      "mining_fortune": 12
+     },
+     "buy": [
+      {
+       "bazaar": "ROUGH_JADE_GEM"
+      }
+     ]
+    },
+    {
+     "name": "Flawed Jade",
+     "quality": "FLAWED",
+     "stats": {
+      "mining_fortune": 14
+     },
+     "recomb": {
+      "mining_fortune": 18
+     },
+     "buy": [
+      {
+       "bazaar": "FLAWED_JADE_GEM"
+      }
+     ]
+    },
+    {
+     "name": "Fine Jade",
+     "quality": "FINE",
+     "stats": {
+      "mining_fortune": 20
+     },
+     "recomb": {
+      "mining_fortune": 25
+     },
+     "buy": [
+      {
+       "bazaar": "FINE_JADE_GEM"
+      }
+     ]
+    },
+    {
+     "name": "Flawless Jade",
+     "quality": "FLAWLESS",
+     "stats": {
+      "mining_fortune": 27
+     },
+     "recomb": {
+      "mining_fortune": 35
+     },
+     "buy": [
+      {
+       "bazaar": "FLAWLESS_JADE_GEM"
+      }
+     ]
+    },
+    {
+     "name": "Perfect Jade",
+     "quality": "PERFECT",
+     "stats": {
+      "mining_fortune": 40
+     },
+     "recomb": {
+      "mining_fortune": 50
+     },
+     "buy": [
+      {
+       "bazaar": "PERFECT_JADE_GEM"
+      }
+     ]
+    }
+   ],
+   "unlock": [
+    {
+     "item": "GEMSTONE_CHAMBER"
+    }
+   ],
+   "source": "KOKITO"
+  },
+  {
+   "id": "divan_boots_recomb",
+   "name": "Recombobulator",
+   "group": "Divan's Boots",
+   "on": {
+    "items": [
+     "DIVAN_BOOTS",
+     "SORROW_BOOTS"
+    ],
+    "level": "rarity_upgrades",
+    "slot": "boots"
+   },
+   "tiers": [
+    {
+     "name": "Recombobulator",
+     "stats": {},
+     "buy": [
+      {
+       "item": "RECOMBOBULATOR_3000"
+      }
+     ]
+    }
+   ],
+   "boosts": [
+    "divan_boots_jaded",
+    "divan_boots_amber_0",
+    "divan_boots_amber_1",
+    "divan_boots_jade_0",
+    "divan_boots_jade_1"
+   ],
+   "source": "KOKITO"
+  },
+  {
+   "id": "divan_boots_coating",
+   "name": "Divan's Powder Coating",
+   "group": "Divan's Boots",
+   "on": {
+    "items": [
+     "DIVAN_BOOTS"
+    ],
+    "level": "divan_powder_coating",
+    "slot": "boots"
+   },
+   "tiers": [
+    {
+     "name": "Divan's Powder Coating",
+     "stats": {
+      "mining_fortune": 10
+     },
+     "buy": [
+      {
+       "item": "DIVAN_POWDER_COATING"
+      }
+     ]
+    }
+   ],
+   "source": "KOKITO"
+  },
+  {
+   "id": "pendant_base",
+   "name": "Necklace",
+   "group": "Equipment",
+   "on": {
+    "item": true,
+    "slot": "necklace"
+   },
+   "tiers": [
+    {
+     "name": "Mithril Necklace",
+     "items": [
+      "MITHRIL_NECKLACE"
+     ],
+     "stats": {
+      "mining_fortune": 5,
+      "mining_speed": 20
+     },
+     "buy": [
+      {
+       "bin": "MITHRIL_NECKLACE"
+      }
+     ],
+     "forge": [
+      {
+       "item": "ENCHANTED_MITHRIL",
+       "count": 3
+      }
+     ],
+     "reforges": {
+      "blazing": {
+       "stats": {
+        "mining_fortune": 4
+       },
+       "recomb": {
+        "mining_fortune": 5
+       }
+      }
+     },
+     "hotm": 2
+    },
+    {
+     "name": "Titanium Necklace",
+     "items": [
+      "TITANIUM_NECKLACE"
+     ],
+     "stats": {
+      "mining_fortune": 10,
+      "mining_speed": 30
+     },
+     "buy": [
+      {
+       "bin": "TITANIUM_NECKLACE"
+      }
+     ],
+     "forge": [
+      {
+       "item": "MITHRIL_NECKLACE"
+      },
+      {
+       "item": "REFINED_TITANIUM"
+      },
+      {
+       "item": "REFINED_MINERAL",
+       "count": 16
+      }
+     ],
+     "reforges": {
+      "blazing": {
+       "stats": {
+        "mining_fortune": 5
+       },
+       "recomb": {
+        "mining_fortune": 6
+       }
+      }
+     },
+     "owned_as": [
+      {
+       "name": "Amber Necklace",
+       "items": [
+        "AMBER_NECKLACE"
+       ],
+       "stats": {
+        "mining_fortune": 10,
+        "mining_speed": 30
+       }
+      }
+     ],
+     "hotm": 3
+    },
+    {
+     "name": "Pendant of Divan",
+     "items": [
+      "DIVAN_PENDANT"
+     ],
+     "stats": {
+      "mining_fortune": 25,
+      "mining_speed": 100,
+      "cold_resistance": 10,
+      "shaft:gemstone_spread": 2.5,
+      "shaft:pristine": 0.25
+     },
+     "buy": [
+      {
+       "bin": "DIVAN_PENDANT"
+      }
+     ],
+     "forge": [
+      {
+       "item": "SHATTERED_PENDANT"
+      },
+      {
+       "item": "DIVAN_FRAGMENT",
+       "count": 10
+      },
+      {
+       "item": "PERFECT_PLATE"
+      }
+     ],
+     "hotm": 10
+    }
+   ],
+   "others": {
+    "SPECKLED_NECKLACE": {
+     "mining_speed": 20,
+     "mining_fortune": 5
+    }
+   },
+   "source": "KOKITO",
+   "note": "Mithril Necklace -> Titanium Necklace -> Pendant of Divan. In Glacite Mineshafts the Pendant also gives +2.5 Gemstone Spread and +0.25 Pristine."
+  },
+  {
+   "id": "pendant_blazing",
+   "name": "Blazing reforge",
+   "group": "Necklace",
+   "on": {
+    "items": [
+     "DIVAN_PENDANT"
+    ],
+    "value": "modifier",
+    "slot": "necklace"
+   },
+   "tiers": [
+    {
+     "name": "Blazing reforge",
+     "is": "blazing",
+     "stats": {
+      "mining_fortune": 7
+     },
+     "recomb": {
+      "mining_fortune": 8
+     },
+     "buy": [
+      {
+       "item": "BLAZEN_SPHERE"
+      }
+     ]
+    }
+   ],
+   "replaces": [
+    {
+     "name": "Royal",
+     "is": "royal",
+     "stats": {
+      "mining_speed": 14,
+      "mining_fortune": 3
+     }
+    },
+    {
+     "name": "Oxidizing",
+     "is": "oxidizing",
+     "stats": {
+      "mining_speed": 42
+     }
+    }
+   ],
+   "source": "KOKITO"
+  },
+  {
+   "id": "pendant_jade",
+   "name": "Jade Slot",
+   "group": "Necklace",
+   "on": {
+    "items": [
+     "DIVAN_PENDANT"
+    ],
+    "gem": {
+     "slot": "JADE_0"
+    },
+    "slot": "necklace"
+   },
+   "tiers": [
+    {
+     "name": "Rough Jade",
+     "quality": "ROUGH",
+     "stats": {
+      "mining_fortune": 10
+     },
+     "recomb": {
+      "mining_fortune": 12
+     },
+     "buy": [
+      {
+       "bazaar": "ROUGH_JADE_GEM"
+      }
+     ]
+    },
+    {
+     "name": "Flawed Jade",
+     "quality": "FLAWED",
+     "stats": {
+      "mining_fortune": 14
+     },
+     "recomb": {
+      "mining_fortune": 18
+     },
+     "buy": [
+      {
+       "bazaar": "FLAWED_JADE_GEM"
+      }
+     ]
+    },
+    {
+     "name": "Fine Jade",
+     "quality": "FINE",
+     "stats": {
+      "mining_fortune": 20
+     },
+     "recomb": {
+      "mining_fortune": 25
+     },
+     "buy": [
+      {
+       "bazaar": "FINE_JADE_GEM"
+      }
+     ]
+    },
+    {
+     "name": "Flawless Jade",
+     "quality": "FLAWLESS",
+     "stats": {
+      "mining_fortune": 27
+     },
+     "recomb": {
+      "mining_fortune": 35
+     },
+     "buy": [
+      {
+       "bazaar": "FLAWLESS_JADE_GEM"
+      }
+     ]
+    },
+    {
+     "name": "Perfect Jade",
+     "quality": "PERFECT",
+     "stats": {
+      "mining_fortune": 40
+     },
+     "recomb": {
+      "mining_fortune": 50
+     },
+     "buy": [
+      {
+       "bazaar": "PERFECT_JADE_GEM"
+      }
+     ]
+    }
+   ],
+   "unlock": [
+    {
+     "item": "GEMSTONE_CHAMBER"
+    }
+   ],
+   "source": "KOKITO",
+   "note": "Legendary values, recombStats = Mythic. Unlocking needs a Gemstone Chamber."
+  },
+  {
+   "id": "pendant_amber",
+   "name": "Amber Slot",
+   "group": "Necklace",
+   "on": {
+    "items": [
+     "DIVAN_PENDANT"
+    ],
+    "gem": {
+     "slot": "AMBER_0"
+    },
+    "slot": "necklace"
+   },
+   "tiers": [
+    {
+     "name": "Rough Amber",
+     "quality": "ROUGH",
+     "stats": {
+      "mining_speed": 20
+     },
+     "recomb": {
+      "mining_speed": 24
+     },
+     "buy": [
+      {
+       "bazaar": "ROUGH_AMBER_GEM"
+      }
+     ]
+    },
+    {
+     "name": "Flawed Amber",
+     "quality": "FLAWED",
+     "stats": {
+      "mining_speed": 24
+     },
+     "recomb": {
+      "mining_speed": 30
+     },
+     "buy": [
+      {
+       "bazaar": "FLAWED_AMBER_GEM"
+      }
+     ]
+    },
+    {
+     "name": "Fine Amber",
+     "quality": "FINE",
+     "stats": {
+      "mining_speed": 36
+     },
+     "recomb": {
+      "mining_speed": 45
+     },
+     "buy": [
+      {
+       "bazaar": "FINE_AMBER_GEM"
+      }
+     ]
+    },
+    {
+     "name": "Flawless Amber",
+     "quality": "FLAWLESS",
+     "stats": {
+      "mining_speed": 58
+     },
+     "recomb": {
+      "mining_speed": 75
+     },
+     "buy": [
+      {
+       "bazaar": "FLAWLESS_AMBER_GEM"
+      }
+     ]
+    },
+    {
+     "name": "Perfect Amber",
+     "quality": "PERFECT",
+     "stats": {
+      "mining_speed": 80
+     },
+     "recomb": {
+      "mining_speed": 100
+     },
+     "buy": [
+      {
+       "bazaar": "PERFECT_AMBER_GEM"
+      }
+     ]
+    }
+   ],
+   "unlock": [
+    {
+     "item": "GEMSTONE_CHAMBER"
+    }
+   ],
+   "source": "KOKITO",
+   "note": "Legendary values, recombStats = Mythic. Unlocking needs a Gemstone Chamber."
+  },
+  {
+   "id": "pendant_recomb",
+   "name": "Recombobulator",
+   "group": "Necklace",
+   "on": {
+    "items": [
+     "DIVAN_PENDANT"
+    ],
+    "level": "rarity_upgrades",
+    "slot": "necklace"
+   },
+   "tiers": [
+    {
+     "name": "Recombobulator",
+     "stats": {},
+     "buy": [
+      {
+       "item": "RECOMBOBULATOR_3000"
+      }
+     ]
+    }
+   ],
+   "boosts": [
+    "pendant_blazing",
+    "pendant_jade",
+    "pendant_amber"
+   ],
+   "source": "KOKITO"
+  },
+  {
+   "id": "pendant_coating",
+   "name": "Divan's Powder Coating",
+   "group": "Necklace",
+   "on": {
+    "items": [
+     "DIVAN_PENDANT"
+    ],
+    "level": "divan_powder_coating",
+    "slot": "necklace"
+   },
+   "tiers": [
+    {
+     "name": "Divan's Powder Coating",
+     "stats": {
+      "mining_fortune": 10
+     },
+     "buy": [
+      {
+       "item": "DIVAN_POWDER_COATING"
+      }
+     ]
+    }
+   ],
+   "source": "KOKITO"
+  },
+  {
+   "id": "cloak_base",
+   "name": "Cloak",
+   "group": "Equipment",
+   "on": {
+    "item": true,
+    "slot": "cloak"
+   },
+   "tiers": [
+    {
+     "name": "Mithril Cloak",
+     "items": [
+      "MITHRIL_CLOAK"
+     ],
+     "stats": {
+      "mining_fortune": 5,
+      "mining_speed": 20
+     },
+     "buy": [
+      {
+       "bin": "MITHRIL_CLOAK"
+      }
+     ],
+     "forge": [
+      {
+       "item": "ENCHANTED_MITHRIL",
+       "count": 3
+      }
+     ],
+     "reforges": {
+      "blazing": {
+       "stats": {
+        "mining_fortune": 4
+       },
+       "recomb": {
+        "mining_fortune": 5
+       }
+      }
+     },
+     "hotm": 2
+    },
+    {
+     "name": "Titanium Cloak",
+     "items": [
+      "TITANIUM_CLOAK"
+     ],
+     "stats": {
+      "mining_fortune": 10,
+      "mining_speed": 30
+     },
+     "buy": [
+      {
+       "bin": "TITANIUM_CLOAK"
+      }
+     ],
+     "forge": [
+      {
+       "item": "MITHRIL_CLOAK"
+      },
+      {
+       "item": "REFINED_TITANIUM"
+      },
+      {
+       "item": "REFINED_MINERAL",
+       "count": 16
+      }
+     ],
+     "reforges": {
+      "blazing": {
+       "stats": {
+        "mining_fortune": 5
+       },
+       "recomb": {
+        "mining_fortune": 6
+       }
+      }
+     },
+     "owned_as": [
+      {
+       "name": "Ancient Cloak",
+       "items": [
+        "ANCIENT_CLOAK"
+       ],
+       "stats": {
+        "mining_fortune": 10
+       }
+      }
+     ],
+     "hotm": 3
+    },
+    {
+     "name": "Sapphire Cloak",
+     "items": [
+      "SAPPHIRE_CLOAK"
+     ],
+     "stats": {
+      "mining_fortune": 16,
+      "mining_speed": 30
+     },
+     "bare": {
+      "mining_fortune": 10,
+      "mining_speed": 30
+     },
+     "with": "with Blazing",
+     "buy": [
+      {
+       "bin": "SAPPHIRE_CLOAK"
+      },
+      {
+       "item": "BLAZEN_SPHERE"
+      }
+     ],
+     "forge": [
+      {
+       "item": "GLOSSY_GEMSTONE",
+       "count": 32
+      },
+      {
+       "item": "FLAWLESS_SAPPHIRE_GEM",
+       "count": 2
+      },
+      {
+       "item": "BLAZEN_SPHERE"
+      }
+     ],
+     "recombed": {
+      "stats": {
+       "mining_fortune": 17,
+       "mining_speed": 30
+      },
+      "covers": [
+       "cloak_recomb"
+      ]
+     },
+     "comes_with": {
+      "cloak_blazing": 0
+     },
+     "hotm": 5
+    }
+   ],
+   "others": {
+    "SPECKLED_CLOAK": {
+     "mining_speed": 20,
+     "mining_fortune": 5
+    }
+   },
+   "source": "KOKITO",
+   "partly": [
+    "sapphire_fortune"
+   ],
+   "note": "Mithril Cloak -> Titanium Cloak -> Sapphire Cloak (Kokito: the Sapphire Cloak here). It also gives +30 Mining Fortune while mining Sapphire (WIKI), counted in the Sapphire Mineshafts. An Ancient Cloak counts as the step before the Sapphire Cloak (\"ownedAs\" on the Titanium Cloak, with the Ancient's own stats), so whoever has one is shown the Sapphire Cloak next, not the Mithril and Titanium ones."
+  },
+  {
+   "id": "cloak_blazing",
+   "name": "Blazing reforge",
+   "group": "Cloak",
+   "on": {
+    "items": [
+     "SAPPHIRE_CLOAK",
+     "ANCIENT_CLOAK"
+    ],
+    "value": "modifier",
+    "slot": "cloak"
+   },
+   "tiers": [
+    {
+     "name": "Blazing reforge",
+     "is": "blazing",
+     "stats": {
+      "mining_fortune": 6
+     },
+     "recomb": {
+      "mining_fortune": 7
+     },
+     "buy": [
+      {
+       "item": "BLAZEN_SPHERE"
+      }
+     ]
+    }
+   ],
+   "replaces": [
+    {
+     "name": "Royal",
+     "is": "royal",
+     "stats": {
+      "mining_speed": 10,
+      "mining_fortune": 2
+     }
+    },
+    {
+     "name": "Oxidizing",
+     "is": "oxidizing",
+     "stats": {
+      "mining_speed": 30
+     }
+    }
+   ],
+   "source": "KOKITO"
+  },
+  {
+   "id": "cloak_recomb",
+   "name": "Recombobulator",
+   "group": "Cloak",
+   "on": {
+    "items": [
+     "SAPPHIRE_CLOAK",
+     "ANCIENT_CLOAK"
+    ],
+    "level": "rarity_upgrades",
+    "slot": "cloak"
+   },
+   "tiers": [
+    {
+     "name": "Recombobulator",
+     "stats": {},
+     "buy": [
+      {
+       "item": "RECOMBOBULATOR_3000"
+      }
+     ]
+    }
+   ],
+   "boosts": [
+    "cloak_blazing"
+   ],
+   "source": "KOKITO"
+  },
+  {
+   "id": "belt_base",
+   "name": "Belt",
+   "group": "Equipment",
+   "on": {
+    "item": true,
+    "slot": "belt"
+   },
+   "tiers": [
+    {
+     "name": "Mithril Belt",
+     "items": [
+      "MITHRIL_BELT"
+     ],
+     "stats": {
+      "mining_fortune": 5,
+      "mining_speed": 20
+     },
+     "buy": [
+      {
+       "bin": "MITHRIL_BELT"
+      }
+     ],
+     "forge": [
+      {
+       "item": "ENCHANTED_MITHRIL",
+       "count": 3
+      }
+     ],
+     "reforges": {
+      "blazing": {
+       "stats": {
+        "mining_fortune": 4
+       },
+       "recomb": {
+        "mining_fortune": 5
+       }
+      }
+     },
+     "hotm": 2
+    },
+    {
+     "name": "Titanium Belt",
+     "items": [
+      "TITANIUM_BELT"
+     ],
+     "stats": {
+      "mining_fortune": 10,
+      "mining_speed": 30
+     },
+     "buy": [
+      {
+       "bin": "TITANIUM_BELT"
+      }
+     ],
+     "forge": [
+      {
+       "item": "MITHRIL_BELT"
+      },
+      {
+       "item": "REFINED_TITANIUM"
+      },
+      {
+       "item": "REFINED_MINERAL",
+       "count": 16
+      }
+     ],
+     "reforges": {
+      "blazing": {
+       "stats": {
+        "mining_fortune": 5
+       },
+       "recomb": {
+        "mining_fortune": 6
+       }
+      }
+     },
+     "hotm": 3
+    },
+    {
+     "name": "Jade Belt",
+     "items": [
+      "JADE_BELT"
+     ],
+     "stats": {
+      "mining_fortune": 16,
+      "mining_speed": 30
+     },
+     "bare": {
+      "mining_fortune": 10,
+      "mining_speed": 30
+     },
+     "with": "with Blazing",
+     "buy": [
+      {
+       "bin": "JADE_BELT"
+      },
+      {
+       "item": "BLAZEN_SPHERE"
+      }
+     ],
+     "forge": [
+      {
+       "item": "GLOSSY_GEMSTONE",
+       "count": 32
+      },
+      {
+       "item": "FLAWLESS_JADE_GEM",
+       "count": 2
+      },
+      {
+       "item": "BLAZEN_SPHERE"
+      }
+     ],
+     "recombed": {
+      "stats": {
+       "mining_fortune": 17,
+       "mining_speed": 30
+      },
+      "covers": [
+       "belt_recomb"
+      ]
+     },
+     "comes_with": {
+      "belt_blazing": 0
+     },
+     "hotm": 5
+    }
+   ],
+   "others": {
+    "SPECKLED_BELT": {
+     "mining_speed": 20,
+     "mining_fortune": 5
+    }
+   },
+   "source": "KOKITO",
+   "partly": [
+    "jade_fortune"
+   ],
+   "note": "Mithril Belt -> Titanium Belt -> Jade Belt. The Jade Belt also gives +30 Mining Fortune while mining Jade (WIKI), counted while spawning (Jade routes)."
+  },
+  {
+   "id": "belt_blazing",
+   "name": "Blazing reforge",
+   "group": "Belt",
+   "on": {
+    "items": [
+     "JADE_BELT"
+    ],
+    "value": "modifier",
+    "slot": "belt"
+   },
+   "tiers": [
+    {
+     "name": "Blazing reforge",
+     "is": "blazing",
+     "stats": {
+      "mining_fortune": 6
+     },
+     "recomb": {
+      "mining_fortune": 7
+     },
+     "buy": [
+      {
+       "item": "BLAZEN_SPHERE"
+      }
+     ]
+    }
+   ],
+   "replaces": [
+    {
+     "name": "Royal",
+     "is": "royal",
+     "stats": {
+      "mining_speed": 10,
+      "mining_fortune": 2
+     }
+    },
+    {
+     "name": "Oxidizing",
+     "is": "oxidizing",
+     "stats": {
+      "mining_speed": 30
+     }
+    }
+   ],
+   "source": "KOKITO"
+  },
+  {
+   "id": "belt_recomb",
+   "name": "Recombobulator",
+   "group": "Belt",
+   "on": {
+    "items": [
+     "JADE_BELT"
+    ],
+    "level": "rarity_upgrades",
+    "slot": "belt"
+   },
+   "tiers": [
+    {
+     "name": "Recombobulator",
+     "stats": {},
+     "buy": [
+      {
+       "item": "RECOMBOBULATOR_3000"
+      }
+     ]
+    }
+   ],
+   "boosts": [
+    "belt_blazing"
+   ],
+   "source": "KOKITO"
+  },
+  {
+   "id": "handwarmers_base",
+   "name": "Gloves",
+   "group": "Equipment",
+   "on": {
+    "item": true,
+    "slot": "gloves"
+   },
+   "tiers": [
+    {
+     "name": "Mithril Gauntlet",
+     "items": [
+      "MITHRIL_GAUNTLET"
+     ],
+     "stats": {
+      "mining_fortune": 5,
+      "mining_speed": 20
+     },
+     "buy": [
+      {
+       "bin": "MITHRIL_GAUNTLET"
+      }
+     ],
+     "forge": [
+      {
+       "item": "ENCHANTED_MITHRIL",
+       "count": 3
+      }
+     ],
+     "reforges": {
+      "blazing": {
+       "stats": {
+        "mining_fortune": 4
+       },
+       "recomb": {
+        "mining_fortune": 5
+       }
+      }
+     },
+     "hotm": 2
+    },
+    {
+     "name": "Titanium Gauntlet",
+     "items": [
+      "TITANIUM_GAUNTLET"
+     ],
+     "stats": {
+      "mining_fortune": 10,
+      "mining_speed": 30
+     },
+     "buy": [
+      {
+       "bin": "TITANIUM_GAUNTLET"
+      }
+     ],
+     "forge": [
+      {
+       "item": "MITHRIL_GAUNTLET"
+      },
+      {
+       "item": "REFINED_TITANIUM"
+      },
+      {
+       "item": "REFINED_MINERAL",
+       "count": 16
+      }
+     ],
+     "reforges": {
+      "blazing": {
+       "stats": {
+        "mining_fortune": 5
+       },
+       "recomb": {
+        "mining_fortune": 6
+       }
+      }
+     },
+     "owned_as": [
+      {
+       "name": "Amethyst Gauntlet",
+       "items": [
+        "AMETHYST_GAUNTLET"
+       ],
+       "stats": {
+        "mining_fortune": 10,
+        "mining_speed": 30
+       }
+      }
+     ],
+     "hotm": 3
+    },
+    {
+     "name": "Dwarven Handwarmers",
+     "items": [
+      "DWARVEN_HANDWARMERS"
+     ],
+     "stats": {
+      "mining_fortune": 30,
+      "mining_speed": 45,
+      "cold_resistance": 5
+     },
+     "buy": [
+      {
+       "bin": "DWARVEN_HANDWARMERS"
+      }
+     ],
+     "forge": [
+      {
+       "item": "FLAWLESS_JADE_GEM"
+      },
+      {
+       "item": "FLAWLESS_AMBER_GEM"
+      },
+      {
+       "item": "UMBER_PLATE"
+      },
+      {
+       "item": "TUNGSTEN_PLATE"
+      }
+     ],
+     "hotm": 8
+    }
+   ],
+   "others": {
+    "GLOWSTONE_GAUNTLET": {
+     "mining_fortune": 5
+    },
+    "SPECKLED_GAUNTLET": {
+     "mining_speed": 20,
+     "mining_fortune": 5
+    },
+    "VANQUISHED_GLOWSTONE_GAUNTLET": {
+     "mining_fortune": 7
+    }
+   },
+   "source": "KOKITO",
+   "note": "Step by step: Mithril Gauntlet -> Titanium Gauntlet -> Dwarven Handwarmers. Only the next step is shown, priced as buying it (after selling yours) or forging it; the cheaper one shows. Mithril pieces: +20 Mining Speed, +5 Mining Fortune (Uncommon); Titanium: +30 Mining Speed, +10 Mining Fortune (Rare). Their Dwarven Mines bonuses don't apply here. A Blazing on theirs counts. An Amethyst Gauntlet counts as the Titanium step (same +30 Mining Speed, +10 Mining Fortune; \"ownedAs\"): whoever has one is shown the Dwarven Handwarmers next."
+  },
+  {
+   "id": "handwarmers_blazing",
+   "name": "Blazing reforge",
+   "group": "Gloves",
+   "on": {
+    "items": [
+     "DWARVEN_HANDWARMERS"
+    ],
+    "value": "modifier",
+    "slot": "gloves"
+   },
+   "tiers": [
+    {
+     "name": "Blazing reforge",
+     "is": "blazing",
+     "stats": {
+      "mining_fortune": 6
+     },
+     "recomb": {
+      "mining_fortune": 7
+     },
+     "buy": [
+      {
+       "item": "BLAZEN_SPHERE"
+      }
+     ]
+    }
+   ],
+   "replaces": [
+    {
+     "name": "Royal",
+     "is": "royal",
+     "stats": {
+      "mining_speed": 10,
+      "mining_fortune": 2
+     }
+    },
+    {
+     "name": "Oxidizing",
+     "is": "oxidizing",
+     "stats": {
+      "mining_speed": 30
+     }
+    }
+   ],
+   "source": "KOKITO"
+  },
+  {
+   "id": "handwarmers_recomb",
+   "name": "Recombobulator",
+   "group": "Gloves",
+   "on": {
+    "items": [
+     "DWARVEN_HANDWARMERS"
+    ],
+    "level": "rarity_upgrades",
+    "slot": "gloves"
+   },
+   "tiers": [
+    {
+     "name": "Recombobulator",
+     "stats": {},
+     "buy": [
+      {
+       "item": "RECOMBOBULATOR_3000"
+      }
+     ]
+    }
+   ],
+   "boosts": [
+    "handwarmers_blazing"
+   ],
+   "source": "KOKITO"
+  },
+  {
+   "id": "drill_base",
+   "name": "Drill",
+   "group": "Tool",
+   "on": {
+    "item": true,
+    "slot": "drill"
+   },
+   "tiers": [
+    {
+     "name": "Titanium Drill DR-X355",
+     "items": [
+      "TITANIUM_DRILL_1"
+     ],
+     "stats": {
+      "mining_speed": 700,
+      "mining_fortune": 25
+     },
+     "buy": [
+      {
+       "bin": "TITANIUM_DRILL_1"
+      }
+     ],
+     "forge": [
+      {
+       "item": "FUEL_TANK"
+      },
+      {
+       "item": "DRILL_ENGINE"
+      },
+      {
+       "item": "REFINED_MITHRIL",
+       "count": 8
+      },
+      {
+       "item": "REFINED_TITANIUM",
+       "count": 8
+      },
+      {
+       "item": "GOLDEN_PLATE",
+       "count": 6
+      }
+     ],
+     "hotm": 5
+    },
+    {
+     "name": "Titanium Drill DR-X455",
+     "items": [
+      "TITANIUM_DRILL_2"
+     ],
+     "stats": {
+      "mining_speed": 900,
+      "mining_fortune": 40
+     },
+     "buy": [
+      {
+       "bin": "TITANIUM_DRILL_2"
+      }
+     ],
+     "forge": [
+      {
+       "item": "TITANIUM_DRILL_1"
+      },
+      {
+       "item": "MITHRIL_PLATE",
+       "count": 5
+      },
+      {
+       "item": "REFINED_TITANIUM",
+       "count": 12
+      },
+      {
+       "item": "REFINED_DIAMOND",
+       "count": 10
+      }
+     ],
+     "hotm": 5
+    },
+    {
+     "name": "Titanium Drill DR-X555",
+     "items": [
+      "TITANIUM_DRILL_3"
+     ],
+     "stats": {
+      "mining_speed": 1200,
+      "mining_fortune": 70
+     },
+     "buy": [
+      {
+       "bin": "TITANIUM_DRILL_3"
+      }
+     ],
+     "forge": [
+      {
+       "item": "TITANIUM_DRILL_2"
+      },
+      {
+       "item": "MITHRIL_PLATE",
+       "count": 10
+      },
+      {
+       "item": "REFINED_TITANIUM",
+       "count": 16
+      },
+      {
+       "item": "REFINED_DIAMOND",
+       "count": 20
+      },
+      {
+       "item": "ENCHANTED_IRON_BLOCK",
+       "count": 2
+      },
+      {
+       "item": "PLASMA",
+       "count": 20
+      }
+     ],
+     "hotm": 5
+    },
+    {
+     "name": "Titanium Drill DR-X655",
+     "items": [
+      "TITANIUM_DRILL_4"
+     ],
+     "stats": {
+      "mining_speed": 1600,
+      "mining_fortune": 120
+     },
+     "buy": [
+      {
+       "bin": "TITANIUM_DRILL_4"
+      }
+     ],
+     "forge": [
+      {
+       "item": "TITANIUM_DRILL_3"
+      },
+      {
+       "item": "MITHRIL_PLATE",
+       "count": 10
+      },
+      {
+       "item": "REFINED_TITANIUM",
+       "count": 32
+      },
+      {
+       "item": "REFINED_DIAMOND",
+       "count": 5
+      },
+      {
+       "item": "GEMSTONE_MIXTURE",
+       "count": 16
+      },
+      {
+       "item": "FLAWLESS_RUBY_GEM"
+      },
+      {
+       "item": "CORLEONITE",
+       "count": 30
+      }
+     ],
+     "hotm": 6
+    },
+    {
+     "name": "Divan's Drill",
+     "items": [
+      "DIVAN_DRILL"
+     ],
+     "stats": {
+      "mining_speed": 1800,
+      "mining_fortune": 150
+     },
+     "buy": [
+      {
+       "bin": "DIVAN_DRILL"
+      }
+     ],
+     "forge": [
+      {
+       "item": "TITANIUM_DRILL_4"
+      },
+      {
+       "item": "DIVAN_ALLOY"
+      },
+      {
+       "coins": 50000000
+      }
+     ],
+     "hotm": 7
+    }
+   ],
+   "others": {
+    "MITHRIL_DRILL_1": {
+     "mining_speed": 450,
+     "mining_fortune": 15
+    },
+    "MITHRIL_DRILL_2": {
+     "mining_speed": 600,
+     "mining_fortune": 20
+    }
+   },
+   "source": "KOKITO",
+   "note": "Step by step: DR-X355 -> DR-X455 -> DR-X555 -> DR-X655 -> Divan's Drill. Only the next step is shown, priced as buying it (after selling yours) or forging it from yours + the recipe's materials; the cheaper one shows. Everything on your drill (gems, reforge, recomb, enchants, parts) carries over when you forge it into the next one, so if yours has upgrades only the forge way is shown."
+  },
+  {
+   "id": "drill_lustrous",
+   "name": "Lustrous reforge",
+   "group": "Drill",
+   "on": {
+    "items": [
+     "DIVAN_DRILL",
+     "TITANIUM_DRILL_4",
+     "TITANIUM_DRILL_3",
+     "TITANIUM_DRILL_2",
+     "TITANIUM_DRILL_1"
+    ],
+    "rarity": {
+     "TITANIUM_DRILL_1": 0,
+     "TITANIUM_DRILL_2": 0,
+     "TITANIUM_DRILL_3": 0,
+     "TITANIUM_DRILL_4": 1,
+     "DIVAN_DRILL": 2
+    },
+    "value": "modifier",
+    "slot": "drill"
+   },
+   "tiers": [
+    {
+     "name": "Lustrous reforge",
+     "is": "lustrous",
+     "by_rarity": [
+      {
+       "mining_speed": 40,
+       "mining_fortune": 40
+      },
+      {
+       "mining_speed": 50,
+       "mining_fortune": 50
+      },
+      {
+       "mining_speed": 60,
+       "mining_fortune": 60
+      },
+      {
+       "mining_speed": 75,
+       "mining_fortune": 75
+      }
+     ],
+     "buy": [
+      {
+       "item": "GLEAMING_CRYSTAL"
+      }
+     ],
+     "stats": {
+      "mining_speed": 60,
+      "mining_fortune": 60
+     }
+    }
+   ],
+   "replaces": [
+    {
+     "name": "Excellent",
+     "is": "excellent",
+     "stats": {
+      "mining_speed": 20.0
+     },
+     "by_rarity": [
+      {
+       "mining_speed": 16.0
+      },
+      {
+       "mining_speed": 20.0
+      },
+      {
+       "mining_speed": 25.0
+      },
+      {
+       "mining_speed": 30.0
+      }
+     ]
+    },
+    {
+     "name": "Fortunate",
+     "is": "fortunate",
+     "stats": {
+      "mining_speed": 6.0,
+      "mining_fortune": 2.0
+     },
+     "by_rarity": [
+      {
+       "mining_speed": 4.0,
+       "mining_fortune": 2.0
+      },
+      {
+       "mining_speed": 6.0,
+       "mining_fortune": 2.0
+      },
+      {
+       "mining_speed": 8.0,
+       "mining_fortune": 3.0
+      },
+      {
+       "mining_speed": 10.0,
+       "mining_fortune": 4.0
+      }
+     ]
+    },
+    {
+     "name": "Sturdy",
+     "is": "sturdy",
+     "stats": {
+      "mining_speed": 15.0
+     },
+     "by_rarity": [
+      {
+       "mining_speed": 12.0
+      },
+      {
+       "mining_speed": 15.0
+      },
+      {
+       "mining_speed": 20.0
+      },
+      {
+       "mining_speed": 25.0
+      }
+     ]
+    },
+    {
+     "name": "Unyielding",
+     "is": "unyielding",
+     "stats": {
+      "mining_fortune": 5.0
+     },
+     "by_rarity": [
+      {
+       "mining_fortune": 4.0
+      },
+      {
+       "mining_fortune": 5.0
+      },
+      {
+       "mining_fortune": 6.0
+      },
+      {
+       "mining_fortune": 7.0
+      }
+     ]
+    },
+    {
+     "name": "Ambered",
+     "is": "ambered",
+     "stats": {
+      "mining_speed": 100
+     },
+     "by_rarity": [
+      {
+       "mining_speed": 75
+      },
+      {
+       "mining_speed": 100
+      },
+      {
+       "mining_speed": 150
+      },
+      {
+       "mining_speed": 200
+      }
+     ]
+    },
+    {
+     "name": "Fleet",
+     "is": "fleet",
+     "stats": {
+      "mining_speed": 50
+     },
+     "by_rarity": [
+      {
+       "mining_speed": 40
+      },
+      {
+       "mining_speed": 50
+      },
+      {
+       "mining_speed": 75
+      },
+      {
+       "mining_speed": 100
+      }
+     ]
+    },
+    {
+     "name": "Heated",
+     "is": "heated",
+     "stats": {
+      "mining_speed": 40,
+      "mining_fortune": 16
+     },
+     "by_rarity": [
+      {
+       "mining_speed": 25,
+       "mining_fortune": 13
+      },
+      {
+       "mining_speed": 40,
+       "mining_fortune": 16
+      },
+      {
+       "mining_speed": 55,
+       "mining_fortune": 20
+      },
+      {
+       "mining_speed": 70,
+       "mining_fortune": 25
+      }
+     ]
+    },
+    {
+     "name": "Magnetic",
+     "is": "magnetic",
+     "stats": {
+      "mining_speed": 50
+     },
+     "by_rarity": [
+      {
+       "mining_speed": 40
+      },
+      {
+       "mining_speed": 50
+      },
+      {
+       "mining_speed": 75
+      },
+      {
+       "mining_speed": 100
+      }
+     ]
+    },
+    {
+     "name": "Fruitful",
+     "is": "fruitful",
+     "stats": {
+      "mining_speed": 40,
+      "mining_fortune": 10
+     },
+     "by_rarity": [
+      {
+       "mining_speed": 25,
+       "mining_fortune": 8
+      },
+      {
+       "mining_speed": 40,
+       "mining_fortune": 10
+      },
+      {
+       "mining_speed": 55,
+       "mining_fortune": 12
+      },
+      {
+       "mining_speed": 70,
+       "mining_fortune": 15
+      }
+     ]
+    },
+    {
+     "name": "Stellar",
+     "is": "stellar",
+     "stats": {
+      "mining_speed": 40,
+      "mining_fortune": 25
+     },
+     "by_rarity": [
+      {
+       "mining_speed": 25,
+       "mining_fortune": 20
+      },
+      {
+       "mining_speed": 40,
+       "mining_fortune": 25
+      },
+      {
+       "mining_speed": 55,
+       "mining_fortune": 35
+      },
+      {
+       "mining_speed": 70,
+       "mining_fortune": 50
+      }
+     ]
+    },
+    {
+     "name": "Mithraic",
+     "is": "mithraic",
+     "stats": {
+      "mining_fortune": 16
+     },
+     "by_rarity": [
+      {
+       "mining_fortune": 13
+      },
+      {
+       "mining_fortune": 16
+      },
+      {
+       "mining_fortune": 20
+      },
+      {
+       "mining_fortune": 25
+      }
+     ]
+    },
+    {
+     "name": "Auspicious",
+     "is": "auspicious",
+     "stats": {
+      "mining_speed": 50,
+      "mining_fortune": 16
+     },
+     "by_rarity": [
+      {
+       "mining_speed": 40,
+       "mining_fortune": 13
+      },
+      {
+       "mining_speed": 50,
+       "mining_fortune": 16
+      },
+      {
+       "mining_speed": 75,
+       "mining_fortune": 20
+      },
+      {
+       "mining_speed": 100,
+       "mining_fortune": 25
+      }
+     ]
+    },
+    {
+     "name": "Glacial reforge",
+     "is": "glacial",
+     "stats": {
+      "mining_fortune": 20,
+      "fortune_per_cold": 1.7
+     },
+     "by_rarity": [
+      {
+       "mining_fortune": 13,
+       "fortune_per_cold": 1.1
+      },
+      {
+       "mining_fortune": 16,
+       "fortune_per_cold": 1.4
+      },
+      {
+       "mining_fortune": 20,
+       "fortune_per_cold": 1.7
+      },
+      {
+       "mining_fortune": 25,
+       "fortune_per_cold": 2
+      }
+     ]
+    }
+   ],
+   "source": "WIKI",
+   "note": "On your best drill. Epic (DR-X355-555) 40/40, Legendary (DR-X655) 50/50, Mythic (Divan's) 60/60, Divine 75/75."
+  },
+  {
+   "id": "drill_amber_1",
+   "name": "Amber Slot 1",
+   "group": "Drill",
+   "on": {
+    "items": [
+     "DIVAN_DRILL",
+     "TITANIUM_DRILL_4",
+     "TITANIUM_DRILL_3",
+     "TITANIUM_DRILL_2"
+    ],
+    "rarity": {
+     "DIVAN_DRILL": 2,
+     "TITANIUM_DRILL_4": 1,
+     "TITANIUM_DRILL_3": 0,
+     "TITANIUM_DRILL_2": 0
+    },
+    "gem": {
+     "slot": "AMBER_0"
+    },
+    "slot": "drill"
+   },
+   "tiers": [
+    {
+     "name": "Rough Amber",
+     "quality": "ROUGH",
+     "by_rarity": [
+      {
+       "mining_speed": 16
+      },
+      {
+       "mining_speed": 20
+      },
+      {
+       "mining_speed": 24
+      },
+      {
+       "mining_speed": 28
+      }
+     ],
+     "buy": [
+      {
+       "bazaar": "ROUGH_AMBER_GEM"
+      }
+     ],
+     "stats": {
+      "mining_speed": 24
+     }
+    },
+    {
+     "name": "Flawed Amber",
+     "quality": "FLAWED",
+     "by_rarity": [
+      {
+       "mining_speed": 18
+      },
+      {
+       "mining_speed": 24
+      },
+      {
+       "mining_speed": 30
+      },
+      {
+       "mining_speed": 36
+      }
+     ],
+     "buy": [
+      {
+       "bazaar": "FLAWED_AMBER_GEM"
+      }
+     ],
+     "stats": {
+      "mining_speed": 30
+     }
+    },
+    {
+     "name": "Fine Amber",
+     "quality": "FINE",
+     "by_rarity": [
+      {
+       "mining_speed": 28
+      },
+      {
+       "mining_speed": 36
+      },
+      {
+       "mining_speed": 45
+      },
+      {
+       "mining_speed": 54
+      }
+     ],
+     "buy": [
+      {
+       "bazaar": "FINE_AMBER_GEM"
+      }
+     ],
+     "stats": {
+      "mining_speed": 45
+     }
+    },
+    {
+     "name": "Flawless Amber",
+     "quality": "FLAWLESS",
+     "by_rarity": [
+      {
+       "mining_speed": 44
+      },
+      {
+       "mining_speed": 58
+      },
+      {
+       "mining_speed": 75
+      },
+      {
+       "mining_speed": 92
+      }
+     ],
+     "buy": [
+      {
+       "bazaar": "FLAWLESS_AMBER_GEM"
+      }
+     ],
+     "stats": {
+      "mining_speed": 75
+     }
+    },
+    {
+     "name": "Perfect Amber",
+     "quality": "PERFECT",
+     "by_rarity": [
+      {
+       "mining_speed": 60
+      },
+      {
+       "mining_speed": 80
+      },
+      {
+       "mining_speed": 100
+      },
+      {
+       "mining_speed": 120
+      }
+     ],
+     "buy": [
+      {
+       "bazaar": "PERFECT_AMBER_GEM"
+      }
+     ],
+     "stats": {
+      "mining_speed": 100
+     }
+    }
+   ],
+   "source": "KOKITO",
+   "note": "Always unlocked. On every drill from the DR-X455 up. Stats depend on the drill's rarity: DR-X455/555 Epic, DR-X655 Legendary, Divan's Mythic (one higher when recombed). Slots carry over when you forge the next drill."
+  },
+  {
+   "id": "drill_amber_2",
+   "name": "Amber Slot 2",
+   "group": "Drill",
+   "on": {
+    "items": [
+     "DIVAN_DRILL"
+    ],
+    "rarity": {
+     "DIVAN_DRILL": 2
+    },
+    "gem": {
+     "slot": "AMBER_1"
+    },
+    "slot": "drill"
+   },
+   "tiers": [
+    {
+     "name": "Rough Amber",
+     "quality": "ROUGH",
+     "by_rarity": [
+      {
+       "mining_speed": 16
+      },
+      {
+       "mining_speed": 20
+      },
+      {
+       "mining_speed": 24
+      },
+      {
+       "mining_speed": 28
+      }
+     ],
+     "buy": [
+      {
+       "bazaar": "ROUGH_AMBER_GEM"
+      }
+     ],
+     "stats": {
+      "mining_speed": 24
+     }
+    },
+    {
+     "name": "Flawed Amber",
+     "quality": "FLAWED",
+     "by_rarity": [
+      {
+       "mining_speed": 18
+      },
+      {
+       "mining_speed": 24
+      },
+      {
+       "mining_speed": 30
+      },
+      {
+       "mining_speed": 36
+      }
+     ],
+     "buy": [
+      {
+       "bazaar": "FLAWED_AMBER_GEM"
+      }
+     ],
+     "stats": {
+      "mining_speed": 30
+     }
+    },
+    {
+     "name": "Fine Amber",
+     "quality": "FINE",
+     "by_rarity": [
+      {
+       "mining_speed": 28
+      },
+      {
+       "mining_speed": 36
+      },
+      {
+       "mining_speed": 45
+      },
+      {
+       "mining_speed": 54
+      }
+     ],
+     "buy": [
+      {
+       "bazaar": "FINE_AMBER_GEM"
+      }
+     ],
+     "stats": {
+      "mining_speed": 45
+     }
+    },
+    {
+     "name": "Flawless Amber",
+     "quality": "FLAWLESS",
+     "by_rarity": [
+      {
+       "mining_speed": 44
+      },
+      {
+       "mining_speed": 58
+      },
+      {
+       "mining_speed": 75
+      },
+      {
+       "mining_speed": 92
+      }
+     ],
+     "buy": [
+      {
+       "bazaar": "FLAWLESS_AMBER_GEM"
+      }
+     ],
+     "stats": {
+      "mining_speed": 75
+     }
+    },
+    {
+     "name": "Perfect Amber",
+     "quality": "PERFECT",
+     "by_rarity": [
+      {
+       "mining_speed": 60
+      },
+      {
+       "mining_speed": 80
+      },
+      {
+       "mining_speed": 100
+      },
+      {
+       "mining_speed": 120
+      }
+     ],
+     "buy": [
+      {
+       "bazaar": "PERFECT_AMBER_GEM"
+      }
+     ],
+     "stats": {
+      "mining_speed": 100
+     }
+    }
+   ],
+   "source": "KOKITO",
+   "note": "Divan's Drill only. Always unlocked."
+  },
+  {
+   "id": "drill_jade_1",
+   "name": "Jade Slot 1",
+   "group": "Drill",
+   "on": {
+    "items": [
+     "DIVAN_DRILL",
+     "TITANIUM_DRILL_4",
+     "TITANIUM_DRILL_3"
+    ],
+    "rarity": {
+     "DIVAN_DRILL": 2,
+     "TITANIUM_DRILL_4": 1,
+     "TITANIUM_DRILL_3": 0
+    },
+    "gem": {
+     "slot": "JADE_0"
+    },
+    "slot": "drill"
+   },
+   "tiers": [
+    {
+     "name": "Rough Jade",
+     "quality": "ROUGH",
+     "by_rarity": [
+      {
+       "mining_fortune": 8
+      },
+      {
+       "mining_fortune": 10
+      },
+      {
+       "mining_fortune": 12
+      },
+      {
+       "mining_fortune": 14
+      }
+     ],
+     "buy": [
+      {
+       "bazaar": "ROUGH_JADE_GEM"
+      }
+     ],
+     "stats": {
+      "mining_fortune": 12
+     }
+    },
+    {
+     "name": "Flawed Jade",
+     "quality": "FLAWED",
+     "by_rarity": [
+      {
+       "mining_fortune": 10
+      },
+      {
+       "mining_fortune": 14
+      },
+      {
+       "mining_fortune": 18
+      },
+      {
+       "mining_fortune": 22
+      }
+     ],
+     "buy": [
+      {
+       "bazaar": "FLAWED_JADE_GEM"
+      }
+     ],
+     "stats": {
+      "mining_fortune": 18
+     }
+    },
+    {
+     "name": "Fine Jade",
+     "quality": "FINE",
+     "by_rarity": [
+      {
+       "mining_fortune": 15
+      },
+      {
+       "mining_fortune": 20
+      },
+      {
+       "mining_fortune": 25
+      },
+      {
+       "mining_fortune": 30
+      }
+     ],
+     "buy": [
+      {
+       "bazaar": "FINE_JADE_GEM"
+      }
+     ],
+     "stats": {
+      "mining_fortune": 25
+     }
+    },
+    {
+     "name": "Flawless Jade",
+     "quality": "FLAWLESS",
+     "by_rarity": [
+      {
+       "mining_fortune": 20
+      },
+      {
+       "mining_fortune": 27
+      },
+      {
+       "mining_fortune": 35
+      },
+      {
+       "mining_fortune": 44
+      }
+     ],
+     "buy": [
+      {
+       "bazaar": "FLAWLESS_JADE_GEM"
+      }
+     ],
+     "stats": {
+      "mining_fortune": 35
+     }
+    },
+    {
+     "name": "Perfect Jade",
+     "quality": "PERFECT",
+     "by_rarity": [
+      {
+       "mining_fortune": 30
+      },
+      {
+       "mining_fortune": 40
+      },
+      {
+       "mining_fortune": 50
+      },
+      {
+       "mining_fortune": 60
+      }
+     ],
+     "buy": [
+      {
+       "bazaar": "PERFECT_JADE_GEM"
+      }
+     ],
+     "stats": {
+      "mining_fortune": 50
+     }
+    }
+   ],
+   "unlock": [
+    {
+     "coins": 50000
+    },
+    {
+     "bazaar": "FINE_JADE_GEM",
+     "count": 20
+    }
+   ],
+   "source": "KOKITO",
+   "note": "On every drill from the DR-X555 up. Stats depend on the drill's rarity: DR-X455/555 Epic, DR-X655 Legendary, Divan's Mythic (one higher when recombed). Slots carry over when you forge the next drill."
+  },
+  {
+   "id": "drill_jade_2",
+   "name": "Jade Slot 2",
+   "group": "Drill",
+   "on": {
+    "items": [
+     "DIVAN_DRILL"
+    ],
+    "rarity": {
+     "DIVAN_DRILL": 2
+    },
+    "gem": {
+     "slot": "JADE_1"
+    },
+    "slot": "drill"
+   },
+   "tiers": [
+    {
+     "name": "Rough Jade",
+     "quality": "ROUGH",
+     "by_rarity": [
+      {
+       "mining_fortune": 8
+      },
+      {
+       "mining_fortune": 10
+      },
+      {
+       "mining_fortune": 12
+      },
+      {
+       "mining_fortune": 14
+      }
+     ],
+     "buy": [
+      {
+       "bazaar": "ROUGH_JADE_GEM"
+      }
+     ],
+     "stats": {
+      "mining_fortune": 12
+     }
+    },
+    {
+     "name": "Flawed Jade",
+     "quality": "FLAWED",
+     "by_rarity": [
+      {
+       "mining_fortune": 10
+      },
+      {
+       "mining_fortune": 14
+      },
+      {
+       "mining_fortune": 18
+      },
+      {
+       "mining_fortune": 22
+      }
+     ],
+     "buy": [
+      {
+       "bazaar": "FLAWED_JADE_GEM"
+      }
+     ],
+     "stats": {
+      "mining_fortune": 18
+     }
+    },
+    {
+     "name": "Fine Jade",
+     "quality": "FINE",
+     "by_rarity": [
+      {
+       "mining_fortune": 15
+      },
+      {
+       "mining_fortune": 20
+      },
+      {
+       "mining_fortune": 25
+      },
+      {
+       "mining_fortune": 30
+      }
+     ],
+     "buy": [
+      {
+       "bazaar": "FINE_JADE_GEM"
+      }
+     ],
+     "stats": {
+      "mining_fortune": 25
+     }
+    },
+    {
+     "name": "Flawless Jade",
+     "quality": "FLAWLESS",
+     "by_rarity": [
+      {
+       "mining_fortune": 20
+      },
+      {
+       "mining_fortune": 27
+      },
+      {
+       "mining_fortune": 35
+      },
+      {
+       "mining_fortune": 44
+      }
+     ],
+     "buy": [
+      {
+       "bazaar": "FLAWLESS_JADE_GEM"
+      }
+     ],
+     "stats": {
+      "mining_fortune": 35
+     }
+    },
+    {
+     "name": "Perfect Jade",
+     "quality": "PERFECT",
+     "by_rarity": [
+      {
+       "mining_fortune": 30
+      },
+      {
+       "mining_fortune": 40
+      },
+      {
+       "mining_fortune": 50
+      },
+      {
+       "mining_fortune": 60
+      }
+     ],
+     "buy": [
+      {
+       "bazaar": "PERFECT_JADE_GEM"
+      }
+     ],
+     "stats": {
+      "mining_fortune": 50
+     }
+    }
+   ],
+   "unlock": [
+    {
+     "coins": 100000
+    },
+    {
+     "bazaar": "FINE_JADE_GEM",
+     "count": 40
+    }
+   ],
+   "source": "KOKITO",
+   "note": "Divan's Drill only."
+  },
+  {
+   "id": "drill_jade_3",
+   "name": "Universal Slot (Topaz)",
+   "group": "Drill",
+   "on": {
+    "items": [
+     "DIVAN_DRILL",
+     "TITANIUM_DRILL_4"
+    ],
+    "rarity": {
+     "DIVAN_DRILL": 2,
+     "TITANIUM_DRILL_4": 1
+    },
+    "gem": {
+     "slot": "MINING_0",
+     "gem": "TOPAZ",
+     "universal": true
+    },
+    "slot": "drill"
+   },
+   "tiers": [
+    {
+     "name": "Rough Topaz",
+     "quality": "ROUGH",
+     "by_rarity": [
+      {
+       "pristine": 0.4
+      },
+      {
+       "pristine": 0.4
+      },
+      {
+       "pristine": 0.4
+      },
+      {
+       "pristine": 0.5
+      }
+     ],
+     "buy": [
+      {
+       "bazaar": "ROUGH_TOPAZ_GEM"
+      }
+     ],
+     "stats": {
+      "pristine": 0.4
+     }
+    },
+    {
+     "name": "Flawed Topaz",
+     "quality": "FLAWED",
+     "by_rarity": [
+      {
+       "pristine": 0.8
+      },
+      {
+       "pristine": 0.8
+      },
+      {
+       "pristine": 0.8
+      },
+      {
+       "pristine": 0.9
+      }
+     ],
+     "buy": [
+      {
+       "bazaar": "FLAWED_TOPAZ_GEM"
+      }
+     ],
+     "stats": {
+      "pristine": 0.8
+     }
+    },
+    {
+     "name": "Fine Topaz",
+     "quality": "FINE",
+     "by_rarity": [
+      {
+       "pristine": 1.2
+      },
+      {
+       "pristine": 1.2
+      },
+      {
+       "pristine": 1.2
+      },
+      {
+       "pristine": 1.3
+      }
+     ],
+     "buy": [
+      {
+       "bazaar": "FINE_TOPAZ_GEM"
+      }
+     ],
+     "stats": {
+      "pristine": 1.2
+     }
+    },
+    {
+     "name": "Flawless Topaz",
+     "quality": "FLAWLESS",
+     "by_rarity": [
+      {
+       "pristine": 1.6
+      },
+      {
+       "pristine": 1.6
+      },
+      {
+       "pristine": 1.6
+      },
+      {
+       "pristine": 1.8
+      }
+     ],
+     "buy": [
+      {
+       "bazaar": "FLAWLESS_TOPAZ_GEM"
+      }
+     ],
+     "stats": {
+      "pristine": 1.6
+     }
+    },
+    {
+     "name": "Perfect Topaz",
+     "quality": "PERFECT",
+     "by_rarity": [
+      {
+       "pristine": 2
+      },
+      {
+       "pristine": 2
+      },
+      {
+       "pristine": 2
+      },
+      {
+       "pristine": 2.2
+      }
+     ],
+     "buy": [
+      {
+       "bazaar": "PERFECT_TOPAZ_GEM"
+      }
+     ],
+     "stats": {
+      "pristine": 2
+     }
+    }
+   ],
+   "unlock": [
+    {
+     "coins": 250000
+    },
+    {
+     "bazaar": "FLAWLESS_JADE_GEM"
+    },
+    {
+     "bazaar": "FLAWLESS_AMBER_GEM"
+    },
+    {
+     "bazaar": "FLAWLESS_TOPAZ_GEM"
+    }
+   ],
+   "alt": {
+    "JADE": [
+     {
+      "quality": "ROUGH",
+      "by_rarity": [
+       {
+        "mining_fortune": 8
+       },
+       {
+        "mining_fortune": 10
+       },
+       {
+        "mining_fortune": 12
+       },
+       {
+        "mining_fortune": 14
+       }
+      ],
+      "stats": {
+       "mining_fortune": 12
+      }
+     },
+     {
+      "quality": "FLAWED",
+      "by_rarity": [
+       {
+        "mining_fortune": 10
+       },
+       {
+        "mining_fortune": 14
+       },
+       {
+        "mining_fortune": 18
+       },
+       {
+        "mining_fortune": 22
+       }
+      ],
+      "stats": {
+       "mining_fortune": 18
+      }
+     },
+     {
+      "quality": "FINE",
+      "by_rarity": [
+       {
+        "mining_fortune": 15
+       },
+       {
+        "mining_fortune": 20
+       },
+       {
+        "mining_fortune": 25
+       },
+       {
+        "mining_fortune": 30
+       }
+      ],
+      "stats": {
+       "mining_fortune": 25
+      }
+     },
+     {
+      "quality": "FLAWLESS",
+      "by_rarity": [
+       {
+        "mining_fortune": 20
+       },
+       {
+        "mining_fortune": 27
+       },
+       {
+        "mining_fortune": 35
+       },
+       {
+        "mining_fortune": 44
+       }
+      ],
+      "stats": {
+       "mining_fortune": 35
+      }
+     },
+     {
+      "quality": "PERFECT",
+      "by_rarity": [
+       {
+        "mining_fortune": 30
+       },
+       {
+        "mining_fortune": 40
+       },
+       {
+        "mining_fortune": 50
+       },
+       {
+        "mining_fortune": 60
+       }
+      ],
+      "stats": {
+       "mining_fortune": 50
+      }
+     }
+    ],
+    "AMBER": [
+     {
+      "quality": "ROUGH",
+      "by_rarity": [
+       {
+        "mining_speed": 16
+       },
+       {
+        "mining_speed": 20
+       },
+       {
+        "mining_speed": 24
+       },
+       {
+        "mining_speed": 28
+       }
+      ],
+      "stats": {
+       "mining_speed": 24
+      }
+     },
+     {
+      "quality": "FLAWED",
+      "by_rarity": [
+       {
+        "mining_speed": 18
+       },
+       {
+        "mining_speed": 24
+       },
+       {
+        "mining_speed": 30
+       },
+       {
+        "mining_speed": 36
+       }
+      ],
+      "stats": {
+       "mining_speed": 30
+      }
+     },
+     {
+      "quality": "FINE",
+      "by_rarity": [
+       {
+        "mining_speed": 28
+       },
+       {
+        "mining_speed": 36
+       },
+       {
+        "mining_speed": 45
+       },
+       {
+        "mining_speed": 54
+       }
+      ],
+      "stats": {
+       "mining_speed": 45
+      }
+     },
+     {
+      "quality": "FLAWLESS",
+      "by_rarity": [
+       {
+        "mining_speed": 44
+       },
+       {
+        "mining_speed": 58
+       },
+       {
+        "mining_speed": 75
+       },
+       {
+        "mining_speed": 92
+       }
+      ],
+      "stats": {
+       "mining_speed": 75
+      }
+     },
+     {
+      "quality": "PERFECT",
+      "by_rarity": [
+       {
+        "mining_speed": 60
+       },
+       {
+        "mining_speed": 80
+       },
+       {
+        "mining_speed": 100
+       },
+       {
+        "mining_speed": 120
+       }
+      ],
+      "stats": {
+       "mining_speed": 100
+      }
+     }
+    ]
+   },
+   "source": "KOKITO",
+   "note": "The universal slot (DR-X655 and Divan's), with a Topaz in it: 2 Pristine (2.2 on a recombobulated Divan's Drill). Worth far more on gemstones than a Jade or an Amber there."
+  },
+  {
+   "id": "drill_recomb",
+   "name": "Recombobulator",
+   "group": "Drill",
+   "on": {
+    "items": [
+     "DIVAN_DRILL",
+     "TITANIUM_DRILL_4",
+     "TITANIUM_DRILL_3",
+     "TITANIUM_DRILL_2",
+     "TITANIUM_DRILL_1"
+    ],
+    "level": "rarity_upgrades",
+    "slot": "drill"
+   },
+   "tiers": [
+    {
+     "name": "Recombobulator",
+     "stats": {},
+     "buy": [
+      {
+       "item": "RECOMBOBULATOR_3000"
+      }
+     ]
+    }
+   ],
+   "boosts": [
+    "drill_lustrous",
+    "drill_amber_1",
+    "drill_amber_2",
+    "drill_jade_1",
+    "drill_jade_2",
+    "drill_jade_3"
+   ],
+   "source": "KOKITO",
+   "note": "On your best drill. Worth the rarity bump of its reforge and gems (only the slots that drill has)."
+  },
+  {
+   "id": "drill_coating",
+   "name": "Divan's Powder Coating",
+   "group": "Drill",
+   "on": {
+    "items": [
+     "DIVAN_DRILL",
+     "TITANIUM_DRILL_4",
+     "TITANIUM_DRILL_3",
+     "TITANIUM_DRILL_2",
+     "TITANIUM_DRILL_1"
+    ],
+    "level": "divan_powder_coating",
+    "slot": "drill"
+   },
+   "tiers": [
+    {
+     "name": "Divan's Powder Coating",
+     "stats": {
+      "mining_speed": 500
+     },
+     "buy": [
+      {
+       "item": "DIVAN_POWDER_COATING"
+      }
+     ]
+    }
+   ],
+   "source": "KOKITO",
+   "note": "Detected from the gold [+500] on the tooltip's Mining Speed line."
+  },
+  {
+   "id": "drill_engine",
+   "name": "Drill Engine",
+   "group": "Tool",
+   "on": {
+    "items": [
+     "DIVAN_DRILL",
+     "TITANIUM_DRILL_4",
+     "TITANIUM_DRILL_3",
+     "TITANIUM_DRILL_2",
+     "TITANIUM_DRILL_1"
+    ],
+    "value": "drill_part_engine",
+    "loose": true,
+    "slot": "drill"
+   },
+   "tiers": [
+    {
+     "name": "Mithril-Plated Drill Engine",
+     "items": [
+      "MITHRIL_DRILL_ENGINE"
+     ],
+     "stats": {
+      "mining_speed": 75,
+      "mining_fortune": 5
+     },
+     "buy": [
+      {
+       "item": "MITHRIL_DRILL_ENGINE"
+      }
+     ],
+     "forge": [
+      {
+       "item": "MITHRIL_PLATE"
+      },
+      {
+       "item": "DRILL_ENGINE",
+       "count": 2
+      }
+     ],
+     "is": "mithril_drill_engine"
+    },
+    {
+     "name": "Titanium-Plated Drill Engine",
+     "items": [
+      "TITANIUM_DRILL_ENGINE"
+     ],
+     "stats": {
+      "mining_speed": 150,
+      "mining_fortune": 15
+     },
+     "buy": [
+      {
+       "item": "TITANIUM_DRILL_ENGINE"
+      }
+     ],
+     "forge": [
+      {
+       "item": "MITHRIL_DRILL_ENGINE"
+      },
+      {
+       "item": "DRILL_ENGINE",
+       "count": 2
+      },
+      {
+       "item": "REFINED_TITANIUM",
+       "count": 8
+      }
+     ],
+     "is": "titanium_drill_engine"
+    },
+    {
+     "name": "Ruby-Polished Drill Engine",
+     "items": [
+      "RUBY_POLISHED_DRILL_ENGINE"
+     ],
+     "stats": {
+      "mining_speed": 250,
+      "mining_fortune": 30
+     },
+     "buy": [
+      {
+       "item": "RUBY_POLISHED_DRILL_ENGINE"
+      }
+     ],
+     "forge": [
+      {
+       "item": "TITANIUM_DRILL_ENGINE"
+      },
+      {
+       "item": "PERFECT_RUBY_GEM"
+      },
+      {
+       "item": "PRECURSOR_APPARATUS",
+       "count": 4
+      },
+      {
+       "item": "DRILL_ENGINE",
+       "count": 5
+      }
+     ],
+     "is": "ruby_polished_drill_engine",
+     "hotm": 5
+    },
+    {
+     "name": "Sapphire-Polished Drill Engine",
+     "items": [
+      "SAPPHIRE_POLISHED_DRILL_ENGINE"
+     ],
+     "stats": {
+      "mining_speed": 400,
+      "mining_fortune": 50
+     },
+     "buy": [
+      {
+       "item": "SAPPHIRE_POLISHED_DRILL_ENGINE"
+      }
+     ],
+     "forge": [
+      {
+       "item": "RUBY_POLISHED_DRILL_ENGINE"
+      },
+      {
+       "item": "PERFECT_SAPPHIRE_GEM",
+       "count": 3
+      },
+      {
+       "item": "PRECURSOR_APPARATUS",
+       "count": 8
+      },
+      {
+       "item": "DRILL_ENGINE",
+       "count": 5
+      },
+      {
+       "item": "PLASMA",
+       "count": 16
+      }
+     ],
+     "is": "sapphire_polished_drill_engine",
+     "hotm": 6
+    },
+    {
+     "name": "Amber-Polished Drill Engine",
+     "items": [
+      "AMBER_POLISHED_DRILL_ENGINE"
+     ],
+     "stats": {
+      "mining_speed": 600,
+      "mining_fortune": 100
+     },
+     "buy": [
+      {
+       "item": "AMBER_POLISHED_DRILL_ENGINE"
+      }
+     ],
+     "forge": [
+      {
+       "item": "SAPPHIRE_POLISHED_DRILL_ENGINE"
+      },
+      {
+       "item": "PERFECT_AMBER_GEM",
+       "count": 5
+      },
+      {
+       "item": "PRECURSOR_APPARATUS",
+       "count": 16
+      },
+      {
+       "item": "DRILL_ENGINE",
+       "count": 5
+      },
+      {
+       "item": "PLASMA",
+       "count": 32
+      }
+     ],
+     "is": "amber_polished_drill_engine",
+     "hotm": 7
+    }
+   ],
+   "requires": [
+    "drill_base"
+   ],
+   "source": "KOKITO",
+   "note": "Goes in your drill's engine slot. Each engine is forged from the one before it (+ the materials). An engine installed in any drill or loose counts."
+  },
+  {
+   "id": "drill_polarvoid",
+   "name": "Polarvoid Books",
+   "group": "Drill",
+   "on": {
+    "items": [
+     "DIVAN_DRILL",
+     "TITANIUM_DRILL_4",
+     "TITANIUM_DRILL_3",
+     "TITANIUM_DRILL_2",
+     "TITANIUM_DRILL_1"
+    ],
+    "level": "polarvoid",
+    "slot": "drill"
+   },
+   "tiers": [
+    {
+     "level": 1,
+     "name": "Polarvoid Books I",
+     "stats": {
+      "mining_speed": 10,
+      "mining_fortune": 5
+     },
+     "buy": [
+      {
+       "bazaar": "POLARVOID_BOOK"
+      }
+     ]
+    },
+    {
+     "level": 2,
+     "name": "Polarvoid Books II",
+     "stats": {
+      "mining_speed": 20,
+      "mining_fortune": 5
+     },
+     "buy": [
+      {
+       "bazaar": "POLARVOID_BOOK"
+      }
+     ]
+    },
+    {
+     "level": 3,
+     "name": "Polarvoid Books III",
+     "stats": {
+      "mining_speed": 30,
+      "mining_fortune": 5
+     },
+     "buy": [
+      {
+       "bazaar": "POLARVOID_BOOK"
+      }
+     ]
+    },
+    {
+     "level": 4,
+     "name": "Polarvoid Books IV",
+     "stats": {
+      "mining_speed": 40,
+      "mining_fortune": 5
+     },
+     "buy": [
+      {
+       "bazaar": "POLARVOID_BOOK"
+      }
+     ]
+    },
+    {
+     "level": 5,
+     "name": "Polarvoid Books V",
+     "stats": {
+      "mining_speed": 50,
+      "mining_fortune": 5
+     },
+     "buy": [
+      {
+       "bazaar": "POLARVOID_BOOK"
+      }
+     ]
+    }
+   ],
+   "steps": true,
+   "source": "KOKITO",
+   "note": "+10 Mining Speed each, +5 Mining Fortune with at least one."
+  },
+  {
+   "id": "drill_flowstate",
+   "name": "Ultimate Flowstate",
+   "group": "Drill",
+   "on": {
+    "items": [
+     "DIVAN_DRILL",
+     "TITANIUM_DRILL_4",
+     "TITANIUM_DRILL_3",
+     "TITANIUM_DRILL_2",
+     "TITANIUM_DRILL_1"
+    ],
+    "level": "enchantments.ultimate_flowstate",
+    "slot": "drill"
+   },
+   "tiers": [
+    {
+     "level": 1,
+     "name": "Flowstate I",
+     "stats": {
+      "mining_speed": 200
+     },
+     "buy": [
+      {
+       "bazaar": "ENCHANTMENT_ULTIMATE_FLOWSTATE_1"
+      }
+     ]
+    },
+    {
+     "level": 2,
+     "name": "Flowstate II",
+     "stats": {
+      "mining_speed": 400
+     },
+     "buy": [
+      {
+       "bazaar": "ENCHANTMENT_ULTIMATE_FLOWSTATE_2"
+      }
+     ]
+    },
+    {
+     "level": 3,
+     "name": "Flowstate III",
+     "stats": {
+      "mining_speed": 600
+     },
+     "buy": [
+      {
+       "bazaar": "ENCHANTMENT_ULTIMATE_FLOWSTATE_3"
+      }
+     ]
+    }
+   ],
+   "only_top": true,
+   "source": "KOKITO",
+   "note": "Full value after 200 blocks in a row (assumed kept up).",
+   "assumed": "Assumes you keep its 200 block streak"
+  },
+  {
+   "id": "drill_efficiency",
+   "name": "Efficiency",
+   "group": "Drill",
+   "on": {
+    "items": [
+     "DIVAN_DRILL",
+     "TITANIUM_DRILL_4",
+     "TITANIUM_DRILL_3",
+     "TITANIUM_DRILL_2",
+     "TITANIUM_DRILL_1"
+    ],
+    "level": "enchantments.efficiency",
+    "slot": "drill"
+   },
+   "tiers": [
+    {
+     "level": 1,
+     "name": "Efficiency I",
+     "stats": {
+      "mining_speed": 30
+     },
+     "buy": [
+      {
+       "coins": 0
+      }
+     ]
+    },
+    {
+     "level": 2,
+     "name": "Efficiency II",
+     "stats": {
+      "mining_speed": 50
+     },
+     "buy": [
+      {
+       "coins": 0
+      }
+     ]
+    },
+    {
+     "level": 3,
+     "name": "Efficiency III",
+     "stats": {
+      "mining_speed": 70
+     },
+     "buy": [
+      {
+       "coins": 0
+      }
+     ]
+    },
+    {
+     "level": 4,
+     "name": "Efficiency IV",
+     "stats": {
+      "mining_speed": 90
+     },
+     "buy": [
+      {
+       "coins": 0
+      }
+     ]
+    },
+    {
+     "level": 5,
+     "name": "Efficiency V",
+     "stats": {
+      "mining_speed": 110
+     },
+     "buy": [
+      {
+       "coins": 0
+      }
+     ]
+    },
+    {
+     "level": 6,
+     "name": "Efficiency VI",
+     "stats": {
+      "mining_speed": 130
+     },
+     "buy": [
+      {
+       "bazaar": "SIL_EX"
+      }
+     ]
+    },
+    {
+     "level": 7,
+     "name": "Efficiency VII",
+     "stats": {
+      "mining_speed": 150
+     },
+     "buy": [
+      {
+       "bazaar": "SIL_EX"
+      }
+     ]
+    },
+    {
+     "level": 8,
+     "name": "Efficiency VIII",
+     "stats": {
+      "mining_speed": 170
+     },
+     "buy": [
+      {
+       "bazaar": "SIL_EX"
+      }
+     ]
+    },
+    {
+     "level": 9,
+     "name": "Efficiency IX",
+     "stats": {
+      "mining_speed": 190
+     },
+     "buy": [
+      {
+       "bazaar": "SIL_EX"
+      }
+     ]
+    },
+    {
+     "level": 10,
+     "name": "Efficiency X",
+     "stats": {
+      "mining_speed": 210
+     },
+     "buy": [
+      {
+       "bazaar": "SIL_EX"
+      }
+     ]
+    }
+   ],
+   "steps": true,
+   "source": "KOKITO",
+   "note": "+10 Mining Speed plus 20 per level (Efficiency X = +210, checked in game). I-V from the enchanting table (free), VI-X one Sil Ex each."
+  },
+  {
+   "id": "drill_fortune",
+   "name": "Fortune",
+   "group": "Drill",
+   "on": {
+    "items": [
+     "DIVAN_DRILL",
+     "TITANIUM_DRILL_4",
+     "TITANIUM_DRILL_3",
+     "TITANIUM_DRILL_2",
+     "TITANIUM_DRILL_1"
+    ],
+    "level": "enchantments.fortune",
+    "slot": "drill"
+   },
+   "tiers": [
+    {
+     "level": 3,
+     "name": "Fortune III",
+     "stats": {
+      "mining_fortune": 30
+     },
+     "buy": [
+      {
+       "coins": 0
+      }
+     ]
+    },
+    {
+     "level": 4,
+     "name": "Fortune IV",
+     "stats": {
+      "mining_fortune": 45
+     },
+     "buy": [
+      {
+       "bazaar": "ENCHANTMENT_FORTUNE_4"
+      }
+     ]
+    }
+   ],
+   "source": "KOKITO"
+  },
+  {
+   "id": "ability_fuel_tank",
+   "name": "Fuel Tank",
+   "group": "Tool",
+   "on": {
+    "items": [
+     "DIVAN_DRILL",
+     "TITANIUM_DRILL_4",
+     "TITANIUM_DRILL_3",
+     "TITANIUM_DRILL_2",
+     "TITANIUM_DRILL_1"
+    ],
+    "value": "drill_part_fuel_tank",
+    "loose": true,
+    "slot": "drill"
+   },
+   "tiers": [
+    {
+     "name": "Mithril-Infused Fuel Tank",
+     "items": [
+      "MITHRIL_FUEL_TANK"
+     ],
+     "stats": {
+      "cooldown_reduction": 2
+     },
+     "buy": [
+      {
+       "item": "MITHRIL_FUEL_TANK"
+      }
+     ],
+     "forge": [
+      {
+       "item": "FUEL_TANK",
+       "count": 5
+      },
+      {
+       "item": "REFINED_MITHRIL",
+       "count": 10
+      },
+      {
+       "item": "REFINED_DIAMOND",
+       "count": 5
+      }
+     ],
+     "is": "mithril_fuel_tank"
+    },
+    {
+     "name": "Titanium-Infused Fuel Tank",
+     "items": [
+      "TITANIUM_FUEL_TANK"
+     ],
+     "stats": {
+      "cooldown_reduction": 4
+     },
+     "buy": [
+      {
+       "item": "TITANIUM_FUEL_TANK"
+      }
+     ],
+     "forge": [
+      {
+       "item": "MITHRIL_FUEL_TANK"
+      },
+      {
+       "item": "FUEL_TANK",
+       "count": 5
+      },
+      {
+       "item": "REFINED_TITANIUM",
+       "count": 10
+      },
+      {
+       "item": "REFINED_DIAMOND",
+       "count": 5
+      }
+     ],
+     "is": "titanium_fuel_tank"
+    },
+    {
+     "name": "Gemstone Fuel Tank",
+     "items": [
+      "GEMSTONE_FUEL_TANK"
+     ],
+     "stats": {
+      "cooldown_reduction": 6
+     },
+     "buy": [
+      {
+       "item": "GEMSTONE_FUEL_TANK"
+      }
+     ],
+     "forge": [
+      {
+       "item": "TITANIUM_FUEL_TANK"
+      },
+      {
+       "item": "GEMSTONE_MIXTURE",
+       "count": 10
+      },
+      {
+       "item": "PRECURSOR_APPARATUS",
+       "count": 4
+      }
+     ],
+     "is": "gemstone_fuel_tank"
+    },
+    {
+     "name": "Perfectly-Cut Fuel Tank",
+     "items": [
+      "PERFECTLY_CUT_FUEL_TANK"
+     ],
+     "stats": {
+      "cooldown_reduction": 10
+     },
+     "buy": [
+      {
+       "item": "PERFECTLY_CUT_FUEL_TANK"
+      }
+     ],
+     "forge": [
+      {
+       "item": "GEMSTONE_FUEL_TANK"
+      },
+      {
+       "item": "GEMSTONE_MIXTURE",
+       "count": 25
+      },
+      {
+       "item": "PRECURSOR_APPARATUS",
+       "count": 16
+      },
+      {
+       "item": "PLASMA",
+       "count": 32
+      }
+     ],
+     "is": "perfectly_cut_fuel_tank",
+     "hotm": 7
+    }
+   ],
+   "source": "WIKI",
+   "note": "On your drill. Fuel tanks cut the pickaxe ability cooldown (Pickobulus while spawning, Mining Speed Boost in Mineshafts): Mithril-Infused 2%, Titanium-Infused 4%, Gemstone 6%, Perfectly-Cut 10%. A tank in any drill or loose counts."
+  },
+  {
+   "id": "scatha_pet",
+   "name": "Scatha Pet",
+   "group": "Pet",
+   "on": {
+    "pet": {
+     "type": "SCATHA",
+     "tier": "LEGENDARY",
+     "out": "tunnels"
+    },
+    "slot": "pet"
+   },
+   "tiers": [
+    {
+     "name": "Scatha Pet (Common)",
+     "rarity": "COMMON",
+     "level": 100,
+     "stats": {
+      "tunnel:mining_fortune": 125,
+      "tunnel:mining_speed": 100
+     },
+     "buy": [
+      {
+       "bin": "PET_SCATHA",
+       "rarity": "COMMON",
+       "level": 100
+      }
+     ]
+    },
+    {
+     "name": "Scatha Pet (Rare)",
+     "rarity": "RARE",
+     "level": 100,
+     "stats": {
+      "tunnel:mining_fortune": 125,
+      "tunnel:mining_speed": 100,
+      "tunnel:gemstone_fortune": 75
+     },
+     "buy": [
+      {
+       "bin": "PET_SCATHA",
+       "rarity": "RARE",
+       "level": 100
+      }
+     ]
+    },
+    {
+     "name": "Scatha Pet (Epic)",
+     "rarity": "EPIC",
+     "level": 100,
+     "stats": {
+      "tunnel:mining_fortune": 125,
+      "tunnel:mining_speed": 100,
+      "tunnel:gemstone_fortune": 100
+     },
+     "buy": [
+      {
+       "bin": "PET_SCATHA",
+       "rarity": "EPIC",
+       "level": 100
+      }
+     ]
+    },
+    {
+     "name": "Scatha Pet (Legendary)",
+     "rarity": "LEGENDARY",
+     "level": 100,
+     "stats": {
+      "tunnel:mining_fortune": 125,
+      "tunnel:mining_speed": 100,
+      "tunnel:gemstone_fortune": 100
+     },
+     "buy": [
+      {
+       "bin": "PET_SCATHA",
+       "rarity": "LEGENDARY",
+       "level": 100
+      }
+     ]
+    }
+   ],
+   "added": 3,
+   "source": "KOKITO",
+   "note": "+125 Mining Fortune, +100 Mining Speed at level 100 at every rarity. Gemstone Infusion: +75 Gemstone Fortune on drills at Rare, +100 at Epic and Legendary. Used while spawning, and in a Mineshaft with no Lapis corpses."
+  },
+  {
+   "id": "scatha_pet_item",
+   "name": "Pet Item on Scatha",
+   "group": "Pet Item",
+   "on": {
+    "pet": {
+     "type": "SCATHA"
+    },
+    "slot": "pet"
+   },
+   "tiers": [
+    {
+     "name": "Quick Claw on Scatha",
+     "stats": {
+      "tunnel:mining_fortune": 50,
+      "tunnel:mining_speed": 50
+     },
+     "buy": [
+      {
+       "item": "PET_ITEM_QUICK_CLAW"
+      }
+     ],
+     "held": "PET_ITEM_QUICK_CLAW"
+    },
+    {
+     "name": "Hephaestus Relic on Scatha",
+     "stats": {
+      "tunnel:mining_fortune": 62.5,
+      "tunnel:mining_speed": 50
+     },
+     "buy": [
+      {
+       "item": "HEPHAESTUS_RELIC"
+      }
+     ],
+     "held": "HEPHAESTUS_RELIC"
+    }
+   ],
+   "requires": [
+    "scatha_pet"
+   ],
+   "source": "WIKI",
+   "note": "Quick Claw -> Hephaestus Relic. Swapping a pet item gives the old one back, so the Quick Claw is sold (not lost) when you upgrade."
+  },
+  {
+   "id": "wisp",
+   "name": "Deployable",
+   "group": "Deployable",
+   "on": {
+    "item": true,
+    "slot": "deployable"
+   },
+   "tiers": [
+    {
+     "name": "Mithril Lantern",
+     "items": [
+      "MITHRIL_LANTERN"
+     ],
+     "stats": {
+      "mining_fortune": 10,
+      "mining_speed": 40
+     },
+     "buy": [
+      {
+       "bin": "MITHRIL_LANTERN"
+      }
+     ],
+     "forge": [
+      {
+       "item": "LANTERN"
+      },
+      {
+       "item": "REFINED_MITHRIL"
+      },
+      {
+       "item": "ENCHANTED_EMERALD",
+       "count": 16
+      }
+     ],
+     "hotm": 2
+    },
+    {
+     "name": "Titanium Lantern",
+     "items": [
+      "TITANIUM_LANTERN"
+     ],
+     "stats": {
+      "mining_fortune": 15,
+      "mining_speed": 60
+     },
+     "buy": [
+      {
+       "bin": "TITANIUM_LANTERN"
+      }
+     ],
+     "forge": [
+      {
+       "item": "MITHRIL_LANTERN"
+      },
+      {
+       "item": "REFINED_TITANIUM",
+       "count": 2
+      },
+      {
+       "item": "ENCHANTED_EMERALD_BLOCK"
+      }
+     ],
+     "hotm": 5
+    },
+    {
+     "name": "Glacite Lantern",
+     "items": [
+      "GLACITE_LANTERN"
+     ],
+     "stats": {
+      "mining_fortune": 20,
+      "mining_speed": 80,
+      "cold_resistance": 5
+     },
+     "buy": [
+      {
+       "bin": "GLACITE_LANTERN"
+      }
+     ],
+     "forge": [
+      {
+       "item": "TITANIUM_LANTERN"
+      },
+      {
+       "item": "GLACITE_AMALGAMATION",
+       "count": 4
+      },
+      {
+       "item": "ENCHANTED_EMERALD_BLOCK",
+       "count": 2
+      }
+     ],
+     "hotm": 8
+    },
+    {
+     "name": "Will-o'-wisp",
+     "items": [
+      "WILL_O_WISP"
+     ],
+     "stats": {
+      "mining_fortune": 25,
+      "mining_speed": 100,
+      "cold_resistance": 10,
+      "gemstone_spread": 2.5
+     },
+     "buy": [
+      {
+       "bin": "WILL_O_WISP"
+      }
+     ],
+     "forge": [
+      {
+       "item": "GLACITE_LANTERN"
+      },
+      {
+       "item": "CAGED_WISP"
+      },
+      {
+       "item": "PERFECT_PLATE"
+      },
+      {
+       "item": "EVERBURNING_FLAME"
+      },
+      {
+       "item": "ENCHANTED_EMERALD_BLOCK",
+       "count": 8
+      }
+     ],
+     "hotm": 10
+    }
+   ],
+   "source": "KOKITO",
+   "note": "Mithril Lantern -> Titanium Lantern -> Glacite Lantern -> Will-o'-wisp. Each one is forged from the one before it. Only one deployable buff applies."
+  },
+  {
+   "id": "relic_of_power",
+   "name": "Relic of Power",
+   "group": "Accessory",
+   "on": {
+    "item": true,
+    "slot": "accessory"
+   },
+   "tiers": [
+    {
+     "name": "Talisman of Power",
+     "items": [
+      "POWER_TALISMAN"
+     ],
+     "stats": {
+      "mining_speed": 10.0
+     },
+     "bare": {},
+     "with": "with a Perfect Amber",
+     "buy": [],
+     "forge": [
+      {
+       "item": "FLAWED_RUBY_GEM",
+       "count": 45
+      },
+      {
+       "item": "PERFECT_AMBER_GEM"
+      }
+     ],
+     "comes_with": {
+      "relic_amber": 4
+     }
+    },
+    {
+     "name": "Ring of Power",
+     "items": [
+      "POWER_RING"
+     ],
+     "stats": {
+      "mining_fortune": 7.0,
+      "mining_speed": 14.0
+     },
+     "bare": {},
+     "with": "with Perfect gems",
+     "buy": [],
+     "forge": [
+      {
+       "item": "FLAWED_RUBY_GEM",
+       "count": 45
+      },
+      {
+       "item": "FINE_RUBY_GEM",
+       "count": 7
+      },
+      {
+       "item": "GEMSTONE_MIXTURE"
+      },
+      {
+       "item": "PERFECT_JADE_GEM"
+      },
+      {
+       "item": "PERFECT_AMBER_GEM"
+      }
+     ],
+     "comes_with": {
+      "relic_jade": 4,
+      "relic_amber": 4
+     }
+    },
+    {
+     "name": "Artifact of Power",
+     "items": [
+      "POWER_ARTIFACT"
+     ],
+     "stats": {
+      "mining_fortune": 10.0,
+      "mining_speed": 20.0,
+      "pristine": 1.0
+     },
+     "bare": {},
+     "with": "with Perfect gems",
+     "buy": [],
+     "forge": [
+      {
+       "item": "FLAWED_RUBY_GEM",
+       "count": 45
+      },
+      {
+       "item": "FINE_RUBY_GEM",
+       "count": 7
+      },
+      {
+       "item": "GEMSTONE_MIXTURE",
+       "count": 33
+      },
+      {
+       "item": "PERFECT_JADE_GEM"
+      },
+      {
+       "item": "PERFECT_AMBER_GEM"
+      },
+      {
+       "item": "PERFECT_TOPAZ_GEM"
+      }
+     ],
+     "comes_with": {
+      "relic_jade": 4,
+      "relic_amber": 4,
+      "relic_topaz": 4
+     }
+    },
+    {
+     "name": "Relic of Power",
+     "items": [
+      "POWER_RELIC"
+     ],
+     "stats": {
+      "mining_fortune": 15.0,
+      "mining_speed": 30.0,
+      "pristine": 1.0
+     },
+     "bare": {},
+     "with": "with Perfect gems",
+     "buy": [],
+     "forge": [
+      {
+       "item": "FLAWED_RUBY_GEM",
+       "count": 45
+      },
+      {
+       "item": "FINE_RUBY_GEM",
+       "count": 7
+      },
+      {
+       "item": "GEMSTONE_MIXTURE",
+       "count": 33
+      },
+      {
+       "item": "PERFECT_PLATE"
+      },
+      {
+       "item": "GLACITE_AMALGAMATION",
+       "count": 32
+      },
+      {
+       "item": "PERFECT_JADE_GEM"
+      },
+      {
+       "item": "PERFECT_AMBER_GEM"
+      },
+      {
+       "item": "PERFECT_TOPAZ_GEM"
+      }
+     ],
+     "comes_with": {
+      "relic_jade": 4,
+      "relic_amber": 4,
+      "relic_topaz": 4
+     },
+     "hotm": 10
+    }
+   ],
+   "source": "KOKITO",
+   "note": "Its stats come from the gems in it (half their normal stats).",
+   "added": 3,
+   "added_in": 3
+  },
+  {
+   "id": "relic_jade",
+   "name": "Jade Slot",
+   "group": "Power Accessory",
+   "on": {
+    "items": [
+     "POWER_RING",
+     "POWER_ARTIFACT",
+     "POWER_RELIC"
+    ],
+    "gem": {
+     "slot": "JADE_0"
+    },
+    "slot": "accessory",
+    "rarity": {
+     "POWER_RING": 1,
+     "POWER_ARTIFACT": 2,
+     "POWER_RELIC": 3
+    }
+   },
+   "tiers": [
+    {
+     "name": "Rough Jade",
+     "quality": "ROUGH",
+     "by_rarity": [
+      {
+       "mining_fortune": 1.0
+      },
+      {
+       "mining_fortune": 2.0
+      },
+      {
+       "mining_fortune": 3.0
+      },
+      {
+       "mining_fortune": 4.0
+      },
+      {
+       "mining_fortune": 5.0
+      },
+      {
+       "mining_fortune": 6.0
+      }
+     ],
+     "buy": [
+      {
+       "bazaar": "ROUGH_JADE_GEM"
+      }
+     ],
+     "stats": {
+      "mining_fortune": 4.0
+     }
+    },
+    {
+     "name": "Flawed Jade",
+     "quality": "FLAWED",
+     "by_rarity": [
+      {
+       "mining_fortune": 1.5
+      },
+      {
+       "mining_fortune": 2.5
+      },
+      {
+       "mining_fortune": 3.5
+      },
+      {
+       "mining_fortune": 5.0
+      },
+      {
+       "mining_fortune": 7.0
+      },
+      {
+       "mining_fortune": 9.0
+      }
+     ],
+     "buy": [
+      {
+       "bazaar": "FLAWED_JADE_GEM"
+      }
+     ],
+     "stats": {
+      "mining_fortune": 5.0
+     }
+    },
+    {
+     "name": "Fine Jade",
+     "quality": "FINE",
+     "by_rarity": [
+      {
+       "mining_fortune": 2.5
+      },
+      {
+       "mining_fortune": 3.5
+      },
+      {
+       "mining_fortune": 5.0
+      },
+      {
+       "mining_fortune": 7.5
+      },
+      {
+       "mining_fortune": 10.0
+      },
+      {
+       "mining_fortune": 12.5
+      }
+     ],
+     "buy": [
+      {
+       "bazaar": "FINE_JADE_GEM"
+      }
+     ],
+     "stats": {
+      "mining_fortune": 7.5
+     }
+    },
+    {
+     "name": "Flawless Jade",
+     "quality": "FLAWLESS",
+     "by_rarity": [
+      {
+       "mining_fortune": 3.5
+      },
+      {
+       "mining_fortune": 5.0
+      },
+      {
+       "mining_fortune": 7.5
+      },
+      {
+       "mining_fortune": 10.0
+      },
+      {
+       "mining_fortune": 13.5
+      },
+      {
+       "mining_fortune": 17.5
+      }
+     ],
+     "buy": [
+      {
+       "bazaar": "FLAWLESS_JADE_GEM"
+      }
+     ],
+     "stats": {
+      "mining_fortune": 10.0
+     }
+    },
+    {
+     "name": "Perfect Jade",
+     "quality": "PERFECT",
+     "by_rarity": [
+      {
+       "mining_fortune": 5.0
+      },
+      {
+       "mining_fortune": 7.0
+      },
+      {
+       "mining_fortune": 10.0
+      },
+      {
+       "mining_fortune": 15.0
+      },
+      {
+       "mining_fortune": 20.0
+      },
+      {
+       "mining_fortune": 25.0
+      }
+     ],
+     "buy": [
+      {
+       "bazaar": "PERFECT_JADE_GEM"
+      }
+     ],
+     "stats": {
+      "mining_fortune": 15.0
+     }
+    }
+   ],
+   "source": "KOKITO"
+  },
+  {
+   "id": "relic_amber",
+   "name": "Amber Slot",
+   "group": "Power Accessory",
+   "on": {
+    "items": [
+     "POWER_TALISMAN",
+     "POWER_RING",
+     "POWER_ARTIFACT",
+     "POWER_RELIC"
+    ],
+    "gem": {
+     "slot": "AMBER_0"
+    },
+    "slot": "accessory",
+    "rarity": {
+     "POWER_TALISMAN": 0,
+     "POWER_RING": 1,
+     "POWER_ARTIFACT": 2,
+     "POWER_RELIC": 3
+    }
+   },
+   "tiers": [
+    {
+     "name": "Rough Amber",
+     "quality": "ROUGH",
+     "by_rarity": [
+      {
+       "mining_speed": 2.0
+      },
+      {
+       "mining_speed": 4.0
+      },
+      {
+       "mining_speed": 6.0
+      },
+      {
+       "mining_speed": 8.0
+      },
+      {
+       "mining_speed": 10.0
+      },
+      {
+       "mining_speed": 12.0
+      }
+     ],
+     "buy": [
+      {
+       "bazaar": "ROUGH_AMBER_GEM"
+      }
+     ],
+     "stats": {
+      "mining_speed": 8.0
+     }
+    },
+    {
+     "name": "Flawed Amber",
+     "quality": "FLAWED",
+     "by_rarity": [
+      {
+       "mining_speed": 3.0
+      },
+      {
+       "mining_speed": 5.0
+      },
+      {
+       "mining_speed": 7.0
+      },
+      {
+       "mining_speed": 9.0
+      },
+      {
+       "mining_speed": 12.0
+      },
+      {
+       "mining_speed": 15.0
+      }
+     ],
+     "buy": [
+      {
+       "bazaar": "FLAWED_AMBER_GEM"
+      }
+     ],
+     "stats": {
+      "mining_speed": 9.0
+     }
+    },
+    {
+     "name": "Fine Amber",
+     "quality": "FINE",
+     "by_rarity": [
+      {
+       "mining_speed": 5.0
+      },
+      {
+       "mining_speed": 7.0
+      },
+      {
+       "mining_speed": 10.0
+      },
+      {
+       "mining_speed": 14.0
+      },
+      {
+       "mining_speed": 18.0
+      },
+      {
+       "mining_speed": 22.5
+      }
+     ],
+     "buy": [
+      {
+       "bazaar": "FINE_AMBER_GEM"
+      }
+     ],
+     "stats": {
+      "mining_speed": 14.0
+     }
+    },
+    {
+     "name": "Flawless Amber",
+     "quality": "FLAWLESS",
+     "by_rarity": [
+      {
+       "mining_speed": 7.0
+      },
+      {
+       "mining_speed": 10.0
+      },
+      {
+       "mining_speed": 15.0
+      },
+      {
+       "mining_speed": 22.0
+      },
+      {
+       "mining_speed": 29.0
+      },
+      {
+       "mining_speed": 37.5
+      }
+     ],
+     "buy": [
+      {
+       "bazaar": "FLAWLESS_AMBER_GEM"
+      }
+     ],
+     "stats": {
+      "mining_speed": 22.0
+     }
+    },
+    {
+     "name": "Perfect Amber",
+     "quality": "PERFECT",
+     "by_rarity": [
+      {
+       "mining_speed": 10.0
+      },
+      {
+       "mining_speed": 14.0
+      },
+      {
+       "mining_speed": 20.0
+      },
+      {
+       "mining_speed": 30.0
+      },
+      {
+       "mining_speed": 40.0
+      },
+      {
+       "mining_speed": 50.0
+      }
+     ],
+     "buy": [
+      {
+       "bazaar": "PERFECT_AMBER_GEM"
+      }
+     ],
+     "stats": {
+      "mining_speed": 30.0
+     }
+    }
+   ],
+   "source": "KOKITO"
+  },
+  {
+   "id": "relic_recomb",
+   "name": "Recombobulator",
+   "group": "Power Accessory",
+   "on": {
+    "items": [
+     "POWER_TALISMAN",
+     "POWER_RING",
+     "POWER_ARTIFACT",
+     "POWER_RELIC"
+    ],
+    "level": "rarity_upgrades",
+    "slot": "accessory"
+   },
+   "tiers": [
+    {
+     "name": "Recombobulator",
+     "stats": {},
+     "buy": [
+      {
+       "item": "RECOMBOBULATOR_3000"
+      }
+     ]
+    }
+   ],
+   "boosts": [
+    "relic_jade",
+    "relic_amber"
+   ],
+   "source": "KOKITO"
+  },
+  {
+   "id": "glossy_mineral_talisman",
+   "name": "Glossy Mineral Talisman",
+   "group": "Accessory",
+   "on": {
+    "item": true,
+    "slot": "accessory"
+   },
+   "tiers": [
+    {
+     "name": "Mineral Talisman",
+     "items": [
+      "MINERAL_TALISMAN"
+     ],
+     "stats": {
+      "mining_fortune": 3
+     },
+     "buy": [
+      {
+       "bin": "MINERAL_TALISMAN"
+      }
+     ]
+    },
+    {
+     "name": "Glossy Mineral Talisman",
+     "items": [
+      "GLOSSY_MINERAL_TALISMAN"
+     ],
+     "stats": {
+      "mining_fortune": 6
+     },
+     "buy": [
+      {
+       "bin": "GLOSSY_MINERAL_TALISMAN"
+      }
+     ]
+    }
+   ],
+   "source": "KOKITO",
+   "note": "Mineral Talisman (+3 Mining Fortune, Kokito's screenshot, November 2026) -> Glossy Mineral Talisman (+6). Only the best one counts; someone with the Mineral one is shown the Glossy one for the difference."
+  },
+  {
+   "id": "haste_artifact",
+   "name": "Haste Artifact",
+   "group": "Accessory",
+   "on": {
+    "item": true,
+    "slot": "accessory"
+   },
+   "tiers": [
+    {
+     "name": "Haste Ring",
+     "items": [
+      "HASTE_RING"
+     ],
+     "stats": {
+      "mining_speed": 10
+     },
+     "buy": [
+      {
+       "bin": "HASTE_RING"
+      }
+     ]
+    },
+    {
+     "name": "Haste Artifact",
+     "items": [
+      "HASTE_ARTIFACT"
+     ],
+     "stats": {
+      "mining_speed": 25
+     },
+     "buy": [
+      {
+       "item": "HASTE_ARTIFACT"
+      }
+     ]
+    }
+   ],
+   "added": 1,
+   "source": "KOKITO"
+  },
+  {
+   "id": "titanium_relic",
+   "name": "Titanium Relic",
+   "group": "Accessory",
+   "on": {
+    "item": true,
+    "slot": "accessory"
+   },
+   "tiers": [
+    {
+     "name": "Titanium Talisman",
+     "items": [
+      "TITANIUM_TALISMAN"
+     ],
+     "stats": {
+      "mining_speed": 15
+     },
+     "buy": [
+      {
+       "bin": "TITANIUM_TALISMAN"
+      }
+     ],
+     "hotm": 2
+    },
+    {
+     "name": "Titanium Ring",
+     "items": [
+      "TITANIUM_RING"
+     ],
+     "stats": {
+      "mining_speed": 30
+     },
+     "buy": [
+      {
+       "bin": "TITANIUM_RING"
+      }
+     ],
+     "hotm": 3
+    },
+    {
+     "name": "Titanium Artifact",
+     "items": [
+      "TITANIUM_ARTIFACT"
+     ],
+     "stats": {
+      "mining_speed": 45
+     },
+     "buy": [
+      {
+       "bin": "TITANIUM_ARTIFACT"
+      }
+     ],
+     "hotm": 4
+    },
+    {
+     "name": "Titanium Relic",
+     "items": [
+      "TITANIUM_RELIC"
+     ],
+     "stats": {
+      "mining_speed": 60
+     },
+     "buy": [
+      {
+       "item": "TITANIUM_RELIC"
+      }
+     ],
+     "hotm": 5
+    }
+   ],
+   "added": 3,
+   "source": "KOKITO"
+  },
+  {
+   "id": "magic_8_ball",
+   "name": "Magic 8 Ball",
+   "group": "Accessory",
+   "on": {
+    "item": true,
+    "slot": "accessory"
+   },
+   "tiers": [
+    {
+     "name": "Magic 8 Ball",
+     "items": [
+      "MAGIC_8_BALL"
+     ],
+     "stats": {
+      "mining_fortune": 5
+     },
+     "buy": [
+      {
+       "bin": "MAGIC_8_BALL"
+      }
+     ]
+    }
+   ],
+   "source": "KOKITO",
+   "note": "+25 Mining Fortune in the 1 season out of 5 it rolls that bonus. 5 = the average.",
+   "assumed": "An average: +25 Mining Fortune in 1 season out of 5"
+  },
+  {
+   "id": "frozen_skin",
+   "name": "Frozen Skin",
+   "group": "Ice Essence Shop",
+   "on": {
+    "typed": "level",
+    "path": "player_data.perks.frozen_skin"
+   },
+   "tiers": [
+    {
+     "level": 1,
+     "name": "Frozen Skin I",
+     "stats": {
+      "cold_resistance": 1
+     },
+     "buy": [
+      {
+       "bazaar": "ESSENCE_ICE",
+       "count": 1000
+      }
+     ]
+    },
+    {
+     "level": 2,
+     "name": "Frozen Skin II",
+     "stats": {
+      "cold_resistance": 2
+     },
+     "buy": [
+      {
+       "bazaar": "ESSENCE_ICE",
+       "count": 1500
+      }
+     ]
+    },
+    {
+     "level": 3,
+     "name": "Frozen Skin III",
+     "stats": {
+      "cold_resistance": 3
+     },
+     "buy": [
+      {
+       "bazaar": "ESSENCE_ICE",
+       "count": 2000
+      }
+     ]
+    },
+    {
+     "level": 4,
+     "name": "Frozen Skin IV",
+     "stats": {
+      "cold_resistance": 4
+     },
+     "buy": [
+      {
+       "bazaar": "ESSENCE_ICE",
+       "count": 3000
+      }
+     ]
+    },
+    {
+     "level": 5,
+     "name": "Frozen Skin V",
+     "stats": {
+      "cold_resistance": 5
+     },
+     "buy": [
+      {
+       "bazaar": "ESSENCE_ICE",
+       "count": 5000
+      }
+     ]
+    }
+   ],
+   "steps": true,
+   "source": "KOKITO",
+   "note": "Ice Essence shop (Frozen Alex): +1 Cold Resistance per level."
+  },
+  {
+   "id": "attr_rotten_pickaxe",
+   "name": "Rotten Pickaxe",
+   "group": "Attribute",
+   "on": {
+    "typed": "level",
+    "path": "attributes.stacks.rotten_pickaxe"
+   },
+   "tiers": [
+    {
+     "level": 1,
+     "name": "Rotten Pickaxe I",
+     "stats": {
+      "mining_speed": 3
+     },
+     "buy": [
+      {
+       "bazaar": "SHARD_MINER_ZOMBIE"
+      }
+     ]
+    },
+    {
+     "level": 2,
+     "name": "Rotten Pickaxe II",
+     "stats": {
+      "mining_speed": 6
+     },
+     "buy": [
+      {
+       "bazaar": "SHARD_MINER_ZOMBIE",
+       "count": 3
+      }
+     ]
+    },
+    {
+     "level": 3,
+     "name": "Rotten Pickaxe III",
+     "stats": {
+      "mining_speed": 9
+     },
+     "buy": [
+      {
+       "bazaar": "SHARD_MINER_ZOMBIE",
+       "count": 5
+      }
+     ]
+    },
+    {
+     "level": 4,
+     "name": "Rotten Pickaxe IV",
+     "stats": {
+      "mining_speed": 12
+     },
+     "buy": [
+      {
+       "bazaar": "SHARD_MINER_ZOMBIE",
+       "count": 6
+      }
+     ]
+    },
+    {
+     "level": 5,
+     "name": "Rotten Pickaxe V",
+     "stats": {
+      "mining_speed": 15
+     },
+     "buy": [
+      {
+       "bazaar": "SHARD_MINER_ZOMBIE",
+       "count": 7
+      }
+     ]
+    },
+    {
+     "level": 6,
+     "name": "Rotten Pickaxe VI",
+     "stats": {
+      "mining_speed": 18
+     },
+     "buy": [
+      {
+       "bazaar": "SHARD_MINER_ZOMBIE",
+       "count": 8
+      }
+     ]
+    },
+    {
+     "level": 7,
+     "name": "Rotten Pickaxe VII",
+     "stats": {
+      "mining_speed": 21
+     },
+     "buy": [
+      {
+       "bazaar": "SHARD_MINER_ZOMBIE",
+       "count": 10
+      }
+     ]
+    },
+    {
+     "level": 8,
+     "name": "Rotten Pickaxe VIII",
+     "stats": {
+      "mining_speed": 24
+     },
+     "buy": [
+      {
+       "bazaar": "SHARD_MINER_ZOMBIE",
+       "count": 14
+      }
+     ]
+    },
+    {
+     "level": 9,
+     "name": "Rotten Pickaxe IX",
+     "stats": {
+      "mining_speed": 27
+     },
+     "buy": [
+      {
+       "bazaar": "SHARD_MINER_ZOMBIE",
+       "count": 18
+      }
+     ]
+    },
+    {
+     "level": 10,
+     "name": "Rotten Pickaxe X",
+     "stats": {
+      "mining_speed": 30
+     },
+     "buy": [
+      {
+       "bazaar": "SHARD_MINER_ZOMBIE",
+       "count": 24
+      }
+     ]
+    }
+   ],
+   "steps": true,
+   "source": "KOKITO"
+  },
+  {
+   "id": "attr_ultimate_dna",
+   "name": "Ultimate DNA",
+   "group": "Attribute",
+   "on": {
+    "typed": "level",
+    "path": "attributes.stacks.ultimate_dna"
+   },
+   "tiers": [
+    {
+     "level": 1,
+     "name": "Ultimate DNA I",
+     "stats": {
+      "mining_fortune": 1
+     },
+     "buy": [
+      {
+       "bazaar": "SHARD_GALAXY_FISH"
+      }
+     ]
+    },
+    {
+     "level": 2,
+     "name": "Ultimate DNA II",
+     "stats": {
+      "mining_fortune": 2
+     },
+     "buy": [
+      {
+       "bazaar": "SHARD_GALAXY_FISH"
+      }
+     ]
+    },
+    {
+     "level": 3,
+     "name": "Ultimate DNA III",
+     "stats": {
+      "mining_fortune": 3
+     },
+     "buy": [
+      {
+       "bazaar": "SHARD_GALAXY_FISH"
+      }
+     ]
+    },
+    {
+     "level": 4,
+     "name": "Ultimate DNA IV",
+     "stats": {
+      "mining_fortune": 4
+     },
+     "buy": [
+      {
+       "bazaar": "SHARD_GALAXY_FISH",
+       "count": 2
+      }
+     ]
+    },
+    {
+     "level": 5,
+     "name": "Ultimate DNA V",
+     "stats": {
+      "mining_fortune": 5
+     },
+     "buy": [
+      {
+       "bazaar": "SHARD_GALAXY_FISH",
+       "count": 2
+      }
+     ]
+    },
+    {
+     "level": 6,
+     "name": "Ultimate DNA VI",
+     "stats": {
+      "mining_fortune": 6
+     },
+     "buy": [
+      {
+       "bazaar": "SHARD_GALAXY_FISH",
+       "count": 2
+      }
+     ]
+    },
+    {
+     "level": 7,
+     "name": "Ultimate DNA VII",
+     "stats": {
+      "mining_fortune": 7
+     },
+     "buy": [
+      {
+       "bazaar": "SHARD_GALAXY_FISH",
+       "count": 3
+      }
+     ]
+    },
+    {
+     "level": 8,
+     "name": "Ultimate DNA VIII",
+     "stats": {
+      "mining_fortune": 8
+     },
+     "buy": [
+      {
+       "bazaar": "SHARD_GALAXY_FISH",
+       "count": 3
+      }
+     ]
+    },
+    {
+     "level": 9,
+     "name": "Ultimate DNA IX",
+     "stats": {
+      "mining_fortune": 9
+     },
+     "buy": [
+      {
+       "bazaar": "SHARD_GALAXY_FISH",
+       "count": 4
+      }
+     ]
+    },
+    {
+     "level": 10,
+     "name": "Ultimate DNA X",
+     "stats": {
+      "mining_fortune": 10
+     },
+     "buy": [
+      {
+       "bazaar": "SHARD_GALAXY_FISH",
+       "count": 5
+      }
+     ]
+    }
+   ],
+   "steps": true,
+   "source": "KOKITO",
+   "note": "Galaxy Fish shards (Legendary): +1 Mining Fortune per level, +10 at X (24 shards). API name confirmed: tgirlcarti and JewishRabi both have \"ultimate_dna\": 24 in attributes.stacks."
+  },
+  {
+   "id": "attr_fortunate_miner",
+   "name": "Fortunate Miner",
+   "group": "Attribute",
+   "on": {
+    "typed": "level",
+    "path": "attributes.stacks.fortunate_miner"
+   },
+   "tiers": [
+    {
+     "level": 1,
+     "name": "Fortunate Miner I",
+     "stats": {
+      "mining_fortune": 2.5
+     },
+     "buy": [
+      {
+       "bazaar": "SHARD_FLITTER"
+      }
+     ]
+    },
+    {
+     "level": 2,
+     "name": "Fortunate Miner II",
+     "stats": {
+      "mining_fortune": 5.0
+     },
+     "buy": [
+      {
+       "bazaar": "SHARD_FLITTER",
+       "count": 3
+      }
+     ]
+    },
+    {
+     "level": 3,
+     "name": "Fortunate Miner III",
+     "stats": {
+      "mining_fortune": 7.5
+     },
+     "buy": [
+      {
+       "bazaar": "SHARD_FLITTER",
+       "count": 5
+      }
+     ]
+    },
+    {
+     "level": 4,
+     "name": "Fortunate Miner IV",
+     "stats": {
+      "mining_fortune": 10.0
+     },
+     "buy": [
+      {
+       "bazaar": "SHARD_FLITTER",
+       "count": 6
+      }
+     ]
+    },
+    {
+     "level": 5,
+     "name": "Fortunate Miner V",
+     "stats": {
+      "mining_fortune": 12.5
+     },
+     "buy": [
+      {
+       "bazaar": "SHARD_FLITTER",
+       "count": 7
+      }
+     ]
+    },
+    {
+     "level": 6,
+     "name": "Fortunate Miner VI",
+     "stats": {
+      "mining_fortune": 15.0
+     },
+     "buy": [
+      {
+       "bazaar": "SHARD_FLITTER",
+       "count": 8
+      }
+     ]
+    },
+    {
+     "level": 7,
+     "name": "Fortunate Miner VII",
+     "stats": {
+      "mining_fortune": 17.5
+     },
+     "buy": [
+      {
+       "bazaar": "SHARD_FLITTER",
+       "count": 10
+      }
+     ]
+    },
+    {
+     "level": 8,
+     "name": "Fortunate Miner VIII",
+     "stats": {
+      "mining_fortune": 20.0
+     },
+     "buy": [
+      {
+       "bazaar": "SHARD_FLITTER",
+       "count": 14
+      }
+     ]
+    },
+    {
+     "level": 9,
+     "name": "Fortunate Miner IX",
+     "stats": {
+      "mining_fortune": 22.5
+     },
+     "buy": [
+      {
+       "bazaar": "SHARD_FLITTER",
+       "count": 18
+      }
+     ]
+    },
+    {
+     "level": 10,
+     "name": "Fortunate Miner X",
+     "stats": {
+      "mining_fortune": 25.0
+     },
+     "buy": [
+      {
+       "bazaar": "SHARD_FLITTER",
+       "count": 24
+      }
+     ]
+    }
+   ],
+   "steps": true,
+   "source": "KOKITO"
+  },
+  {
+   "id": "attr_pickaxe_cooldown",
+   "name": "Pickaxe Cooldown",
+   "group": "Attribute",
+   "on": {
+    "typed": "level",
+    "path": "attributes.stacks.pickaxe_cooldown"
+   },
+   "tiers": [
+    {
+     "level": 1,
+     "name": "Pickaxe Cooldown I",
+     "stats": {
+      "cooldown_reduction": 1
+     },
+     "buy": [
+      {
+       "bazaar": "SHARD_ABYSSAL_MINER"
+      }
+     ]
+    },
+    {
+     "level": 2,
+     "name": "Pickaxe Cooldown II",
+     "stats": {
+      "cooldown_reduction": 2
+     },
+     "buy": [
+      {
+       "bazaar": "SHARD_ABYSSAL_MINER"
+      }
+     ]
+    },
+    {
+     "level": 3,
+     "name": "Pickaxe Cooldown III",
+     "stats": {
+      "cooldown_reduction": 3
+     },
+     "buy": [
+      {
+       "bazaar": "SHARD_ABYSSAL_MINER",
+       "count": 2
+      }
+     ]
+    },
+    {
+     "level": 4,
+     "name": "Pickaxe Cooldown IV",
+     "stats": {
+      "cooldown_reduction": 4
+     },
+     "buy": [
+      {
+       "bazaar": "SHARD_ABYSSAL_MINER",
+       "count": 2
+      }
+     ]
+    },
+    {
+     "level": 5,
+     "name": "Pickaxe Cooldown V",
+     "stats": {
+      "cooldown_reduction": 5
+     },
+     "buy": [
+      {
+       "bazaar": "SHARD_ABYSSAL_MINER",
+       "count": 3
+      }
+     ]
+    },
+    {
+     "level": 6,
+     "name": "Pickaxe Cooldown VI",
+     "stats": {
+      "cooldown_reduction": 6
+     },
+     "buy": [
+      {
+       "bazaar": "SHARD_ABYSSAL_MINER",
+       "count": 3
+      }
+     ]
+    },
+    {
+     "level": 7,
+     "name": "Pickaxe Cooldown VII",
+     "stats": {
+      "cooldown_reduction": 7
+     },
+     "buy": [
+      {
+       "bazaar": "SHARD_ABYSSAL_MINER",
+       "count": 4
+      }
+     ]
+    },
+    {
+     "level": 8,
+     "name": "Pickaxe Cooldown VIII",
+     "stats": {
+      "cooldown_reduction": 8
+     },
+     "buy": [
+      {
+       "bazaar": "SHARD_ABYSSAL_MINER",
+       "count": 4
+      }
+     ]
+    },
+    {
+     "level": 9,
+     "name": "Pickaxe Cooldown IX",
+     "stats": {
+      "cooldown_reduction": 9
+     },
+     "buy": [
+      {
+       "bazaar": "SHARD_ABYSSAL_MINER",
+       "count": 5
+      }
+     ]
+    },
+    {
+     "level": 10,
+     "name": "Pickaxe Cooldown X",
+     "stats": {
+      "cooldown_reduction": 10
+     },
+     "buy": [
+      {
+       "bazaar": "SHARD_ABYSSAL_MINER",
+       "count": 7
+      }
+     ]
+    }
+   ],
+   "steps": true,
+   "source": "WIKI"
+  },
+  {
+   "id": "buff_century_cake",
+   "name": "Century Cake of Hype",
+   "group": "Furniture",
+   "on": {
+    "item": true,
+    "slot": "island"
+   },
+   "tiers": [
+    {
+     "name": "Century Cake of Hype",
+     "items": [
+      "EPOCH_CAKE_CYAN"
+     ],
+     "stats": {
+      "mining_fortune": 5
+     },
+     "buy": [
+      {
+       "item": "EPOCH_CAKE_CYAN"
+      }
+     ]
+    }
+   ],
+   "source": "WIKI",
+   "note": "+5 Mining Fortune for 48 h, eat it again to reset (WIKI, Century_Cakes). Placed on your island, never used up."
+  },
+  {
+   "id": "divan_helmet_topaz",
+   "name": "Topaz Slot",
+   "group": "Divan's Helmet",
+   "on": {
+    "items": [
+     "DIVAN_HELMET"
+    ],
+    "gem": {
+     "slot": "TOPAZ_0"
+    },
+    "slot": "helmet"
+   },
+   "tiers": [
+    {
+     "name": "Rough Topaz",
+     "quality": "ROUGH",
+     "stats": {
+      "pristine": 0.4
+     },
+     "buy": [
+      {
+       "bazaar": "ROUGH_TOPAZ_GEM"
+      }
+     ]
+    },
+    {
+     "name": "Flawed Topaz",
+     "quality": "FLAWED",
+     "stats": {
+      "pristine": 0.8
+     },
+     "buy": [
+      {
+       "bazaar": "FLAWED_TOPAZ_GEM"
+      }
+     ]
+    },
+    {
+     "name": "Fine Topaz",
+     "quality": "FINE",
+     "stats": {
+      "pristine": 1.2
+     },
+     "buy": [
+      {
+       "bazaar": "FINE_TOPAZ_GEM"
+      }
+     ]
+    },
+    {
+     "name": "Flawless Topaz",
+     "quality": "FLAWLESS",
+     "stats": {
+      "pristine": 1.6
+     },
+     "buy": [
+      {
+       "bazaar": "FLAWLESS_TOPAZ_GEM"
+      }
+     ]
+    },
+    {
+     "name": "Perfect Topaz",
+     "quality": "PERFECT",
+     "stats": {
+      "pristine": 2
+     },
+     "buy": [
+      {
+       "bazaar": "PERFECT_TOPAZ_GEM"
+      }
+     ]
+    }
+   ],
+   "unlock": [
+    {
+     "item": "GEMSTONE_CHAMBER"
+    }
+   ],
+   "source": "KOKITO"
+  },
+  {
+   "id": "divan_chestplate_topaz",
+   "name": "Topaz Slot",
+   "group": "Divan's Chestplate",
+   "on": {
+    "items": [
+     "DIVAN_CHESTPLATE"
+    ],
+    "gem": {
+     "slot": "TOPAZ_0"
+    },
+    "slot": "chestplate"
+   },
+   "tiers": [
+    {
+     "name": "Rough Topaz",
+     "quality": "ROUGH",
+     "stats": {
+      "pristine": 0.4
+     },
+     "buy": [
+      {
+       "bazaar": "ROUGH_TOPAZ_GEM"
+      }
+     ]
+    },
+    {
+     "name": "Flawed Topaz",
+     "quality": "FLAWED",
+     "stats": {
+      "pristine": 0.8
+     },
+     "buy": [
+      {
+       "bazaar": "FLAWED_TOPAZ_GEM"
+      }
+     ]
+    },
+    {
+     "name": "Fine Topaz",
+     "quality": "FINE",
+     "stats": {
+      "pristine": 1.2
+     },
+     "buy": [
+      {
+       "bazaar": "FINE_TOPAZ_GEM"
+      }
+     ]
+    },
+    {
+     "name": "Flawless Topaz",
+     "quality": "FLAWLESS",
+     "stats": {
+      "pristine": 1.6
+     },
+     "buy": [
+      {
+       "bazaar": "FLAWLESS_TOPAZ_GEM"
+      }
+     ]
+    },
+    {
+     "name": "Perfect Topaz",
+     "quality": "PERFECT",
+     "stats": {
+      "pristine": 2
+     },
+     "buy": [
+      {
+       "bazaar": "PERFECT_TOPAZ_GEM"
+      }
+     ]
+    }
+   ],
+   "unlock": [
+    {
+     "item": "GEMSTONE_CHAMBER"
+    }
+   ],
+   "source": "KOKITO"
+  },
+  {
+   "id": "divan_leggings_topaz",
+   "name": "Topaz Slot",
+   "group": "Divan's Leggings",
+   "on": {
+    "items": [
+     "DIVAN_LEGGINGS"
+    ],
+    "gem": {
+     "slot": "TOPAZ_0"
+    },
+    "slot": "leggings"
+   },
+   "tiers": [
+    {
+     "name": "Rough Topaz",
+     "quality": "ROUGH",
+     "stats": {
+      "pristine": 0.4
+     },
+     "buy": [
+      {
+       "bazaar": "ROUGH_TOPAZ_GEM"
+      }
+     ]
+    },
+    {
+     "name": "Flawed Topaz",
+     "quality": "FLAWED",
+     "stats": {
+      "pristine": 0.8
+     },
+     "buy": [
+      {
+       "bazaar": "FLAWED_TOPAZ_GEM"
+      }
+     ]
+    },
+    {
+     "name": "Fine Topaz",
+     "quality": "FINE",
+     "stats": {
+      "pristine": 1.2
+     },
+     "buy": [
+      {
+       "bazaar": "FINE_TOPAZ_GEM"
+      }
+     ]
+    },
+    {
+     "name": "Flawless Topaz",
+     "quality": "FLAWLESS",
+     "stats": {
+      "pristine": 1.6
+     },
+     "buy": [
+      {
+       "bazaar": "FLAWLESS_TOPAZ_GEM"
+      }
+     ]
+    },
+    {
+     "name": "Perfect Topaz",
+     "quality": "PERFECT",
+     "stats": {
+      "pristine": 2
+     },
+     "buy": [
+      {
+       "bazaar": "PERFECT_TOPAZ_GEM"
+      }
+     ]
+    }
+   ],
+   "unlock": [
+    {
+     "item": "GEMSTONE_CHAMBER"
+    }
+   ],
+   "source": "KOKITO"
+  },
+  {
+   "id": "divan_boots_topaz",
+   "name": "Topaz Slot",
+   "group": "Divan's Boots",
+   "on": {
+    "items": [
+     "DIVAN_BOOTS"
+    ],
+    "gem": {
+     "slot": "TOPAZ_0"
+    },
+    "slot": "boots"
+   },
+   "tiers": [
+    {
+     "name": "Rough Topaz",
+     "quality": "ROUGH",
+     "stats": {
+      "pristine": 0.4
+     },
+     "buy": [
+      {
+       "bazaar": "ROUGH_TOPAZ_GEM"
+      }
+     ]
+    },
+    {
+     "name": "Flawed Topaz",
+     "quality": "FLAWED",
+     "stats": {
+      "pristine": 0.8
+     },
+     "buy": [
+      {
+       "bazaar": "FLAWED_TOPAZ_GEM"
+      }
+     ]
+    },
+    {
+     "name": "Fine Topaz",
+     "quality": "FINE",
+     "stats": {
+      "pristine": 1.2
+     },
+     "buy": [
+      {
+       "bazaar": "FINE_TOPAZ_GEM"
+      }
+     ]
+    },
+    {
+     "name": "Flawless Topaz",
+     "quality": "FLAWLESS",
+     "stats": {
+      "pristine": 1.6
+     },
+     "buy": [
+      {
+       "bazaar": "FLAWLESS_TOPAZ_GEM"
+      }
+     ]
+    },
+    {
+     "name": "Perfect Topaz",
+     "quality": "PERFECT",
+     "stats": {
+      "pristine": 2
+     },
+     "buy": [
+      {
+       "bazaar": "PERFECT_TOPAZ_GEM"
+      }
+     ]
+    }
+   ],
+   "unlock": [
+    {
+     "item": "GEMSTONE_CHAMBER"
+    }
+   ],
+   "source": "KOKITO"
+  },
+  {
+   "id": "relic_topaz",
+   "name": "Topaz Slot",
+   "group": "Power Accessory",
+   "on": {
+    "items": [
+     "POWER_ARTIFACT",
+     "POWER_RELIC"
+    ],
+    "gem": {
+     "slot": "TOPAZ_0"
+    },
+    "slot": "accessory",
+    "rarity": {
+     "POWER_ARTIFACT": 2,
+     "POWER_RELIC": 3
+    }
+   },
+   "tiers": [
+    {
+     "name": "Rough Topaz",
+     "quality": "ROUGH",
+     "buy": [
+      {
+       "bazaar": "ROUGH_TOPAZ_GEM"
+      }
+     ],
+     "by_rarity": [
+      {
+       "pristine": 0.2
+      },
+      {
+       "pristine": 0.2
+      },
+      {
+       "pristine": 0.2
+      },
+      {
+       "pristine": 0.2
+      },
+      {
+       "pristine": 0.2
+      },
+      {
+       "pristine": 0.2
+      }
+     ],
+     "stats": {
+      "pristine": 0.2
+     }
+    },
+    {
+     "name": "Flawed Topaz",
+     "quality": "FLAWED",
+     "buy": [
+      {
+       "bazaar": "FLAWED_TOPAZ_GEM"
+      }
+     ],
+     "by_rarity": [
+      {
+       "pristine": 0.4
+      },
+      {
+       "pristine": 0.4
+      },
+      {
+       "pristine": 0.4
+      },
+      {
+       "pristine": 0.4
+      },
+      {
+       "pristine": 0.4
+      },
+      {
+       "pristine": 0.4
+      }
+     ],
+     "stats": {
+      "pristine": 0.4
+     }
+    },
+    {
+     "name": "Fine Topaz",
+     "quality": "FINE",
+     "buy": [
+      {
+       "bazaar": "FINE_TOPAZ_GEM"
+      }
+     ],
+     "by_rarity": [
+      {
+       "pristine": 0.6
+      },
+      {
+       "pristine": 0.6
+      },
+      {
+       "pristine": 0.6
+      },
+      {
+       "pristine": 0.6
+      },
+      {
+       "pristine": 0.6
+      },
+      {
+       "pristine": 0.6
+      }
+     ],
+     "stats": {
+      "pristine": 0.6
+     }
+    },
+    {
+     "name": "Flawless Topaz",
+     "quality": "FLAWLESS",
+     "buy": [
+      {
+       "bazaar": "FLAWLESS_TOPAZ_GEM"
+      }
+     ],
+     "by_rarity": [
+      {
+       "pristine": 0.8
+      },
+      {
+       "pristine": 0.8
+      },
+      {
+       "pristine": 0.8
+      },
+      {
+       "pristine": 0.8
+      },
+      {
+       "pristine": 0.8
+      },
+      {
+       "pristine": 0.8
+      }
+     ],
+     "stats": {
+      "pristine": 0.8
+     }
+    },
+    {
+     "name": "Perfect Topaz",
+     "quality": "PERFECT",
+     "buy": [
+      {
+       "bazaar": "PERFECT_TOPAZ_GEM"
+      }
+     ],
+     "by_rarity": [
+      {
+       "pristine": 1.0
+      },
+      {
+       "pristine": 1.0
+      },
+      {
+       "pristine": 1.0
+      },
+      {
+       "pristine": 1.0
+      },
+      {
+       "pristine": 1.0
+      },
+      {
+       "pristine": 1.0
+      }
+     ],
+     "stats": {
+      "pristine": 1.0
+     }
+    }
+   ],
+   "source": "KOKITO",
+   "note": "Accessories get half: Perfect Topaz = 1 Pristine."
+  },
+  {
+   "id": "attr_deep_technique",
+   "name": "Deep Technique",
+   "group": "Attribute",
+   "on": {
+    "typed": "level",
+    "path": "attributes.stacks.deep_technique"
+   },
+   "tiers": [
+    {
+     "level": 1,
+     "name": "Deep Technique I",
+     "stats": {
+      "pristine": 0.01
+     },
+     "buy": [
+      {
+       "bazaar": "SHARD_BAL"
+      }
+     ]
+    },
+    {
+     "level": 2,
+     "name": "Deep Technique II",
+     "stats": {
+      "pristine": 0.02
+     },
+     "buy": [
+      {
+       "bazaar": "SHARD_BAL"
+      }
+     ]
+    },
+    {
+     "level": 3,
+     "name": "Deep Technique III",
+     "stats": {
+      "pristine": 0.03
+     },
+     "buy": [
+      {
+       "bazaar": "SHARD_BAL",
+       "count": 2
+      }
+     ]
+    },
+    {
+     "level": 4,
+     "name": "Deep Technique IV",
+     "stats": {
+      "pristine": 0.04
+     },
+     "buy": [
+      {
+       "bazaar": "SHARD_BAL",
+       "count": 2
+      }
+     ]
+    },
+    {
+     "level": 5,
+     "name": "Deep Technique V",
+     "stats": {
+      "pristine": 0.05
+     },
+     "buy": [
+      {
+       "bazaar": "SHARD_BAL",
+       "count": 3
+      }
+     ]
+    },
+    {
+     "level": 6,
+     "name": "Deep Technique VI",
+     "stats": {
+      "pristine": 0.06
+     },
+     "buy": [
+      {
+       "bazaar": "SHARD_BAL",
+       "count": 3
+      }
+     ]
+    },
+    {
+     "level": 7,
+     "name": "Deep Technique VII",
+     "stats": {
+      "pristine": 0.07
+     },
+     "buy": [
+      {
+       "bazaar": "SHARD_BAL",
+       "count": 4
+      }
+     ]
+    },
+    {
+     "level": 8,
+     "name": "Deep Technique VIII",
+     "stats": {
+      "pristine": 0.08
+     },
+     "buy": [
+      {
+       "bazaar": "SHARD_BAL",
+       "count": 4
+      }
+     ]
+    },
+    {
+     "level": 9,
+     "name": "Deep Technique IX",
+     "stats": {
+      "pristine": 0.09
+     },
+     "buy": [
+      {
+       "bazaar": "SHARD_BAL",
+       "count": 5
+      }
+     ]
+    },
+    {
+     "level": 10,
+     "name": "Deep Technique X",
+     "stats": {
+      "pristine": 0.1
+     },
+     "buy": [
+      {
+       "bazaar": "SHARD_BAL",
+       "count": 7
+      }
+     ]
+    }
+   ],
+   "steps": true,
+   "source": "KOKITO",
+   "note": "Bal shards (Epic, E15): each block has a +1% chance per level to give 1 extra Pristine, so +0.01 Pristine per level, +0.1 at X."
+  },
+  {
+   "id": "helmet_ice_cold",
+   "name": "Ice Cold",
+   "group": "Divan's Helmet",
+   "on": {
+    "items": [
+     "DIVAN_HELMET"
+    ],
+    "level": "enchantments.ice_cold",
+    "slot": "helmet"
+   },
+   "tiers": [
+    {
+     "level": 1,
+     "name": "Ice Cold I",
+     "stats": {
+      "cold_resistance": 1
+     },
+     "buy": [
+      {
+       "bazaar": "ENCHANTMENT_ICE_COLD_1"
+      }
+     ]
+    },
+    {
+     "level": 2,
+     "name": "Ice Cold II",
+     "stats": {
+      "cold_resistance": 2
+     },
+     "buy": [
+      {
+       "bazaar": "ENCHANTMENT_ICE_COLD_2"
+      }
+     ]
+    },
+    {
+     "level": 3,
+     "name": "Ice Cold III",
+     "stats": {
+      "cold_resistance": 3
+     },
+     "buy": [
+      {
+       "bazaar": "ENCHANTMENT_ICE_COLD_3"
+      }
+     ]
+    },
+    {
+     "level": 4,
+     "name": "Ice Cold IV",
+     "stats": {
+      "cold_resistance": 4
+     },
+     "buy": [
+      {
+       "bazaar": "ENCHANTMENT_ICE_COLD_4"
+      }
+     ]
+    },
+    {
+     "level": 5,
+     "name": "Ice Cold V",
+     "stats": {
+      "cold_resistance": 5
+     },
+     "buy": [
+      {
+       "bazaar": "ENCHANTMENT_ICE_COLD_5"
+      }
+     ]
+    }
+   ],
+   "source": "KOKITO",
+   "note": "Ice Cold on Divan's armor: +1 Cold Resistance per level."
+  },
+  {
+   "id": "chestplate_ice_cold",
+   "name": "Ice Cold",
+   "group": "Divan's Chestplate",
+   "on": {
+    "items": [
+     "DIVAN_CHESTPLATE"
+    ],
+    "level": "enchantments.ice_cold",
+    "slot": "chestplate"
+   },
+   "tiers": [
+    {
+     "level": 1,
+     "name": "Ice Cold I",
+     "stats": {
+      "cold_resistance": 1
+     },
+     "buy": [
+      {
+       "bazaar": "ENCHANTMENT_ICE_COLD_1"
+      }
+     ]
+    },
+    {
+     "level": 2,
+     "name": "Ice Cold II",
+     "stats": {
+      "cold_resistance": 2
+     },
+     "buy": [
+      {
+       "bazaar": "ENCHANTMENT_ICE_COLD_2"
+      }
+     ]
+    },
+    {
+     "level": 3,
+     "name": "Ice Cold III",
+     "stats": {
+      "cold_resistance": 3
+     },
+     "buy": [
+      {
+       "bazaar": "ENCHANTMENT_ICE_COLD_3"
+      }
+     ]
+    },
+    {
+     "level": 4,
+     "name": "Ice Cold IV",
+     "stats": {
+      "cold_resistance": 4
+     },
+     "buy": [
+      {
+       "bazaar": "ENCHANTMENT_ICE_COLD_4"
+      }
+     ]
+    },
+    {
+     "level": 5,
+     "name": "Ice Cold V",
+     "stats": {
+      "cold_resistance": 5
+     },
+     "buy": [
+      {
+       "bazaar": "ENCHANTMENT_ICE_COLD_5"
+      }
+     ]
+    }
+   ],
+   "source": "KOKITO",
+   "note": "Ice Cold on Divan's armor: +1 Cold Resistance per level."
+  },
+  {
+   "id": "leggings_ice_cold",
+   "name": "Ice Cold",
+   "group": "Divan's Leggings",
+   "on": {
+    "items": [
+     "DIVAN_LEGGINGS"
+    ],
+    "level": "enchantments.ice_cold",
+    "slot": "leggings"
+   },
+   "tiers": [
+    {
+     "level": 1,
+     "name": "Ice Cold I",
+     "stats": {
+      "cold_resistance": 1
+     },
+     "buy": [
+      {
+       "bazaar": "ENCHANTMENT_ICE_COLD_1"
+      }
+     ]
+    },
+    {
+     "level": 2,
+     "name": "Ice Cold II",
+     "stats": {
+      "cold_resistance": 2
+     },
+     "buy": [
+      {
+       "bazaar": "ENCHANTMENT_ICE_COLD_2"
+      }
+     ]
+    },
+    {
+     "level": 3,
+     "name": "Ice Cold III",
+     "stats": {
+      "cold_resistance": 3
+     },
+     "buy": [
+      {
+       "bazaar": "ENCHANTMENT_ICE_COLD_3"
+      }
+     ]
+    },
+    {
+     "level": 4,
+     "name": "Ice Cold IV",
+     "stats": {
+      "cold_resistance": 4
+     },
+     "buy": [
+      {
+       "bazaar": "ENCHANTMENT_ICE_COLD_4"
+      }
+     ]
+    },
+    {
+     "level": 5,
+     "name": "Ice Cold V",
+     "stats": {
+      "cold_resistance": 5
+     },
+     "buy": [
+      {
+       "bazaar": "ENCHANTMENT_ICE_COLD_5"
+      }
+     ]
+    }
+   ],
+   "source": "KOKITO",
+   "note": "Ice Cold on Divan's armor: +1 Cold Resistance per level."
+  },
+  {
+   "id": "boots_ice_cold",
+   "name": "Ice Cold",
+   "group": "Divan's Boots",
+   "on": {
+    "items": [
+     "DIVAN_BOOTS"
+    ],
+    "level": "enchantments.ice_cold",
+    "slot": "boots"
+   },
+   "tiers": [
+    {
+     "level": 1,
+     "name": "Ice Cold I",
+     "stats": {
+      "cold_resistance": 1
+     },
+     "buy": [
+      {
+       "bazaar": "ENCHANTMENT_ICE_COLD_1"
+      }
+     ]
+    },
+    {
+     "level": 2,
+     "name": "Ice Cold II",
+     "stats": {
+      "cold_resistance": 2
+     },
+     "buy": [
+      {
+       "bazaar": "ENCHANTMENT_ICE_COLD_2"
+      }
+     ]
+    },
+    {
+     "level": 3,
+     "name": "Ice Cold III",
+     "stats": {
+      "cold_resistance": 3
+     },
+     "buy": [
+      {
+       "bazaar": "ENCHANTMENT_ICE_COLD_3"
+      }
+     ]
+    },
+    {
+     "level": 4,
+     "name": "Ice Cold IV",
+     "stats": {
+      "cold_resistance": 4
+     },
+     "buy": [
+      {
+       "bazaar": "ENCHANTMENT_ICE_COLD_4"
+      }
+     ]
+    },
+    {
+     "level": 5,
+     "name": "Ice Cold V",
+     "stats": {
+      "cold_resistance": 5
+     },
+     "buy": [
+      {
+       "bazaar": "ENCHANTMENT_ICE_COLD_5"
+      }
+     ]
+    }
+   ],
+   "source": "KOKITO",
+   "note": "Ice Cold on Divan's armor: +1 Cold Resistance per level."
+  },
+  {
+   "id": "reaper_pepper",
+   "name": "Reaper Pepper",
+   "group": "Consumable",
+   "on": {
+    "typed": "level",
+    "path": "player_data.reaper_peppers_eaten"
+   },
+   "tiers": [
+    {
+     "level": 1,
+     "name": "Reaper Pepper I",
+     "stats": {
+      "cold_resistance": 1
+     },
+     "buy": [
+      {
+       "bazaar": "REAPER_PEPPER"
+      }
+     ]
+    },
+    {
+     "level": 2,
+     "name": "Reaper Pepper II",
+     "stats": {
+      "cold_resistance": 2
+     },
+     "buy": [
+      {
+       "bazaar": "REAPER_PEPPER"
+      }
+     ]
+    },
+    {
+     "level": 3,
+     "name": "Reaper Pepper III",
+     "stats": {
+      "cold_resistance": 3
+     },
+     "buy": [
+      {
+       "bazaar": "REAPER_PEPPER"
+      }
+     ]
+    },
+    {
+     "level": 4,
+     "name": "Reaper Pepper IV",
+     "stats": {
+      "cold_resistance": 4
+     },
+     "buy": [
+      {
+       "bazaar": "REAPER_PEPPER"
+      }
+     ]
+    },
+    {
+     "level": 5,
+     "name": "Reaper Pepper V",
+     "stats": {
+      "cold_resistance": 5
+     },
+     "buy": [
+      {
+       "bazaar": "REAPER_PEPPER"
+      }
+     ]
+    }
+   ],
+   "steps": true,
+   "source": "KOKITO",
+   "note": "+1 Cold Resistance each, 5 max."
+  },
+  {
+   "id": "attr_cold_resistance",
+   "name": "Cold Resistance (Wumpa shard)",
+   "group": "Attribute",
+   "on": {
+    "typed": "level",
+    "path": "attributes.stacks.cold_resistance"
+   },
+   "tiers": [
+    {
+     "level": 1,
+     "name": "Cold Resistance (Wumpa shard) I",
+     "stats": {
+      "cold_resistance": 0.5
+     },
+     "buy": [
+      {
+       "bazaar": "SHARD_WUMPA"
+      }
+     ]
+    },
+    {
+     "level": 2,
+     "name": "Cold Resistance (Wumpa shard) II",
+     "stats": {
+      "cold_resistance": 1.0
+     },
+     "buy": [
+      {
+       "bazaar": "SHARD_WUMPA"
+      }
+     ]
+    },
+    {
+     "level": 3,
+     "name": "Cold Resistance (Wumpa shard) III",
+     "stats": {
+      "cold_resistance": 1.5
+     },
+     "buy": [
+      {
+       "bazaar": "SHARD_WUMPA"
+      }
+     ]
+    },
+    {
+     "level": 4,
+     "name": "Cold Resistance (Wumpa shard) IV",
+     "stats": {
+      "cold_resistance": 2.0
+     },
+     "buy": [
+      {
+       "bazaar": "SHARD_WUMPA",
+       "count": 2
+      }
+     ]
+    },
+    {
+     "level": 5,
+     "name": "Cold Resistance (Wumpa shard) V",
+     "stats": {
+      "cold_resistance": 2.5
+     },
+     "buy": [
+      {
+       "bazaar": "SHARD_WUMPA",
+       "count": 2
+      }
+     ]
+    },
+    {
+     "level": 6,
+     "name": "Cold Resistance (Wumpa shard) VI",
+     "stats": {
+      "cold_resistance": 3.0
+     },
+     "buy": [
+      {
+       "bazaar": "SHARD_WUMPA",
+       "count": 2
+      }
+     ]
+    },
+    {
+     "level": 7,
+     "name": "Cold Resistance (Wumpa shard) VII",
+     "stats": {
+      "cold_resistance": 3.5
+     },
+     "buy": [
+      {
+       "bazaar": "SHARD_WUMPA",
+       "count": 3
+      }
+     ]
+    },
+    {
+     "level": 8,
+     "name": "Cold Resistance (Wumpa shard) VIII",
+     "stats": {
+      "cold_resistance": 4.0
+     },
+     "buy": [
+      {
+       "bazaar": "SHARD_WUMPA",
+       "count": 3
+      }
+     ]
+    },
+    {
+     "level": 9,
+     "name": "Cold Resistance (Wumpa shard) IX",
+     "stats": {
+      "cold_resistance": 4.5
+     },
+     "buy": [
+      {
+       "bazaar": "SHARD_WUMPA",
+       "count": 4
+      }
+     ]
+    },
+    {
+     "level": 10,
+     "name": "Cold Resistance (Wumpa shard) X",
+     "stats": {
+      "cold_resistance": 5.0
+     },
+     "buy": [
+      {
+       "bazaar": "SHARD_WUMPA",
+       "count": 5
+      }
+     ]
+    }
+   ],
+   "steps": true,
+   "source": "KOKITO"
+  },
+  {
+   "id": "organ_donor",
+   "name": "Organ Donor",
+   "group": "Accessory",
+   "on": {
+    "item": true,
+    "slot": "accessory"
+   },
+   "tiers": [
+    {
+     "name": "Organ Donor Talisman",
+     "items": [
+      "ORGAN_DONOR_TALISMAN"
+     ],
+     "stats": {
+      "cold_resistance": 0.5
+     },
+     "buy": []
+    },
+    {
+     "name": "Organ Donor Ring",
+     "items": [
+      "ORGAN_DONOR_RING"
+     ],
+     "stats": {
+      "cold_resistance": 1
+     },
+     "buy": []
+    },
+    {
+     "name": "Organ Donor Artifact",
+     "items": [
+      "ORGAN_DONOR_ARTIFACT"
+     ],
+     "stats": {
+      "cold_resistance": 1.5
+     },
+     "buy": []
+    }
+   ],
+   "source": "KOKITO",
+   "note": "Talisman (+0.5) at Corpse Milestone I, Ring (+1) at IV, Artifact (+1.5) at VII. Soulbound, so it can't be bought."
+  },
+  {
+   "id": "fried_frozen_chicken",
+   "name": "Fried Frozen Chicken",
+   "group": "Accessory",
+   "on": {
+    "item": true,
+    "slot": "accessory"
+   },
+   "tiers": [
+    {
+     "name": "Fried Frozen Chicken",
+     "items": [
+      "FRIED_FROZEN_CHICKEN"
+     ],
+     "stats": {
+      "cold_resistance": 1
+     },
+     "buy": []
+    }
+   ],
+   "source": "KOKITO",
+   "note": "+1 Cold Resistance. Crafted: Frozen Chicken + 128 Enchanted Blaze Powder + 128 Enchanted Glacite + 256 Fried Feathers. Soulbound, and so is the Frozen Chicken, so it can't be bought."
+  },
+  {
+   "id": "buff_corpse_cake",
+   "name": "Corpse-Flavored Century Cake",
+   "group": "Furniture",
+   "on": {
+    "item": true,
+    "slot": "island"
+   },
+   "tiers": [
+    {
+     "name": "Corpse-Flavored Century Cake",
+     "items": [
+      "EPOCH_CAKE_SILVER"
+     ],
+     "stats": {
+      "cold_resistance": 1
+     },
+     "buy": [
+      {
+       "item": "EPOCH_CAKE_SILVER"
+      }
+     ]
+    }
+   ],
+   "source": "WIKI",
+   "note": "+1 Cold Resistance for 48 h, eat it again to reset (WIKI, Century_Cakes). Placed on your island, never used up."
+  },
+  {
+   "id": "jungle_amulet",
+   "name": "Jungle Amulet",
+   "group": "Accessory",
+   "on": {
+    "item": true,
+    "slot": "accessory"
+   },
+   "tiers": [
+    {
+     "name": "Jungle Amulet",
+     "items": [
+      "JUNGLE_AMULET"
+     ],
+     "stats": {
+      "gemstone_fortune": 10
+     },
+     "buy": [
+      {
+       "item": "JUNGLE_AMULET"
+      }
+     ]
+    }
+   ],
+   "source": "KOKITO"
+  },
+  {
+   "id": "gemstone_grahams",
+   "name": "Dwarven O's Gemstone Grahams",
+   "group": "Consumable",
+   "on": {
+    "typed": "level"
+   },
+   "tiers": [
+    {
+     "level": 1,
+     "name": "Dwarven O's Gemstone Grahams I",
+     "stats": {
+      "gemstone_fortune": 2
+     },
+     "buy": [
+      {
+       "bazaar": "DWARVEN_OS_GEMSTONE_GRAHAMS"
+      }
+     ]
+    },
+    {
+     "level": 2,
+     "name": "Dwarven O's Gemstone Grahams II",
+     "stats": {
+      "gemstone_fortune": 4
+     },
+     "buy": [
+      {
+       "bazaar": "DWARVEN_OS_GEMSTONE_GRAHAMS"
+      }
+     ]
+    },
+    {
+     "level": 3,
+     "name": "Dwarven O's Gemstone Grahams III",
+     "stats": {
+      "gemstone_fortune": 6
+     },
+     "buy": [
+      {
+       "bazaar": "DWARVEN_OS_GEMSTONE_GRAHAMS"
+      }
+     ]
+    },
+    {
+     "level": 4,
+     "name": "Dwarven O's Gemstone Grahams IV",
+     "stats": {
+      "gemstone_fortune": 8
+     },
+     "buy": [
+      {
+       "bazaar": "DWARVEN_OS_GEMSTONE_GRAHAMS"
+      }
+     ]
+    },
+    {
+     "level": 5,
+     "name": "Dwarven O's Gemstone Grahams V",
+     "stats": {
+      "gemstone_fortune": 10
+     },
+     "buy": [
+      {
+       "bazaar": "DWARVEN_OS_GEMSTONE_GRAHAMS"
+      }
+     ]
+    }
+   ],
+   "steps": true,
+   "source": "KOKITO",
+   "note": "Eaten ones aren't in any inventory, so the bot can't tell how many you've had."
+  },
+  {
+   "id": "rhinestone_infusion",
+   "name": "Rhinestone Infusion",
+   "group": "Diamond Essence Shop",
+   "on": {
+    "typed": "level",
+    "path": "player_data.perks.rhinestone_infusion"
+   },
+   "tiers": [
+    {
+     "level": 1,
+     "name": "Rhinestone Infusion I",
+     "stats": {
+      "gemstone_fortune": 2
+     },
+     "buy": [
+      {
+       "bazaar": "ESSENCE_DIAMOND",
+       "count": 100
+      }
+     ]
+    },
+    {
+     "level": 2,
+     "name": "Rhinestone Infusion II",
+     "stats": {
+      "gemstone_fortune": 4
+     },
+     "buy": [
+      {
+       "bazaar": "ESSENCE_DIAMOND",
+       "count": 200
+      }
+     ]
+    },
+    {
+     "level": 3,
+     "name": "Rhinestone Infusion III",
+     "stats": {
+      "gemstone_fortune": 6
+     },
+     "buy": [
+      {
+       "bazaar": "ESSENCE_DIAMOND",
+       "count": 300
+      }
+     ]
+    },
+    {
+     "level": 4,
+     "name": "Rhinestone Infusion IV",
+     "stats": {
+      "gemstone_fortune": 8
+     },
+     "buy": [
+      {
+       "bazaar": "ESSENCE_DIAMOND",
+       "count": 400
+      }
+     ]
+    },
+    {
+     "level": 5,
+     "name": "Rhinestone Infusion V",
+     "stats": {
+      "gemstone_fortune": 10
+     },
+     "buy": [
+      {
+       "bazaar": "ESSENCE_DIAMOND",
+       "count": 500
+      }
+     ]
+    },
+    {
+     "level": 6,
+     "name": "Rhinestone Infusion VI",
+     "stats": {
+      "gemstone_fortune": 12
+     },
+     "buy": [
+      {
+       "bazaar": "ESSENCE_DIAMOND",
+       "count": 600
+      }
+     ]
+    },
+    {
+     "level": 7,
+     "name": "Rhinestone Infusion VII",
+     "stats": {
+      "gemstone_fortune": 14
+     },
+     "buy": [
+      {
+       "bazaar": "ESSENCE_DIAMOND",
+       "count": 700
+      }
+     ]
+    },
+    {
+     "level": 8,
+     "name": "Rhinestone Infusion VIII",
+     "stats": {
+      "gemstone_fortune": 16
+     },
+     "buy": [
+      {
+       "bazaar": "ESSENCE_DIAMOND",
+       "count": 800
+      }
+     ]
+    },
+    {
+     "level": 9,
+     "name": "Rhinestone Infusion IX",
+     "stats": {
+      "gemstone_fortune": 18
+     },
+     "buy": [
+      {
+       "bazaar": "ESSENCE_DIAMOND",
+       "count": 900
+      }
+     ]
+    },
+    {
+     "level": 10,
+     "name": "Rhinestone Infusion X",
+     "stats": {
+      "gemstone_fortune": 20
+     },
+     "buy": [
+      {
+       "bazaar": "ESSENCE_DIAMOND",
+       "count": 1000
+      }
+     ]
+    }
+   ],
+   "steps": true,
+   "source": "KOKITO",
+   "note": "Gemma's shop in the Crystal Nucleus: +2 Gemstone Fortune per level (on Mining Islands)."
+  },
+  {
+   "id": "attr_devouring_spread",
+   "name": "Devouring Spread (Gemzie shard)",
+   "group": "Attribute",
+   "on": {
+    "typed": "level",
+    "path": "attributes.stacks.devouring_spread"
+   },
+   "tiers": [
+    {
+     "level": 1,
+     "name": "Devouring Spread (Gemzie shard) I",
+     "stats": {
+      "gemstone_spread": 0.25
+     },
+     "buy": [
+      {
+       "bazaar": "SHARD_GEMZIE"
+      }
+     ]
+    },
+    {
+     "level": 2,
+     "name": "Devouring Spread (Gemzie shard) II",
+     "stats": {
+      "gemstone_spread": 0.5
+     },
+     "buy": [
+      {
+       "bazaar": "SHARD_GEMZIE"
+      }
+     ]
+    },
+    {
+     "level": 3,
+     "name": "Devouring Spread (Gemzie shard) III",
+     "stats": {
+      "gemstone_spread": 0.75
+     },
+     "buy": [
+      {
+       "bazaar": "SHARD_GEMZIE",
+       "count": 2
+      }
+     ]
+    },
+    {
+     "level": 4,
+     "name": "Devouring Spread (Gemzie shard) IV",
+     "stats": {
+      "gemstone_spread": 1.0
+     },
+     "buy": [
+      {
+       "bazaar": "SHARD_GEMZIE",
+       "count": 2
+      }
+     ]
+    },
+    {
+     "level": 5,
+     "name": "Devouring Spread (Gemzie shard) V",
+     "stats": {
+      "gemstone_spread": 1.25
+     },
+     "buy": [
+      {
+       "bazaar": "SHARD_GEMZIE",
+       "count": 3
+      }
+     ]
+    },
+    {
+     "level": 6,
+     "name": "Devouring Spread (Gemzie shard) VI",
+     "stats": {
+      "gemstone_spread": 1.5
+     },
+     "buy": [
+      {
+       "bazaar": "SHARD_GEMZIE",
+       "count": 3
+      }
+     ]
+    },
+    {
+     "level": 7,
+     "name": "Devouring Spread (Gemzie shard) VII",
+     "stats": {
+      "gemstone_spread": 1.75
+     },
+     "buy": [
+      {
+       "bazaar": "SHARD_GEMZIE",
+       "count": 4
+      }
+     ]
+    },
+    {
+     "level": 8,
+     "name": "Devouring Spread (Gemzie shard) VIII",
+     "stats": {
+      "gemstone_spread": 2.0
+     },
+     "buy": [
+      {
+       "bazaar": "SHARD_GEMZIE",
+       "count": 4
+      }
+     ]
+    },
+    {
+     "level": 9,
+     "name": "Devouring Spread (Gemzie shard) IX",
+     "stats": {
+      "gemstone_spread": 2.25
+     },
+     "buy": [
+      {
+       "bazaar": "SHARD_GEMZIE",
+       "count": 5
+      }
+     ]
+    },
+    {
+     "level": 10,
+     "name": "Devouring Spread (Gemzie shard) X",
+     "stats": {
+      "gemstone_spread": 2.5
+     },
+     "buy": [
+      {
+       "bazaar": "SHARD_GEMZIE",
+       "count": 7
+      }
+     ]
+    }
+   ],
+   "steps": true,
+   "source": "KOKITO"
+  },
+  {
+   "id": "eager_miner",
+   "name": "Eager Miner",
+   "group": "Gold Essence Shop",
+   "on": {
+    "typed": "level",
+    "path": "player_data.perks.eager_miner"
+   },
+   "tiers": [
+    {
+     "level": 1,
+     "name": "Eager Miner I",
+     "stats": {
+      "mining_speed": 10
+     },
+     "buy": [
+      {
+       "bazaar": "ESSENCE_GOLD",
+       "count": 100
+      }
+     ]
+    },
+    {
+     "level": 2,
+     "name": "Eager Miner II",
+     "stats": {
+      "mining_speed": 20
+     },
+     "buy": [
+      {
+       "bazaar": "ESSENCE_GOLD",
+       "count": 200
+      }
+     ]
+    },
+    {
+     "level": 3,
+     "name": "Eager Miner III",
+     "stats": {
+      "mining_speed": 30
+     },
+     "buy": [
+      {
+       "bazaar": "ESSENCE_GOLD",
+       "count": 300
+      }
+     ]
+    },
+    {
+     "level": 4,
+     "name": "Eager Miner IV",
+     "stats": {
+      "mining_speed": 40
+     },
+     "buy": [
+      {
+       "bazaar": "ESSENCE_GOLD",
+       "count": 400
+      }
+     ]
+    },
+    {
+     "level": 5,
+     "name": "Eager Miner V",
+     "stats": {
+      "mining_speed": 50
+     },
+     "buy": [
+      {
+       "bazaar": "ESSENCE_GOLD",
+       "count": 500
+      }
+     ]
+    },
+    {
+     "level": 6,
+     "name": "Eager Miner VI",
+     "stats": {
+      "mining_speed": 60
+     },
+     "buy": [
+      {
+       "bazaar": "ESSENCE_GOLD",
+       "count": 600
+      }
+     ]
+    },
+    {
+     "level": 7,
+     "name": "Eager Miner VII",
+     "stats": {
+      "mining_speed": 70
+     },
+     "buy": [
+      {
+       "bazaar": "ESSENCE_GOLD",
+       "count": 700
+      }
+     ]
+    },
+    {
+     "level": 8,
+     "name": "Eager Miner VIII",
+     "stats": {
+      "mining_speed": 80
+     },
+     "buy": [
+      {
+       "bazaar": "ESSENCE_GOLD",
+       "count": 800
+      }
+     ]
+    },
+    {
+     "level": 9,
+     "name": "Eager Miner IX",
+     "stats": {
+      "mining_speed": 90
+     },
+     "buy": [
+      {
+       "bazaar": "ESSENCE_GOLD",
+       "count": 900
+      }
+     ]
+    },
+    {
+     "level": 10,
+     "name": "Eager Miner X",
+     "stats": {
+      "mining_speed": 100
+     },
+     "buy": [
+      {
+       "bazaar": "ESSENCE_GOLD",
+       "count": 1000
+      }
+     ]
+    }
+   ],
+   "steps": true,
+   "source": "KOKITO"
+  },
+  {
+   "id": "drill_blue_cheese",
+   "name": "Blue Cheese Goblin Omelette",
+   "group": "Drill",
+   "on": {
+    "items": [
+     "DIVAN_DRILL",
+     "TITANIUM_DRILL_4",
+     "TITANIUM_DRILL_3",
+     "TITANIUM_DRILL_2",
+     "TITANIUM_DRILL_1"
+    ],
+    "value": "drill_part_upgrade_module",
+    "slot": "drill"
+   },
+   "tiers": [
+    {
+     "name": "Blue Cheese Goblin Omelette",
+     "is": "goblin_omelette_blue_cheese",
+     "stats": {
+      "mining_speed": 65,
+      "mining_fortune": 5,
+      "gemstone_fortune": 4,
+      "pristine": 0.1,
+      "cold_resistance": 0.4,
+      "msb_level": 1,
+      "shaft:gemstone_spread": 0.1,
+      "shaft:mining_fortune": 4,
+      "shaft:mining_speed": 4,
+      "tunnel:shaft_chance": 0.75,
+      "tunnel:extra_corpse_chance": 0.5
+     },
+     "buy": [
+      {
+       "item": "GOBLIN_OMELETTE_BLUE_CHEESE"
+      }
+     ],
+     "forge": [
+      {
+       "item": "GOBLIN_OMELETTE"
+      },
+      {
+       "item": "GOBLIN_EGG_BLUE",
+       "count": 96
+      },
+      {
+       "item": "FLAWLESS_SAPPHIRE_GEM"
+      }
+     ],
+     "hotm": 5
+    }
+   ],
+   "replaces": [
+    {
+     "name": "Sunny Side Goblin Omelette",
+     "is": "goblin_omelette_sunny_side",
+     "stats": {
+      "mining_fortune": 50
+     }
+    }
+   ],
+   "source": "KOKITO",
+   "note": "In the drill's upgrade module slot. +1 level on every Heart of the Mountain perk (see _readme), and +1 pickaxe ability level: Pickobulus every 40s instead of 50s, Mining Speed Boost +300% for 20s instead of +250% for 15s. With a 2nd drill (Glacial) the Blue Cheese goes on that one and the main (Lustrous) drill gets a Sunny Side (drill_sunny_lustrous), so a Sunny Side here counts as what they have (\"replaces\")."
+  },
+  {
+   "id": "drill_sunny_lustrous",
+   "name": "Sunny Side Goblin Omelette (on your Lustrous Drill)",
+   "group": "Drill",
+   "on": {
+    "items": [
+     "DIVAN_DRILL",
+     "TITANIUM_DRILL_4",
+     "TITANIUM_DRILL_3",
+     "TITANIUM_DRILL_2",
+     "TITANIUM_DRILL_1"
+    ],
+    "value": "drill_part_upgrade_module",
+    "slot": "drill"
+   },
+   "tiers": [
+    {
+     "name": "Sunny Side Goblin Omelette",
+     "is": "goblin_omelette_sunny_side",
+     "stats": {
+      "mining_fortune": 50
+     },
+     "buy": [
+      {
+       "item": "GOBLIN_OMELETTE_SUNNY_SIDE"
+      }
+     ],
+     "forge": [
+      {
+       "item": "GOBLIN_OMELETTE"
+      },
+      {
+       "item": "GOBLIN_EGG_YELLOW",
+       "count": 96
+      },
+      {
+       "item": "FLAWLESS_TOPAZ_GEM"
+      }
+     ],
+     "hotm": 5
+    }
+   ],
+   "replaces": [
+    {
+     "name": "Blue Cheese Goblin Omelette",
+     "is": "goblin_omelette_blue_cheese",
+     "stats": {
+      "mining_speed": 65,
+      "mining_fortune": 5,
+      "gemstone_fortune": 4,
+      "pristine": 0.1,
+      "cold_resistance": 0.4,
+      "msb_level": 1,
+      "shaft:gemstone_spread": 0.1,
+      "shaft:mining_fortune": 4,
+      "shaft:mining_speed": 4,
+      "tunnel:shaft_chance": 0.75,
+      "tunnel:extra_corpse_chance": 0.5
+     }
+    }
+   ],
+   "assumes": [
+    "glacial_drill"
+   ],
+   "swap": true,
+   "requires": [
+    "glacial_drill"
+   ],
+   "source": "KOKITO",
+   "note": "Kokito (November 2026, from c134n): with 2 drills, the Blue Cheese goes on the Glacial one (cast Mining Speed Boost with it: +300%, 20s) and the Lustrous one gets a Sunny Side (+50 Mining Fortune) for when the boost is down, and during it too if +250% (the boost drops to level 2 in a drill without Blue Cheese) still gets you to 4 ticks; Lustrous until about 44 Cold, then Glacial. \"replaces\": their Blue Cheese on this drill counts as what they have, so the line is only listed when the swap is worth it. \"assumes\": valued as if they had the Glacial drill (with the Blue Cheese), listed after it. Not for someone whose only drill is Glacial (the 2nd drill line gets the Sunny Side then)."
+  },
+  {
+   "id": "drill_lapidary",
+   "name": "Lapidary",
+   "group": "Drill",
+   "on": {
+    "items": [
+     "DIVAN_DRILL",
+     "TITANIUM_DRILL_4",
+     "TITANIUM_DRILL_3",
+     "TITANIUM_DRILL_2",
+     "TITANIUM_DRILL_1"
+    ],
+    "level": "enchantments.lapidary",
+    "slot": "drill"
+   },
+   "tiers": [
+    {
+     "level": 1,
+     "name": "Lapidary I",
+     "stats": {
+      "gemstone_fortune": 10,
+      "gem_speed": 20
+     },
+     "buy": [
+      {
+       "bazaar": "ENCHANTMENT_LAPIDARY_1"
+      }
+     ]
+    },
+    {
+     "level": 2,
+     "name": "Lapidary II",
+     "stats": {
+      "gemstone_fortune": 20,
+      "gem_speed": 40
+     },
+     "buy": [
+      {
+       "bazaar": "ENCHANTMENT_LAPIDARY_2"
+      }
+     ]
+    },
+    {
+     "level": 3,
+     "name": "Lapidary III",
+     "stats": {
+      "gemstone_fortune": 30,
+      "gem_speed": 60
+     },
+     "buy": [
+      {
+       "bazaar": "ENCHANTMENT_LAPIDARY_3"
+      }
+     ]
+    },
+    {
+     "level": 4,
+     "name": "Lapidary IV",
+     "stats": {
+      "gemstone_fortune": 40,
+      "gem_speed": 80
+     },
+     "buy": [
+      {
+       "bazaar": "ENCHANTMENT_LAPIDARY_4"
+      }
+     ]
+    },
+    {
+     "level": 5,
+     "name": "Lapidary V",
+     "stats": {
+      "gemstone_fortune": 50,
+      "gem_speed": 100
+     },
+     "buy": [
+      {
+       "bazaar": "ENCHANTMENT_LAPIDARY_5"
+      }
+     ]
+    }
+   ],
+   "source": "WIKI",
+   "note": "+10 Gemstone Fortune and +20 Mining Speed per level. Drops from the Crystal Nucleus."
+  },
+  {
+   "id": "drill_prismatic",
+   "name": "Prismatic",
+   "group": "Drill",
+   "on": {
+    "items": [
+     "DIVAN_DRILL",
+     "TITANIUM_DRILL_4",
+     "TITANIUM_DRILL_3",
+     "TITANIUM_DRILL_2",
+     "TITANIUM_DRILL_1"
+    ],
+    "level": "enchantments.pristine",
+    "slot": "drill"
+   },
+   "tiers": [
+    {
+     "level": 1,
+     "name": "Prismatic I",
+     "stats": {
+      "pristine": 0.5
+     },
+     "buy": [
+      {
+       "bazaar": "ENCHANTMENT_PRISTINE_1"
+      }
+     ]
+    },
+    {
+     "level": 2,
+     "name": "Prismatic II",
+     "stats": {
+      "pristine": 1.0
+     },
+     "buy": [
+      {
+       "bazaar": "ENCHANTMENT_PRISTINE_1"
+      }
+     ]
+    },
+    {
+     "level": 3,
+     "name": "Prismatic III",
+     "stats": {
+      "pristine": 1.5
+     },
+     "buy": [
+      {
+       "bazaar": "ENCHANTMENT_PRISTINE_1",
+       "count": 2
+      }
+     ]
+    },
+    {
+     "level": 4,
+     "name": "Prismatic IV",
+     "stats": {
+      "pristine": 2.0
+     },
+     "buy": [
+      {
+       "bazaar": "ENCHANTMENT_PRISTINE_1",
+       "count": 4
+      }
+     ]
+    },
+    {
+     "level": 5,
+     "name": "Prismatic V",
+     "stats": {
+      "pristine": 2.5
+     },
+     "buy": [
+      {
+       "bazaar": "ENCHANTMENT_PRISTINE_1",
+       "count": 8
+      }
+     ]
+    }
+   ],
+   "steps": true,
+   "source": "KOKITO",
+   "note": "+0.5 Pristine per level. Priced as Prismatic I books combined on an anvil (V = 16 books)."
+  },
+  {
+   "id": "glacial_drill",
+   "name": "2nd Divan's Drill with Glacial Reforge",
+   "group": "Drill",
+   "on": {
+    "items": [
+     "DIVAN_DRILL"
+    ],
+    "rarity": {
+     "DIVAN_DRILL": 2
+    },
+    "second": true,
+    "value": "modifier",
+    "main": "lustrous",
+    "slot": "drill"
+   },
+   "tiers": [
+    {
+     "name": "2nd Divan's Drill with Glacial Reforge",
+     "is": "glacial",
+     "by_rarity": [
+      {
+       "shaft:mining_fortune": -27,
+       "shaft:fortune_per_cold": 1.1,
+       "shaft:mining_speed": -40
+      },
+      {
+       "shaft:mining_fortune": -34,
+       "shaft:fortune_per_cold": 1.4,
+       "shaft:mining_speed": -50
+      },
+      {
+       "shaft:mining_fortune": -40,
+       "shaft:fortune_per_cold": 1.7,
+       "shaft:mining_speed": -60
+      },
+      {
+       "shaft:mining_fortune": -50,
+       "shaft:fortune_per_cold": 2,
+       "shaft:mining_speed": -75
+      }
+     ],
+     "stats": {
+      "shaft:mining_fortune": -40,
+      "shaft:fortune_per_cold": 1.7,
+      "shaft:mining_speed": -60
+     },
+     "buy": [
+      {
+       "bin": "DIVAN_DRILL"
+      },
+      {
+       "item": "FRIGID_HUSK"
+      }
+     ],
+     "hotm": 7
+    }
+   ],
+   "swap": true,
+   "source": "WIKI",
+   "note": "A 2nd Divan's Drill for inside Mineshafts. Glacial on a Divine (recombobulated) Divan's Drill: +25 Mining Fortune and +2 per Cold (Mythic: +20 and +1.7), so it beats Lustrous (+75 Mining Fortune, +75 Mining Speed) from about 25 Cold. One line for the whole drill: a gem alone on a drill that's never the better one would be worth nothing. If they have a 2nd Divan's Drill, only what it's still missing is priced. Its Blue Cheese is the main drill's, moved over (free; the main drill then gets a Sunny Side, drill_sunny_lustrous)."
+  },
+  {
+   "id": "lustrous_drill",
+   "name": "2nd Divan's Drill with Lustrous Reforge",
+   "group": "Drill",
+   "on": {
+    "items": [
+     "DIVAN_DRILL"
+    ],
+    "rarity": {
+     "DIVAN_DRILL": 2
+    },
+    "second": true,
+    "value": "modifier",
+    "main": "glacial",
+    "slot": "drill",
+    "without": "lustrous"
+   },
+   "tiers": [
+    {
+     "name": "2nd Divan's Drill with Lustrous Reforge",
+     "is": "lustrous",
+     "by_rarity": [
+      {
+       "tunnel:mining_fortune": 27,
+       "tunnel:fortune_per_cold": -1.1,
+       "tunnel:mining_speed": 40
+      },
+      {
+       "tunnel:mining_fortune": 34,
+       "tunnel:fortune_per_cold": -1.4,
+       "tunnel:mining_speed": 50
+      },
+      {
+       "tunnel:mining_fortune": 40,
+       "tunnel:fortune_per_cold": -1.7,
+       "tunnel:mining_speed": 60
+      },
+      {
+       "tunnel:mining_fortune": 50,
+       "tunnel:fortune_per_cold": -2,
+       "tunnel:mining_speed": 75
+      }
+     ],
+     "stats": {
+      "tunnel:mining_fortune": 40,
+      "tunnel:fortune_per_cold": -1.7,
+      "tunnel:mining_speed": 60
+     },
+     "buy": [
+      {
+       "bin": "DIVAN_DRILL"
+      },
+      {
+       "item": "GLEAMING_CRYSTAL"
+      }
+     ],
+     "hotm": 7
+    }
+   ],
+   "swap": true,
+   "source": "WIKI",
+   "note": "A 2nd Divan's Drill for the tunnels when yours has Glacial: Lustrous is the better one at low Cold. Valued on the spawn only, as Lustrous against Glacial at the same rarity; the first Cold of a Mineshaft isn't counted."
+  },
+  {
+   "id": "glacite_golem_pet",
+   "name": "Glacite Golem Pet",
+   "group": "Pet",
+   "on": {
+    "pet": {
+     "type": "GLACITE_GOLEM",
+     "tier": "LEGENDARY",
+     "out": "shaft"
+    },
+    "slot": "pet"
+   },
+   "tiers": [
+    {
+     "name": "Glacite Golem Pet (Common)",
+     "rarity": "COMMON",
+     "level": 100,
+     "stats": {
+      "shaft:mining_speed": 125,
+      "shaft:cold_resistance": 10
+     },
+     "buy": [
+      {
+       "bin": "PET_GLACITE_GOLEM",
+       "rarity": "COMMON",
+       "level": 100
+      }
+     ]
+    },
+    {
+     "name": "Glacite Golem Pet (Uncommon)",
+     "rarity": "UNCOMMON",
+     "level": 100,
+     "stats": {
+      "shaft:mining_speed": 125,
+      "shaft:cold_resistance": 10
+     },
+     "buy": [
+      {
+       "bin": "PET_GLACITE_GOLEM",
+       "rarity": "UNCOMMON",
+       "level": 100
+      }
+     ]
+    },
+    {
+     "name": "Glacite Golem Pet (Rare)",
+     "rarity": "RARE",
+     "level": 100,
+     "stats": {
+      "shaft:mining_speed": 125,
+      "shaft:cold_resistance": 10,
+      "shaft:mining_fortune": 75
+     },
+     "buy": [
+      {
+       "bin": "PET_GLACITE_GOLEM",
+       "rarity": "RARE",
+       "level": 100
+      }
+     ]
+    },
+    {
+     "name": "Glacite Golem Pet (Epic)",
+     "rarity": "EPIC",
+     "level": 100,
+     "stats": {
+      "shaft:mining_speed": 125,
+      "shaft:cold_resistance": 10,
+      "shaft:mining_fortune": 100
+     },
+     "buy": [
+      {
+       "bin": "PET_GLACITE_GOLEM",
+       "rarity": "EPIC",
+       "level": 100
+      }
+     ]
+    },
+    {
+     "name": "Glacite Golem Pet (Legendary)",
+     "rarity": "LEGENDARY",
+     "level": 100,
+     "stats": {
+      "shaft:mining_speed": 125,
+      "shaft:cold_resistance": 10,
+      "shaft:mining_fortune": 100
+     },
+     "buy": [
+      {
+       "bin": "PET_GLACITE_GOLEM",
+       "rarity": "LEGENDARY",
+       "level": 100
+      }
+     ],
+     "assumed": "Its Pristine per looted corpse isn't counted"
+    }
+   ],
+   "source": "KOKITO",
+   "note": "Level 100: +125 Mining Speed, +10 Cold Resistance (any rarity), +100 Mining Fortune in Mineshafts (Rare 75), and at Legendary +1 Pristine for every Lapis corpse looted in that Mineshaft."
+  },
+  {
+   "id": "glacite_golem_claw",
+   "name": "Quick Claw on Glacite Golem",
+   "group": "Pet Item",
+   "on": {
+    "pet": {
+     "type": "GLACITE_GOLEM",
+     "held": "PET_ITEM_QUICK_CLAW"
+    },
+    "slot": "pet"
+   },
+   "tiers": [
+    {
+     "name": "Quick Claw",
+     "held": "PET_ITEM_QUICK_CLAW",
+     "stats": {
+      "shaft:mining_fortune": 50,
+      "shaft:mining_speed": 50
+     },
+     "buy": [
+      {
+       "item": "PET_ITEM_QUICK_CLAW"
+      }
+     ]
+    }
+   ],
+   "requires": [
+    "glacite_golem_pet"
+   ],
+   "source": "WIKI"
+  },
+  {
+   "id": "mammoth_pet",
+   "name": "Mammoth Pet",
+   "group": "Pet",
+   "on": {
+    "pet": {
+     "type": "MAMMOTH",
+     "tier": "LEGENDARY"
+    },
+    "slot": "pet"
+   },
+   "tiers": [
+    {
+     "name": "Mammoth Pet",
+     "level": 100,
+     "stats": {
+      "shaft:cold_saved": 6
+     },
+     "buy": [
+      {
+       "bin": "PET_MAMMOTH",
+       "rarity": "LEGENDARY",
+       "level": 100
+      }
+     ]
+    }
+   ],
+   "source": "KOKITO",
+   "partly": [
+    "setup_cold_resistance"
+   ],
+   "note": "Out for about the first minute of a Mineshaft you mine, while you clear the 10 mobs, then back to the Glacite Golem. Wooly Coat: at level 100, mobs never give you Cold when they hit you (1 Cold a hit otherwise, whatever your Cold Resistance; about 6 hits a Mineshaft). It has +10 Cold Resistance for that minute too. Any pet item."
+  },
+  {
+   "id": "cut_loose",
+   "name": "Cut Loose",
+   "group": "Fossil Essence Shop",
+   "on": {
+    "typed": "level",
+    "path": "player_data.perks.cut_loose"
+   },
+   "tiers": [
+    {
+     "level": 1,
+     "name": "Cut Loose I",
+     "stats": {
+      "shaft:cold_resistance": 5
+     },
+     "buy": [
+      {
+       "bazaar": "ESSENCE_FOSSIL",
+       "count": 500
+      }
+     ]
+    },
+    {
+     "level": 2,
+     "name": "Cut Loose II",
+     "stats": {
+      "shaft:cold_resistance": 10
+     },
+     "buy": [
+      {
+       "bazaar": "ESSENCE_FOSSIL",
+       "count": 1000
+      }
+     ]
+    },
+    {
+     "level": 3,
+     "name": "Cut Loose III",
+     "stats": {
+      "shaft:cold_resistance": 15
+     },
+     "buy": [
+      {
+       "bazaar": "ESSENCE_FOSSIL",
+       "count": 1500
+      }
+     ]
+    },
+    {
+     "level": 4,
+     "name": "Cut Loose IV",
+     "stats": {
+      "shaft:cold_resistance": 20
+     },
+     "buy": [
+      {
+       "bazaar": "ESSENCE_FOSSIL",
+       "count": 2000
+      }
+     ]
+    },
+    {
+     "level": 5,
+     "name": "Cut Loose V",
+     "stats": {
+      "shaft:cold_resistance": 25
+     },
+     "buy": [
+      {
+       "bazaar": "ESSENCE_FOSSIL",
+       "count": 2500
+      }
+     ]
+    }
+   ],
+   "steps": true,
+   "source": "KOKITO",
+   "note": "Killing a Glacial mob in a Mineshaft: +0.5 Cold Resistance per level, up to 10 kills, until you leave (+5 per level, +25 at V). Counted as there from the start (the mobs are cleared first).",
+   "assumed": "Counted from the start of the Mineshaft"
+  },
+  {
+   "id": "attr_freezing_spread",
+   "name": "Freezing Spread (Littlefoot shard)",
+   "group": "Attribute",
+   "on": {
+    "typed": "level",
+    "path": "attributes.stacks.freezing_spread"
+   },
+   "tiers": [
+    {
+     "level": 1,
+     "name": "Freezing Spread (Littlefoot shard) I",
+     "stats": {
+      "rule:freezing_spread": 1
+     },
+     "buy": [
+      {
+       "bazaar": "SHARD_LITTLEFOOT"
+      }
+     ]
+    },
+    {
+     "level": 2,
+     "name": "Freezing Spread (Littlefoot shard) II",
+     "stats": {
+      "rule:freezing_spread": 2
+     },
+     "buy": [
+      {
+       "bazaar": "SHARD_LITTLEFOOT"
+      }
+     ]
+    },
+    {
+     "level": 3,
+     "name": "Freezing Spread (Littlefoot shard) III",
+     "stats": {
+      "rule:freezing_spread": 3
+     },
+     "buy": [
+      {
+       "bazaar": "SHARD_LITTLEFOOT",
+       "count": 2
+      }
+     ]
+    },
+    {
+     "level": 4,
+     "name": "Freezing Spread (Littlefoot shard) IV",
+     "stats": {
+      "rule:freezing_spread": 4
+     },
+     "buy": [
+      {
+       "bazaar": "SHARD_LITTLEFOOT",
+       "count": 2
+      }
+     ]
+    },
+    {
+     "level": 5,
+     "name": "Freezing Spread (Littlefoot shard) V",
+     "stats": {
+      "rule:freezing_spread": 5
+     },
+     "buy": [
+      {
+       "bazaar": "SHARD_LITTLEFOOT",
+       "count": 3
+      }
+     ]
+    },
+    {
+     "level": 6,
+     "name": "Freezing Spread (Littlefoot shard) VI",
+     "stats": {
+      "rule:freezing_spread": 6
+     },
+     "buy": [
+      {
+       "bazaar": "SHARD_LITTLEFOOT",
+       "count": 3
+      }
+     ]
+    },
+    {
+     "level": 7,
+     "name": "Freezing Spread (Littlefoot shard) VII",
+     "stats": {
+      "rule:freezing_spread": 7
+     },
+     "buy": [
+      {
+       "bazaar": "SHARD_LITTLEFOOT",
+       "count": 4
+      }
+     ]
+    },
+    {
+     "level": 8,
+     "name": "Freezing Spread (Littlefoot shard) VIII",
+     "stats": {
+      "rule:freezing_spread": 8
+     },
+     "buy": [
+      {
+       "bazaar": "SHARD_LITTLEFOOT",
+       "count": 4
+      }
+     ]
+    },
+    {
+     "level": 9,
+     "name": "Freezing Spread (Littlefoot shard) IX",
+     "stats": {
+      "rule:freezing_spread": 9
+     },
+     "buy": [
+      {
+       "bazaar": "SHARD_LITTLEFOOT",
+       "count": 5
+      }
+     ]
+    },
+    {
+     "level": 10,
+     "name": "Freezing Spread (Littlefoot shard) X",
+     "stats": {
+      "rule:freezing_spread": 10
+     },
+     "buy": [
+      {
+       "bazaar": "SHARD_LITTLEFOOT",
+       "count": 7
+      }
+     ]
+    }
+   ],
+   "steps": true,
+   "source": "WIKI",
+   "note": "Littlefoot shards (Epic): +0.5 Gemstone Spread for every 29 Cold Resistance at level I, every 20 at X, in Glacite Mineshafts."
+  }
+ ],
+ "left_out": [
+  {
+   "id": "bal_pet",
+   "why": "removed by mineshaft-mining.json"
+  },
+  {
+   "id": "bal_collar",
+   "why": "removed by mineshaft-mining.json"
+  },
+  {
+   "id": "dwarven_metal_talisman",
+   "why": "removed by mineshaft-mining.json"
+  },
+  {
+   "id": "dwarven_expertise",
+   "why": "removed by mineshaft-mining.json"
+  },
+  {
+   "id": "metallic_minis",
+   "why": "removed by mineshaft-mining.json"
+  },
+  {
+   "id": "attr_sleepy_spread",
+   "why": "removed by mineshaft-mining.json"
+  },
+  {
+   "id": "drill_sunny_side",
+   "why": "removed by mineshaft-mining.json"
+  },
+  {
+   "id": "drill_compact",
+   "why": "removed by mineshaft-mining.json"
+  },
+  {
+   "id": "extra_ability_drill",
+   "why": "removed by mineshaft-mining.json"
+  },
+  {
+   "id": "extra_ability_drill_flowstate",
+   "why": "removed by mineshaft-mining.json"
+  },
+  {
+   "id": "extra_drill_fuel",
+   "why": "removed by mineshaft-mining.json"
+  },
+  {
+   "id": "blue_cheese",
+   "why": "removed by mineshaft-mining.json"
+  },
+  {
+   "id": "extra_wisp_disintegrators",
+   "why": "no stat that counts on gems"
+  },
+  {
+   "id": "relic_perfect_gems",
+   "why": "no stats of its own, only a rarity bump on the relic's gem rows: needs the gems you have (slice 2)"
+  },
+  {
+   "id": "mining_skill",
+   "why": "a skill level, can't be bought (design s13)"
+  },
+  {
+   "id": "umber_collection",
+   "why": "a collection, can't be bought (design s13)"
+  },
+  {
+   "id": "tungsten_collection",
+   "why": "a collection, can't be bought (design s13)"
+  },
+  {
+   "id": "glacite_collection",
+   "why": "a collection, can't be bought (design s13)"
+  },
+  {
+   "id": "obsidian_collection",
+   "why": "a collection, can't be bought (design s13)"
+  },
+  {
+   "id": "buff_god_potion",
+   "why": "the mod doesn't time it, so whether one runs can't be told (most keep one on, then it's in the tracked numbers already); its Haste IV may overlap Haste from other gear"
+  },
+  {
+   "id": "buff_mason_jar",
+   "why": "a God Potion mixin: lasts as long as the God Potion it's brewed into (WIKI, Celestial Mason Jar), no length of its own, and the mod doesn't time it"
+  },
+  {
+   "id": "extra_abiphone",
+   "why": "no stat that counts on gems"
+  },
+  {
+   "id": "extra_leaping_sword",
+   "why": "no stat that counts on gems"
+  },
+  {
+   "id": "extra_silk_edge_sword",
+   "why": "no stat that counts on gems"
+  },
+  {
+   "id": "attr_fiesta_fortune",
+   "why": "no stats in his file, the Fiesta bonus is only in its text"
+  }
+ ],
+ "consumables": [
+  {
+   "id": "buff_filet",
+   "name": "Filet O' Fortune",
+   "effect": "filet_o_fortune",
+   "item": "FILET_O_FORTUNE",
+   "stats": {
+    "mining_fortune": 20
+   },
+   "minutes": 60,
+   "buy": [],
+   "shop": 100000,
+   "source": "MEASURED",
+   "sources": {
+    "stats": "MEASURED: lore 'Grants +20 Mining Fortune.', held item, log 2026-11-08_20-00-11",
+    "minutes": "MEASURED: lore 'Duration: 60m', same item",
+    "shop": "MEASURED: Brynmor's Shop 'Cost 100,000 Coins', log 2026-11-28_19-26-29"
+   }
+  },
+  {
+   "id": "buff_cold_potion",
+   "name": "Cold Resistance IV Splash Potion",
+   "effect": "cold_resistance",
+   "stats": {
+    "cold_resistance": 10
+   },
+   "minutes": 51.2,
+   "buy": [
+    {
+     "bazaar": "ENCHANTED_GLACITE"
+    },
+    {
+     "bazaar": "ENCHANTED_REDSTONE"
+    },
+    {
+     "bazaar": "ENCHANTED_GLOWSTONE"
+    },
+    {
+     "bazaar": "ENCHANTED_GUNPOWDER"
+    }
+   ],
+   "makes": 3,
+   "source": "MEASURED",
+   "sources": {
+    "stats": "MEASURED: lore 'Gain +10 Cold Resistance.', held splash, log 2026-11-08_20-00-11; WIKI Cold_Resistance_Potion: IV = 10",
+    "minutes": "MEASURED: duration_ticks 61440 (51:12) on the splash Nick used, log 2026-11-08_20-00-11 (BUFF! line 0.4 s later). Brewing changes it: 63840 (53:12) on another of his, 11-26",
+    "buy": "Nick 12-09: brewed from these, splash + gunpowder, the same parts as the session costs (money/PriceRules.COLD_POTION + SPLASH)",
+    "makes": "Nick 12-15: one set of parts brews three potions (PriceRules.POTIONS_A_BREW)"
+   }
+  },
+  {
+   "id": "buff_pristine_potato",
+   "name": "Chilled Pristine Potato",
+   "effect": "pristine_potato",
+   "item": "CHILLED_PRISTINE_POTATO",
+   "stats": {
+    "shaft:pristine": 0.1
+   },
+   "minutes": 60,
+   "buy": [],
+   "shop": 250000,
+   "source": "MEASURED",
+   "sources": {
+    "stats": "MEASURED: lore 'Grants +0.1 Pristine while in Glacite Mineshafts', held item, log 2026-11-08_20-00-11",
+    "minutes": "MEASURED: lore 'Duration: 60m', same item",
+    "shop": "MEASURED: Brynmor's Shop 'Cost 250,000 Coins', log 2026-12-09_15-24-06"
+   }
+  }
+ ],
+ "perks": [
+  {
+   "id": "mining_speed",
+   "name": "Mining Speed",
+   "powder": "mithril",
+   "max": 50,
+   "stats": {
+    "mining_speed": 20
+   },
+   "cost": {
+    "exponent": 3,
+    "offset": 1
+   },
+   "source": "MEASURED"
+  },
+  {
+   "id": "speedy_mineman",
+   "name": "Speedy Mineman",
+   "powder": "gemstone",
+   "max": 50,
+   "stats": {
+    "mining_speed": 40
+   },
+   "cost": {
+    "exponent": 3.2,
+    "offset": 1
+   },
+   "source": "MEASURED"
+  },
+  {
+   "id": "mining_fortune",
+   "name": "Mining Fortune",
+   "powder": "mithril",
+   "max": 50,
+   "stats": {
+    "mining_fortune": 2
+   },
+   "cost": {
+    "exponent": 3.05,
+    "offset": 1
+   },
+   "source": "MEASURED"
+  },
+  {
+   "id": "fortunate_mineman",
+   "name": "Fortunate Mineman",
+   "powder": "gemstone",
+   "max": 50,
+   "stats": {
+    "mining_fortune": 3
+   },
+   "cost": {
+    "exponent": 3.2,
+    "offset": 1
+   },
+   "source": "MEASURED"
+  },
+  {
+   "id": "warm_heart",
+   "name": "Warm Heart",
+   "powder": "glacite",
+   "max": 50,
+   "stats": {
+    "cold_resistance": 0.4
+   },
+   "cost": {
+    "exponent": 3.1,
+    "offset": 1
+   },
+   "source": "MEASURED"
+  },
+  {
+   "id": "rags_to_riches",
+   "name": "Rags to Riches",
+   "powder": "glacite",
+   "max": 50,
+   "stats": {
+    "shaft:mining_fortune": 4
+   },
+   "cost": {
+    "exponent": 3.05,
+    "offset": 1
+   },
+   "source": "MEASURED"
+  },
+  {
+   "id": "eager_adventurer",
+   "name": "Eager Adventurer",
+   "powder": "glacite",
+   "max": 100,
+   "stats": {
+    "shaft:mining_speed": 4
+   },
+   "cost": {
+    "exponent": 2.3,
+    "offset": 1
+   },
+   "source": "MEASURED"
+  },
+  {
+   "id": "gem_lover",
+   "name": "Gem Lover",
+   "powder": "gemstone",
+   "max": 20,
+   "stats": {
+    "gemstone_fortune": 4
+   },
+   "first": {
+    "gemstone_fortune": 20
+   },
+   "cost": {
+    "exponent": 4,
+    "offset": 1
+   },
+   "source": "MEASURED"
+  },
+  {
+   "id": "mining_master",
+   "name": "Mining Master",
+   "powder": "glacite",
+   "max": 10,
+   "stats": {
+    "pristine": 0.1
+   },
+   "cost": {
+    "exponent": 5,
+    "offset": 7
+   },
+   "source": "MEASURED"
+  },
+  {
+   "id": "steady_hand",
+   "name": "Steady Hand",
+   "powder": "glacite",
+   "max": 100,
+   "stats": {
+    "shaft:gemstone_spread": 0.1
+   },
+   "cost": {
+    "exponent": 2.6,
+    "offset": 1
+   },
+   "source": "MEASURED"
+  },
+  {
+   "id": "professional",
+   "name": "Professional",
+   "powder": "gemstone",
+   "max": 140,
+   "stats": {
+    "gem_speed": 5
+   },
+   "first": {
+    "gem_speed": 50
+   },
+   "cost": {
+    "exponent": 2.3,
+    "offset": 1
+   },
+   "source": "MEASURED"
+  },
+  {
+   "id": "surveyor",
+   "name": "Surveyor",
+   "powder": "glacite",
+   "max": 20,
+   "stats": {
+    "shaft_chance": 0.75
+   },
+   "cost": {
+    "exponent": 4,
+    "offset": 1
+   },
+   "source": "MEASURED"
+  },
+  {
+   "id": "dead_mans_chest",
+   "name": "Dead Man's Chest",
+   "powder": "glacite",
+   "max": 50,
+   "stats": {
+    "extra_corpse_chance": 0.5
+   },
+   "cost": {
+    "exponent": 3.2,
+    "offset": 1
+   },
+   "source": "MEASURED"
+  }
+ ],
+ "perks_left_out": [
+  {
+   "id": "efficient_miner",
+   "why": "Mining Spread does nothing on gems (his shafting config)"
+  },
+  {
+   "id": "blockhead",
+   "why": "Block Fortune: not on gems (his shafting config counts Mining and Gemstone Fortune only)"
+  },
+  {
+   "id": "metal_head",
+   "why": "Dwarven Metal Fortune: metals only"
+  },
+  {
+   "id": "strong_arm",
+   "why": "speed on Dwarven Metals only (menu: 'when mining Dwarven Metals')"
+  },
+  {
+   "id": "old_school",
+   "why": "Ore Fortune: ores only"
+  },
+  {
+   "id": "vanguard_seeker",
+   "why": "Fairy shaft weight, no stat here (design s13, research/19)"
+  },
+  {
+   "id": "mineshaft_mayhem",
+   "why": "max level 1, a token not powder"
+  },
+  {
+   "id": "sky_mall",
+   "why": "max level 1, a token not powder"
+  },
+  {
+   "id": "core_levels",
+   "why": "levels cost tokens and powder, the file has only the total"
+  },
+  {
+   "id": "mole",
+   "why": "Mining Spread on Hard Stone only"
+  },
+  {
+   "id": "core_of_the_mountain",
+   "why": "levels cost tokens and powder, the file has only the total"
+  }
+ ],
+ "rules": [
+  {
+   "id": "freezing_spread",
+   "name": "Freezing Spread",
+   "of": "cold_resistance",
+   "per": [
+    29,
+    28,
+    27,
+    26,
+    25,
+    24,
+    23,
+    22,
+    21,
+    20
+   ],
+   "gives": {
+    "shaft:gemstone_spread": 0.5
+   },
+   "whole": true,
+   "source": "LORE",
+   "why": "Level X lore, Nick's Attribute Menu (game log 2026-12-14_10-09-31): 'Grants +0.5 Gemstone Spread for every +20 Cold Resistance you have while in the Glacite Mineshafts.' Every 29 at level I, one less a level (Kokito's statsTextByLevel: WIKI + his screenshot). Whole steps: the lore's 'for every', and Kokito's readme says he smooths what the game counts in steps."
+  }
+ ]
+}

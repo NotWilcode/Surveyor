@@ -1,0 +1,4728 @@
+{
+  "version": 1,
+  "slots": {
+    "menu.necklace": {
+      "at": 1797263647578,
+      "name": "Blazing Pendant of Divan",
+      "data": {
+        "id": "DIVAN_PENDANT",
+        "uuid": "00000000-0000-4000-8000-000000000001",
+        "modifier": "blazing",
+        "rarity_upgrades": 1,
+        "gems": {
+          "unlocked_slots": [
+            "AMBER_0",
+            "JADE_0"
+          ],
+          "AMBER_0": {
+            "quality": "PERFECT"
+          },
+          "JADE_0": {
+            "quality": "PERFECT"
+          }
+        },
+        "divan_powder_coating": 1
+      }
+    },
+    "menu.helmet": {
+      "at": 1797263647578,
+      "name": "Jaded Helmet of Divan",
+      "data": {
+        "id": "DIVAN_HELMET",
+        "uuid": "00000000-0000-4000-8000-000000000002",
+        "modifier": "jaded",
+        "rarity_upgrades": 1,
+        "enchantments": {
+          "ultimate_wisdom": 5,
+          "protection": 5,
+          "ice_cold": 5,
+          "growth": 5
+        },
+        "gems": {
+          "TOPAZ_0": {
+            "quality": "PERFECT"
+          },
+          "JADE_1": {
+            "quality": "PERFECT"
+          },
+          "AMBER_0": {
+            "quality": "PERFECT"
+          },
+          "AMBER_1": {
+            "quality": "PERFECT"
+          },
+          "unlocked_slots": [
+            "AMBER_0",
+            "JADE_0",
+            "AMBER_1",
+            "JADE_1",
+            "TOPAZ_0"
+          ],
+          "JADE_0": {
+            "quality": "PERFECT"
+          }
+        },
+        "divan_powder_coating": 1
+      }
+    },
+    "menu.cloak": {
+      "at": 1797263647578,
+      "name": "Blazing Sapphire Cloak",
+      "data": {
+        "id": "SAPPHIRE_CLOAK",
+        "uuid": "00000000-0000-4000-8000-000000000003",
+        "modifier": "blazing",
+        "rarity_upgrades": 1
+      }
+    },
+    "menu.chestplate": {
+      "at": 1797263647578,
+      "name": "Jaded Chestplate of Divan",
+      "data": {
+        "id": "DIVAN_CHESTPLATE",
+        "uuid": "00000000-0000-4000-8000-000000000004",
+        "modifier": "jaded",
+        "rarity_upgrades": 1,
+        "enchantments": {
+          "ultimate_wisdom": 5,
+          "protection": 5,
+          "ice_cold": 5,
+          "growth": 5
+        },
+        "gems": {
+          "TOPAZ_0": {
+            "quality": "PERFECT"
+          },
+          "JADE_1": {
+            "quality": "PERFECT"
+          },
+          "AMBER_0": {
+            "quality": "PERFECT"
+          },
+          "AMBER_1": {
+            "quality": "PERFECT"
+          },
+          "unlocked_slots": [
+            "AMBER_0",
+            "JADE_0",
+            "AMBER_1",
+            "JADE_1",
+            "TOPAZ_0"
+          ],
+          "JADE_0": {
+            "quality": "PERFECT"
+          }
+        },
+        "divan_powder_coating": 1
+      }
+    },
+    "menu.belt": {
+      "at": 1797263647578,
+      "name": "Blazing Jade Belt",
+      "data": {
+        "id": "JADE_BELT",
+        "uuid": "00000000-0000-4000-8000-000000000005",
+        "modifier": "blazing",
+        "rarity_upgrades": 1
+      }
+    },
+    "menu.leggings": {
+      "at": 1797263647578,
+      "name": "Jaded Leggings of Divan",
+      "data": {
+        "id": "DIVAN_LEGGINGS",
+        "uuid": "00000000-0000-4000-8000-000000000006",
+        "modifier": "jaded",
+        "rarity_upgrades": 1,
+        "enchantments": {
+          "ultimate_wisdom": 5,
+          "protection": 5,
+          "ice_cold": 5,
+          "growth": 5
+        },
+        "gems": {
+          "TOPAZ_0": {
+            "quality": "PERFECT"
+          },
+          "JADE_1": {
+            "quality": "PERFECT"
+          },
+          "AMBER_0": {
+            "quality": "PERFECT"
+          },
+          "AMBER_1": {
+            "quality": "PERFECT"
+          },
+          "unlocked_slots": [
+            "AMBER_0",
+            "JADE_0",
+            "AMBER_1",
+            "JADE_1",
+            "TOPAZ_0"
+          ],
+          "JADE_0": {
+            "quality": "PERFECT"
+          }
+        },
+        "divan_powder_coating": 1
+      }
+    },
+    "menu.gloves": {
+      "at": 1797263647578,
+      "name": "Blazing Dwarven Handwarmers",
+      "data": {
+        "id": "DWARVEN_HANDWARMERS",
+        "uuid": "00000000-0000-4000-8000-000000000007",
+        "modifier": "blazing",
+        "rarity_upgrades": 1
+      }
+    },
+    "menu.boots": {
+      "at": 1797263647578,
+      "name": "Jaded Boots of Divan",
+      "data": {
+        "id": "DIVAN_BOOTS",
+        "uuid": "00000000-0000-4000-8000-000000000008",
+        "modifier": "jaded",
+        "rarity_upgrades": 1,
+        "enchantments": {
+          "protection": 5,
+          "ice_cold": 5,
+          "growth": 5
+        },
+        "gems": {
+          "TOPAZ_0": {
+            "quality": "PERFECT"
+          },
+          "JADE_1": {
+            "quality": "PERFECT"
+          },
+          "AMBER_0": {
+            "quality": "PERFECT"
+          },
+          "AMBER_1": {
+            "quality": "PERFECT"
+          },
+          "unlocked_slots": [
+            "AMBER_0",
+            "JADE_0",
+            "AMBER_1",
+            "JADE_1",
+            "TOPAZ_0"
+          ],
+          "JADE_0": {
+            "quality": "PERFECT"
+          }
+        },
+        "divan_powder_coating": 1
+      }
+    },
+    "menu.pet": {
+      "at": 1797263647578,
+      "name": "[Lvl 100] Scatha",
+      "data": {
+        "id": "PET",
+        "uuid": "00000000-0000-4000-8000-000000000009",
+        "petInfo": {
+          "type": "SCATHA",
+          "tier": "LEGENDARY",
+          "heldItem": "CRETAN_URN",
+          "level": 100
+        }
+      }
+    },
+    "tunnels.helmet": {
+      "at": 1797343078387,
+      "name": "Jaded Helmet of Divan",
+      "data": {
+        "id": "DIVAN_HELMET",
+        "uuid": "00000000-0000-4000-8000-000000000002",
+        "modifier": "jaded",
+        "rarity_upgrades": 1,
+        "enchantments": {
+          "ultimate_wisdom": 5,
+          "protection": 5,
+          "ice_cold": 5,
+          "growth": 5
+        },
+        "gems": {
+          "TOPAZ_0": {
+            "quality": "PERFECT"
+          },
+          "JADE_1": {
+            "quality": "PERFECT"
+          },
+          "AMBER_0": {
+            "quality": "PERFECT"
+          },
+          "AMBER_1": {
+            "quality": "PERFECT"
+          },
+          "unlocked_slots": [
+            "AMBER_0",
+            "JADE_0",
+            "AMBER_1",
+            "JADE_1",
+            "TOPAZ_0"
+          ],
+          "JADE_0": {
+            "quality": "PERFECT"
+          }
+        },
+        "divan_powder_coating": 1
+      }
+    },
+    "tunnels.chestplate": {
+      "at": 1797343078387,
+      "name": "Jaded Chestplate of Divan",
+      "data": {
+        "id": "DIVAN_CHESTPLATE",
+        "uuid": "00000000-0000-4000-8000-000000000004",
+        "modifier": "jaded",
+        "rarity_upgrades": 1,
+        "enchantments": {
+          "ultimate_wisdom": 5,
+          "protection": 5,
+          "ice_cold": 5,
+          "growth": 5
+        },
+        "gems": {
+          "TOPAZ_0": {
+            "quality": "PERFECT"
+          },
+          "JADE_1": {
+            "quality": "PERFECT"
+          },
+          "AMBER_0": {
+            "quality": "PERFECT"
+          },
+          "AMBER_1": {
+            "quality": "PERFECT"
+          },
+          "unlocked_slots": [
+            "AMBER_0",
+            "JADE_0",
+            "AMBER_1",
+            "JADE_1",
+            "TOPAZ_0"
+          ],
+          "JADE_0": {
+            "quality": "PERFECT"
+          }
+        },
+        "divan_powder_coating": 1
+      }
+    },
+    "tunnels.leggings": {
+      "at": 1797343078387,
+      "name": "Jaded Leggings of Divan",
+      "data": {
+        "id": "DIVAN_LEGGINGS",
+        "uuid": "00000000-0000-4000-8000-000000000006",
+        "modifier": "jaded",
+        "rarity_upgrades": 1,
+        "enchantments": {
+          "ultimate_wisdom": 5,
+          "protection": 5,
+          "ice_cold": 5,
+          "growth": 5
+        },
+        "gems": {
+          "TOPAZ_0": {
+            "quality": "PERFECT"
+          },
+          "JADE_1": {
+            "quality": "PERFECT"
+          },
+          "AMBER_0": {
+            "quality": "PERFECT"
+          },
+          "AMBER_1": {
+            "quality": "PERFECT"
+          },
+          "unlocked_slots": [
+            "AMBER_0",
+            "JADE_0",
+            "AMBER_1",
+            "JADE_1",
+            "TOPAZ_0"
+          ],
+          "JADE_0": {
+            "quality": "PERFECT"
+          }
+        },
+        "divan_powder_coating": 1
+      }
+    },
+    "tunnels.boots": {
+      "at": 1797343078387,
+      "name": "Jaded Boots of Divan",
+      "data": {
+        "id": "DIVAN_BOOTS",
+        "uuid": "00000000-0000-4000-8000-000000000008",
+        "modifier": "jaded",
+        "rarity_upgrades": 1,
+        "enchantments": {
+          "protection": 5,
+          "ice_cold": 5,
+          "growth": 5
+        },
+        "gems": {
+          "TOPAZ_0": {
+            "quality": "PERFECT"
+          },
+          "JADE_1": {
+            "quality": "PERFECT"
+          },
+          "AMBER_0": {
+            "quality": "PERFECT"
+          },
+          "AMBER_1": {
+            "quality": "PERFECT"
+          },
+          "unlocked_slots": [
+            "AMBER_0",
+            "JADE_0",
+            "AMBER_1",
+            "JADE_1",
+            "TOPAZ_0"
+          ],
+          "JADE_0": {
+            "quality": "PERFECT"
+          }
+        },
+        "divan_powder_coating": 1
+      }
+    },
+    "drill.inventory.00000000-0000-4000-8000-000000000010": {
+      "at": 1797343084590,
+      "name": "Glacial Divan\u0027s Drill",
+      "data": {
+        "id": "DIVAN_DRILL",
+        "uuid": "00000000-0000-4000-8000-000000000010",
+        "modifier": "glacial",
+        "rarity_upgrades": 1,
+        "enchantments": {
+          "lapidary": 5,
+          "smelting_touch": 1,
+          "pristine": 5,
+          "ultimate_flowstate": 3,
+          "experience": 4,
+          "paleontologist": 5,
+          "compact": 10,
+          "fortune": 4,
+          "efficiency": 10
+        },
+        "gems": {
+          "AMBER_1": {
+            "quality": "PERFECT"
+          },
+          "JADE_1": {
+            "quality": "PERFECT"
+          },
+          "AMBER_0": {
+            "quality": "PERFECT"
+          },
+          "JADE_0": {
+            "quality": "PERFECT"
+          },
+          "MINING_0": "PERFECT",
+          "unlocked_slots": [
+            "JADE_0",
+            "MINING_0",
+            "JADE_1"
+          ],
+          "MINING_0_gem": "TOPAZ"
+        },
+        "drill_part_engine": "amber_polished_drill_engine",
+        "drill_part_fuel_tank": "perfectly_cut_fuel_tank",
+        "drill_part_upgrade_module": "goblin_omelette_blue_cheese",
+        "polarvoid": 5,
+        "divan_powder_coating": 1
+      }
+    }
+  },
+  "pages": {
+    "accessories": {
+      "1": {
+        "at": 1797239407779,
+        "of": 6,
+        "items": [
+          {
+            "name": "Autostep Talisman",
+            "data": {
+              "id": "AUTOSTEP_TALISMAN",
+              "uuid": "00000000-0000-4000-8000-000000000011"
+            }
+          },
+          {
+            "name": "Farming Talisman",
+            "data": {
+              "id": "FARMING_TALISMAN",
+              "uuid": "00000000-0000-4000-8000-000000000012"
+            }
+          },
+          {
+            "name": "Mine Affinity Talisman",
+            "data": {
+              "id": "MINE_TALISMAN",
+              "uuid": "00000000-0000-4000-8000-000000000013"
+            }
+          },
+          {
+            "name": "Safety Badge",
+            "data": {
+              "id": "SAFETY_BADGE",
+              "uuid": "00000000-0000-4000-8000-000000000014"
+            }
+          },
+          {
+            "name": "Scavenger Talisman",
+            "data": {
+              "id": "SCAVENGER_TALISMAN",
+              "uuid": "00000000-0000-4000-8000-000000000015"
+            }
+          },
+          {
+            "name": "Skeleton Talisman",
+            "data": {
+              "id": "SKELETON_TALISMAN",
+              "uuid": "00000000-0000-4000-8000-000000000016"
+            }
+          },
+          {
+            "name": "Smelting Talisman",
+            "data": {
+              "id": "SMELTING_TALISMAN",
+              "uuid": "00000000-0000-4000-8000-000000000017"
+            }
+          },
+          {
+            "name": "Village Affinity Talisman",
+            "data": {
+              "id": "VILLAGE_TALISMAN",
+              "uuid": "00000000-0000-4000-8000-000000000018"
+            }
+          },
+          {
+            "name": "Wolf Paw",
+            "data": {
+              "id": "WOLF_PAW",
+              "uuid": "00000000-0000-4000-8000-000000000019"
+            }
+          },
+          {
+            "name": "Archaeologist\u0027s Compass",
+            "data": {
+              "id": "ARCHAEOLOGIST_COMPASS",
+              "uuid": "00000000-0000-4000-8000-000000000020"
+            }
+          },
+          {
+            "name": "Book of Progression",
+            "data": {
+              "id": "BOOK_OF_PROGRESSION",
+              "uuid": "00000000-0000-4000-8000-000000000021"
+            }
+          },
+          {
+            "name": " Cheetah Talisman",
+            "data": {
+              "id": "CHEETAH_TALISMAN",
+              "uuid": "00000000-0000-4000-8000-000000000022",
+              "rarity_upgrades": 1
+            }
+          },
+          {
+            "name": "Fish Affinity Talisman",
+            "data": {
+              "id": "FISH_AFFINITY_TALISMAN",
+              "uuid": "00000000-0000-4000-8000-000000000023",
+              "rarity_upgrades": 1
+            }
+          },
+          {
+            "name": "Gravity Talisman",
+            "data": {
+              "id": "GRAVITY_TALISMAN",
+              "uuid": "00000000-0000-4000-8000-000000000024"
+            }
+          },
+          {
+            "name": "Green Jerry Talisman",
+            "data": {
+              "id": "JERRY_TALISMAN_GREEN",
+              "uuid": "00000000-0000-4000-8000-000000000025"
+            }
+          },
+          {
+            "name": "Hotspot Talisman",
+            "data": {
+              "id": "HOTSPOT_TALISMAN",
+              "uuid": "00000000-0000-4000-8000-000000000026"
+            }
+          },
+          {
+            "name": "King Talisman",
+            "data": {
+              "id": "KING_TALISMAN",
+              "uuid": "00000000-0000-4000-8000-000000000027"
+            }
+          },
+          {
+            "name": "Moonglade Artifact",
+            "data": {
+              "id": "MOONGLADE_ARTIFACT",
+              "uuid": "00000000-0000-4000-8000-000000000028",
+              "rarity_upgrades": 1
+            }
+          },
+          {
+            "name": "Personal Combat Compactor 4000",
+            "data": {
+              "id": "PERSONAL_COMPACTOR_COMBAT_4000",
+              "uuid": "00000000-0000-4000-8000-000000000029"
+            }
+          },
+          {
+            "name": "Personal Farming Compactor 4000",
+            "data": {
+              "id": "PERSONAL_COMPACTOR_FARMING_4000",
+              "uuid": "00000000-0000-4000-8000-000000000030"
+            }
+          },
+          {
+            "name": "Personal Fishing Compactor 4000",
+            "data": {
+              "id": "PERSONAL_COMPACTOR_FISHING_4000",
+              "uuid": "00000000-0000-4000-8000-000000000031"
+            }
+          },
+          {
+            "name": "Personal Foraging Compactor 4000",
+            "data": {
+              "id": "PERSONAL_COMPACTOR_FORAGING_4000",
+              "uuid": "00000000-0000-4000-8000-000000000032"
+            }
+          },
+          {
+            "name": "Personal Husbandry Compactor 4000",
+            "data": {
+              "id": "PERSONAL_COMPACTOR_HUSBANDRY_4000",
+              "uuid": "00000000-0000-4000-8000-000000000033"
+            }
+          },
+          {
+            "name": "Personal Mining Compactor 4000",
+            "data": {
+              "id": "PERSONAL_COMPACTOR_MINING_4000",
+              "uuid": "00000000-0000-4000-8000-000000000034"
+            }
+          },
+          {
+            "name": "Pressure Artifact",
+            "data": {
+              "id": "PRESSURE_ARTIFACT",
+              "uuid": "00000000-0000-4000-8000-000000000035",
+              "rarity_upgrades": 1
+            }
+          },
+          {
+            "name": "Respiration Artifact",
+            "data": {
+              "id": "RESPIRATION_ARTIFACT",
+              "uuid": "00000000-0000-4000-8000-000000000036",
+              "rarity_upgrades": 1
+            }
+          },
+          {
+            "name": "Talisman of Coins",
+            "data": {
+              "id": "COIN_TALISMAN",
+              "uuid": "00000000-0000-4000-8000-000000000037"
+            }
+          }
+        ]
+      },
+      "2": {
+        "at": 1797239408281,
+        "of": 6,
+        "items": [
+          {
+            "name": " Bat Artifact",
+            "data": {
+              "id": "BAT_ARTIFACT",
+              "uuid": "00000000-0000-4000-8000-000000000038",
+              "rarity_upgrades": 1
+            }
+          },
+          {
+            "name": "Bat Person Talisman",
+            "data": {
+              "id": "BAT_PERSON_TALISMAN",
+              "uuid": "00000000-0000-4000-8000-000000000039"
+            }
+          },
+          {
+            "name": "Big Brain Talisman",
+            "data": {
+              "id": "BIG_BRAIN_TALISMAN",
+              "uuid": "00000000-0000-4000-8000-000000000040"
+            }
+          },
+          {
+            "name": "Bluetooth Ring",
+            "data": {
+              "id": "BLUETOOTH_RING",
+              "uuid": "00000000-0000-4000-8000-000000000041",
+              "rarity_upgrades": 1
+            }
+          },
+          {
+            "name": " Candy Artifact",
+            "data": {
+              "id": "CANDY_ARTIFACT",
+              "uuid": "00000000-0000-4000-8000-000000000042",
+              "rarity_upgrades": 1
+            }
+          },
+          {
+            "name": "Carnival Mask Bag",
+            "data": {
+              "id": "CARNIVAL_MASK_BAG",
+              "uuid": "00000000-0000-4000-8000-000000000043"
+            }
+          },
+          {
+            "name": "Chumming Talisman",
+            "data": {
+              "id": "CHUMMING_TALISMAN",
+              "uuid": "00000000-0000-4000-8000-000000000044"
+            }
+          },
+          {
+            "name": "Emerald Ring",
+            "data": {
+              "id": "EMERALD_RING",
+              "uuid": "00000000-0000-4000-8000-000000000045"
+            }
+          },
+          {
+            "name": "General\u0027s Medallion",
+            "data": {
+              "id": "GENERAL_MEDALLION",
+              "uuid": "00000000-0000-4000-8000-000000000046"
+            }
+          },
+          {
+            "name": "Lumberjack Talisman",
+            "data": {
+              "id": "LUMBERJACK_TALISMAN",
+              "uuid": "00000000-0000-4000-8000-000000000047"
+            }
+          },
+          {
+            "name": " Melody\u0027s Hair",
+            "data": {
+              "id": "MELODY_HAIR",
+              "uuid": "00000000-0000-4000-8000-000000000048",
+              "rarity_upgrades": 1
+            }
+          },
+          {
+            "name": "Miniaturized Tubulator",
+            "data": {
+              "id": "MINIATURIZED_TUBULATOR",
+              "uuid": "00000000-0000-4000-8000-000000000049"
+            }
+          },
+          {
+            "name": "New Year Cake Bag",
+            "data": {
+              "id": "NEW_YEAR_CAKE_BAG",
+              "uuid": "00000000-0000-4000-8000-000000000050"
+            }
+          },
+          {
+            "name": "Pig\u0027s Foot",
+            "data": {
+              "id": "PIGS_FOOT",
+              "uuid": "00000000-0000-4000-8000-000000000051"
+            }
+          },
+          {
+            "name": "Piggy Bank",
+            "data": {
+              "id": "PIGGY_BANK",
+              "uuid": "00000000-0000-4000-8000-000000000052"
+            }
+          },
+          {
+            "name": "Runeblade Artifact",
+            "data": {
+              "id": "RUNEBLADE_ARTIFACT",
+              "uuid": "00000000-0000-4000-8000-000000000053",
+              "rarity_upgrades": 1
+            }
+          },
+          {
+            "name": "Seal Ring",
+            "data": {
+              "id": "SEAL_RING",
+              "uuid": "00000000-0000-4000-8000-000000000054",
+              "rarity_upgrades": 1
+            }
+          },
+          {
+            "name": "Tiny Dancer",
+            "data": {
+              "id": "TINY_DANCER",
+              "uuid": "00000000-0000-4000-8000-000000000055"
+            }
+          },
+          {
+            "name": "Vaccine Artifact",
+            "data": {
+              "id": "VACCINE_ARTIFACT",
+              "uuid": "00000000-0000-4000-8000-000000000056",
+              "rarity_upgrades": 1
+            }
+          },
+          {
+            "name": "Voter\u0027s Badge",
+            "data": {
+              "id": "VOTER_BADGE",
+              "uuid": "00000000-0000-4000-8000-000000000057"
+            }
+          }
+        ]
+      },
+      "5": {
+        "at": 1797239408793,
+        "of": 6,
+        "items": [
+          {
+            "name": " Spider Artifact",
+            "data": {
+              "id": "SPIDER_ARTIFACT",
+              "uuid": "00000000-0000-4000-8000-000000000058",
+              "rarity_upgrades": 1
+            }
+          },
+          {
+            "name": " Sunshine Crystal",
+            "data": {
+              "id": "SUNSHINE_CRYSTAL",
+              "uuid": "00000000-0000-4000-8000-000000000059",
+              "rarity_upgrades": 1
+            }
+          },
+          {
+            "name": "Survivor Cube",
+            "data": {
+              "id": "SURVIVOR_CUBE",
+              "uuid": "00000000-0000-4000-8000-000000000060",
+              "rarity_upgrades": 1
+            }
+          },
+          {
+            "name": " Tarantula Talisman",
+            "data": {
+              "id": "TARANTULA_TALISMAN",
+              "uuid": "00000000-0000-4000-8000-000000000061",
+              "rarity_upgrades": 1
+            }
+          },
+          {
+            "name": " Treasure Ring",
+            "data": {
+              "id": "TREASURE_RING",
+              "uuid": "00000000-0000-4000-8000-000000000062",
+              "rarity_upgrades": 1
+            }
+          },
+          {
+            "name": "Zombie Artifact",
+            "data": {
+              "id": "ZOMBIE_ARTIFACT",
+              "uuid": "00000000-0000-4000-8000-000000000063",
+              "rarity_upgrades": 1
+            }
+          },
+          {
+            "name": "Sumsung© G3 Abicase",
+            "data": {
+              "id": "ABICASE",
+              "uuid": "00000000-0000-4000-8000-000000000064",
+              "rarity_upgrades": 1
+            }
+          },
+          {
+            "name": " Auto Recombobulator 3000",
+            "data": {
+              "id": "AUTO_RECOMBOBULATOR",
+              "uuid": "00000000-0000-4000-8000-000000000065",
+              "rarity_upgrades": 1
+            }
+          },
+          {
+            "name": "Bits Talisman",
+            "data": {
+              "id": "BITS_TALISMAN",
+              "uuid": "00000000-0000-4000-8000-000000000066",
+              "rarity_upgrades": 1
+            }
+          },
+          {
+            "name": " Catacombs Expert Ring",
+            "data": {
+              "id": "CATACOMBS_EXPERT_RING",
+              "uuid": "00000000-0000-4000-8000-000000000067",
+              "rarity_upgrades": 1
+            }
+          },
+          {
+            "name": "Draconic Ring",
+            "data": {
+              "id": "DRACONIC_RING",
+              "uuid": "00000000-0000-4000-8000-000000000068",
+              "rarity_upgrades": 1
+            }
+          },
+          {
+            "name": " Exalted Beastmaster Crest",
+            "data": {
+              "id": "BEASTMASTER_CREST_LEGENDARY",
+              "uuid": "00000000-0000-4000-8000-000000000069",
+              "rarity_upgrades": 1
+            }
+          },
+          {
+            "name": " Fried Frozen Chicken",
+            "data": {
+              "id": "FRIED_FROZEN_CHICKEN",
+              "uuid": "00000000-0000-4000-8000-000000000070",
+              "rarity_upgrades": 1
+            }
+          },
+          {
+            "name": " Jacobus Register",
+            "data": {
+              "id": "JACOBUS_REGISTER",
+              "uuid": "00000000-0000-4000-8000-000000000071",
+              "rarity_upgrades": 1
+            }
+          },
+          {
+            "name": "Netherrack-Looking Sunshade",
+            "data": {
+              "id": "NETHERRACK_LOOKING_SUNSHADE",
+              "uuid": "00000000-0000-4000-8000-000000000072"
+            }
+          },
+          {
+            "name": "Organ Donor Ring",
+            "data": {
+              "id": "ORGAN_DONOR_RING",
+              "uuid": "00000000-0000-4000-8000-000000000073"
+            }
+          },
+          {
+            "name": "Pulse Artifact",
+            "data": {
+              "id": "PULSE_RING",
+              "uuid": "00000000-0000-4000-8000-000000000074",
+              "rarity_upgrades": 1
+            }
+          },
+          {
+            "name": " Red Claw Artifact",
+            "data": {
+              "id": "RED_CLAW_ARTIFACT",
+              "uuid": "00000000-0000-4000-8000-000000000075",
+              "rarity_upgrades": 1
+            }
+          },
+          {
+            "name": "Soulflow Battery",
+            "data": {
+              "id": "SOULFLOW_BATTERY",
+              "uuid": "00000000-0000-4000-8000-000000000076",
+              "rarity_upgrades": 1
+            }
+          },
+          {
+            "name": " Titanium Relic",
+            "data": {
+              "id": "TITANIUM_RELIC",
+              "uuid": "00000000-0000-4000-8000-000000000077",
+              "rarity_upgrades": 1
+            }
+          },
+          {
+            "name": "Blaze Talisman",
+            "data": {
+              "id": "BLAZE_TALISMAN",
+              "uuid": "00000000-0000-4000-8000-000000000078",
+              "rarity_upgrades": 1
+            }
+          }
+        ]
+      },
+      "6": {
+        "at": 1797239409278,
+        "of": 6,
+        "items": [
+          {
+            "name": "Burning Kuudra Core",
+            "data": {
+              "id": "BURNING_KUUDRA_CORE",
+              "uuid": "00000000-0000-4000-8000-000000000079",
+              "rarity_upgrades": 1
+            }
+          },
+          {
+            "name": " Ender Relic",
+            "data": {
+              "id": "ENDER_RELIC",
+              "uuid": "00000000-0000-4000-8000-000000000080",
+              "rarity_upgrades": 1
+            }
+          },
+          {
+            "name": " Gold Gift Talisman",
+            "data": {
+              "id": "GOLD_GIFT_TALISMAN",
+              "uuid": "00000000-0000-4000-8000-000000000081",
+              "rarity_upgrades": 1
+            }
+          },
+          {
+            "name": "Handy Blood Chalice",
+            "data": {
+              "id": "HANDY_BLOOD_CHALICE",
+              "uuid": "00000000-0000-4000-8000-000000000082"
+            }
+          },
+          {
+            "name": " Intimidation Relic",
+            "data": {
+              "id": "INTIMIDATION_RELIC",
+              "uuid": "00000000-0000-4000-8000-000000000083",
+              "rarity_upgrades": 1
+            }
+          },
+          {
+            "name": "Master Skull - Tier 3",
+            "data": {
+              "id": "MASTER_SKULL_TIER_3",
+              "uuid": "00000000-0000-4000-8000-000000000084"
+            }
+          },
+          {
+            "name": "Pocket Espresso Machine",
+            "data": {
+              "id": "POCKET_ESPRESSO_MACHINE",
+              "uuid": "00000000-0000-4000-8000-000000000085"
+            }
+          },
+          {
+            "name": " Relic of Power",
+            "data": {
+              "id": "POWER_RELIC",
+              "uuid": "00000000-0000-4000-8000-000000000086",
+              "rarity_upgrades": 1,
+              "gems": {
+                "TOPAZ_0": {
+                  "quality": "PERFECT"
+                },
+                "AMBER_0": "PERFECT",
+                "JASPER_0": "PERFECT",
+                "OPAL_0": "PERFECT",
+                "AQUAMARINE_0": "PERFECT",
+                "JADE_0": {
+                  "quality": "PERFECT"
+                },
+                "PERIDOT_0": "PERFECT",
+                "ONYX_0": "PERFECT",
+                "CITRINE_0": "PERFECT",
+                "RUBY_0": "PERFECT",
+                "AMETHYST_0": "PERFECT",
+                "SAPPHIRE_0": "PERFECT"
+              }
+            }
+          },
+          {
+            "name": "Ring of the Century",
+            "data": {
+              "id": "CENTURY_RING",
+              "uuid": "00000000-0000-4000-8000-000000000087",
+              "rarity_upgrades": 1
+            }
+          }
+        ]
+      },
+      "0": {
+        "at": 1797000179159,
+        "of": 0,
+        "items": [
+          {
+            "name": "Beastslayer\u0027s Codex",
+            "data": {
+              "id": "BEASTSLAYERS_CODEX",
+              "uuid": "00000000-0000-4000-8000-000000000088"
+            }
+          }
+        ]
+      },
+      "3": {
+        "at": 1796988574600,
+        "of": 6,
+        "items": [
+          {
+            "name": "Witch\u0027s Talisman",
+            "data": {
+              "id": "WITCH_TALISMAN",
+              "uuid": "00000000-0000-4000-8000-000000000089"
+            }
+          },
+          {
+            "name": "Wood Affinity Talisman",
+            "data": {
+              "id": "WOOD_TALISMAN",
+              "uuid": "00000000-0000-4000-8000-000000000090"
+            }
+          },
+          {
+            "name": "Accretion Ring",
+            "data": {
+              "id": "ACCRETION_RING",
+              "uuid": "00000000-0000-4000-8000-000000000091"
+            }
+          },
+          {
+            "name": "Agarimoo Artifact",
+            "data": {
+              "id": "AGARIMOO_ARTIFACT",
+              "uuid": "00000000-0000-4000-8000-000000000092",
+              "rarity_upgrades": 1
+            }
+          },
+          {
+            "name": "Anita\u0027s Artifact",
+            "data": {
+              "id": "ANITA_ARTIFACT",
+              "uuid": "00000000-0000-4000-8000-000000000093",
+              "rarity_upgrades": 1
+            }
+          },
+          {
+            "name": "Atmospheric Filter",
+            "data": {
+              "id": "ATMOSPHERIC_FILTER",
+              "uuid": "00000000-0000-4000-8000-000000000094",
+              "rarity_upgrades": 1
+            }
+          },
+          {
+            "name": "Beastslayer\u0027s Codex",
+            "data": {
+              "id": "BEASTSLAYERS_CODEX",
+              "uuid": "00000000-0000-4000-8000-000000000088"
+            }
+          },
+          {
+            "name": "Blood Donor Ring",
+            "data": {
+              "id": "BLOOD_DONOR_RING",
+              "uuid": "00000000-0000-4000-8000-000000000095"
+            }
+          },
+          {
+            "name": "Dante\u0027s Talisman",
+            "data": {
+              "id": "DANTE_TALISMAN",
+              "uuid": "00000000-0000-4000-8000-000000000096",
+              "modifier": "none",
+              "rarity_upgrades": 1
+            }
+          },
+          {
+            "name": " Experience Artifact",
+            "data": {
+              "id": "EXPERIENCE_ARTIFACT",
+              "uuid": "00000000-0000-4000-8000-000000000097",
+              "rarity_upgrades": 1
+            }
+          },
+          {
+            "name": "Feather Artifact",
+            "data": {
+              "id": "FEATHER_ARTIFACT",
+              "uuid": "00000000-0000-4000-8000-000000000098",
+              "rarity_upgrades": 1
+            }
+          },
+          {
+            "name": "Glacial Artifact",
+            "data": {
+              "id": "GLACIAL_ARTIFACT",
+              "uuid": "00000000-0000-4000-8000-000000000099",
+              "rarity_upgrades": 1
+            }
+          },
+          {
+            "name": " Haste Artifact",
+            "data": {
+              "id": "HASTE_ARTIFACT",
+              "uuid": "00000000-0000-4000-8000-000000000100",
+              "rarity_upgrades": 1
+            }
+          },
+          {
+            "name": "Honeycomb Artifact",
+            "data": {
+              "id": "HONEYCOMB_ARTIFACT",
+              "uuid": "00000000-0000-4000-8000-000000000101"
+            }
+          },
+          {
+            "name": "InfiniPot™",
+            "data": {
+              "id": "INFINIPOT",
+              "uuid": "00000000-0000-4000-8000-000000000102"
+            }
+          },
+          {
+            "name": "Jungle Amulet",
+            "data": {
+              "id": "JUNGLE_AMULET",
+              "uuid": "00000000-0000-4000-8000-000000000103"
+            }
+          },
+          {
+            "name": "Junk Artifact",
+            "data": {
+              "id": "JUNK_ARTIFACT",
+              "uuid": "00000000-0000-4000-8000-000000000104",
+              "rarity_upgrades": 1
+            }
+          },
+          {
+            "name": "Large Fish Bowl",
+            "data": {
+              "id": "LARGE_FISH_BOWL",
+              "uuid": "00000000-0000-4000-8000-000000000105",
+              "rarity_upgrades": 1
+            }
+          },
+          {
+            "name": " Lush Artifact",
+            "data": {
+              "id": "LUSH_ARTIFACT",
+              "uuid": "00000000-0000-4000-8000-000000000106",
+              "rarity_upgrades": 1
+            }
+          },
+          {
+            "name": "Magnetic Talisman",
+            "data": {
+              "id": "MAGNETIC_TALISMAN",
+              "uuid": "00000000-0000-4000-8000-000000000107"
+            }
+          },
+          {
+            "name": "Night Vision Charm",
+            "data": {
+              "id": "NIGHT_VISION_CHARM",
+              "uuid": "00000000-0000-4000-8000-000000000108"
+            }
+          },
+          {
+            "name": " Pesthunter Relic",
+            "data": {
+              "id": "PESTHUNTER_RELIC",
+              "uuid": "00000000-0000-4000-8000-000000000109",
+              "rarity_upgrades": 1
+            }
+          },
+          {
+            "name": "Potion Affinity Artifact",
+            "data": {
+              "id": "ARTIFACT_POTION_AFFINITY",
+              "uuid": "00000000-0000-4000-8000-000000000110",
+              "rarity_upgrades": 1
+            }
+          },
+          {
+            "name": " Prestige Chocolate Realm",
+            "data": {
+              "id": "PRESTIGE_CHOCOLATE_REALM",
+              "uuid": "00000000-0000-4000-8000-000000000111",
+              "rarity_upgrades": 1
+            }
+          }
+        ]
+      },
+      "4": {
+        "at": 1797107409376,
+        "of": 6,
+        "items": [
+          {
+            "name": "Soul Campfire Scion Badge III",
+            "data": {
+              "id": "SOUL_CAMPFIRE_TALISMAN_15",
+              "uuid": "00000000-0000-4000-8000-000000000112",
+              "rarity_upgrades": 1
+            }
+          },
+          {
+            "name": "Speed Artifact",
+            "data": {
+              "id": "SPEED_ARTIFACT",
+              "uuid": "00000000-0000-4000-8000-000000000113",
+              "rarity_upgrades": 1
+            }
+          },
+          {
+            "name": "Student\u0027s Studies",
+            "data": {
+              "id": "STUDENT_STUDIES",
+              "uuid": "00000000-0000-4000-8000-000000000114"
+            }
+          },
+          {
+            "name": "Trapper Crest",
+            "data": {
+              "id": "TRAPPER_CREST",
+              "uuid": "00000000-0000-4000-8000-000000000115",
+              "rarity_upgrades": 1
+            }
+          },
+          {
+            "name": "Weathered Pocket Lightning Rod",
+            "data": {
+              "id": "WEATHERED_POCKET_LIGHTNING_ROD",
+              "uuid": "00000000-0000-4000-8000-000000000116"
+            }
+          },
+          {
+            "name": "Wolf Ring",
+            "data": {
+              "id": "WOLF_RING",
+              "uuid": "00000000-0000-4000-8000-000000000117"
+            }
+          },
+          {
+            "name": "Anguish Talisman",
+            "data": {
+              "id": "ANGUISH_TALISMAN",
+              "uuid": "00000000-0000-4000-8000-000000000118",
+              "rarity_upgrades": 1
+            }
+          },
+          {
+            "name": "Blood God Crest",
+            "data": {
+              "id": "BLOOD_GOD_CREST",
+              "uuid": "00000000-0000-4000-8000-000000000119"
+            }
+          },
+          {
+            "name": "Bucket of Dye",
+            "data": {
+              "id": "BUCKET_OF_DYE",
+              "uuid": "00000000-0000-4000-8000-000000000120",
+              "rarity_upgrades": 1
+            }
+          },
+          {
+            "name": "Campfire God Badge I",
+            "data": {
+              "id": "CAMPFIRE_TALISMAN_21",
+              "uuid": "00000000-0000-4000-8000-000000000121",
+              "rarity_upgrades": 1
+            }
+          },
+          {
+            "name": "Devour Ring",
+            "data": {
+              "id": "DEVOUR_RING",
+              "uuid": "00000000-0000-4000-8000-000000000122",
+              "rarity_upgrades": 1
+            }
+          },
+          {
+            "name": "Eternal Hoof",
+            "data": {
+              "id": "ETERNAL_HOOF",
+              "uuid": "00000000-0000-4000-8000-000000000123",
+              "rarity_upgrades": 1
+            }
+          },
+          {
+            "name": "Farmer Orb",
+            "data": {
+              "id": "FARMER_ORB",
+              "uuid": "00000000-0000-4000-8000-000000000124"
+            }
+          },
+          {
+            "name": "Fermento Artifact",
+            "data": {
+              "id": "FERMENTO_ARTIFACT",
+              "uuid": "00000000-0000-4000-8000-000000000125",
+              "rarity_upgrades": 1
+            }
+          },
+          {
+            "name": "Fire Talisman",
+            "data": {
+              "id": "FIRE_TALISMAN",
+              "uuid": "00000000-0000-4000-8000-000000000126"
+            }
+          },
+          {
+            "name": " Glossy Mineral Talisman",
+            "data": {
+              "id": "GLOSSY_MINERAL_TALISMAN",
+              "uuid": "00000000-0000-4000-8000-000000000127",
+              "modifier": "none",
+              "rarity_upgrades": 1
+            }
+          },
+          {
+            "name": "Healing Ring",
+            "data": {
+              "id": "HEALING_RING",
+              "uuid": "00000000-0000-4000-8000-000000000128"
+            }
+          },
+          {
+            "name": "Lava Talisman",
+            "data": {
+              "id": "LAVA_TALISMAN",
+              "uuid": "00000000-0000-4000-8000-000000000129"
+            }
+          },
+          {
+            "name": " Legendary Ring of Love",
+            "data": {
+              "id": "WEDDING_RING_9",
+              "uuid": "00000000-0000-4000-8000-000000000130",
+              "rarity_upgrades": 1
+            }
+          },
+          {
+            "name": " Moonlight Crystal",
+            "data": {
+              "id": "MOONLIGHT_CRYSTAL",
+              "uuid": "00000000-0000-4000-8000-000000000131",
+              "rarity_upgrades": 1
+            }
+          },
+          {
+            "name": "Odger\u0027s Silver Tooth",
+            "data": {
+              "id": "ODGERS_SILVER_TOOTH",
+              "uuid": "00000000-0000-4000-8000-000000000132"
+            }
+          },
+          {
+            "name": " Personal Deletor 7000",
+            "data": {
+              "id": "PERSONAL_DELETOR_7000",
+              "uuid": "00000000-0000-4000-8000-000000000133",
+              "rarity_upgrades": 1
+            }
+          },
+          {
+            "name": "Runebook",
+            "data": {
+              "id": "RUNEBOOK",
+              "uuid": "00000000-0000-4000-8000-000000000134"
+            }
+          },
+          {
+            "name": " Scarf\u0027s Grimoire",
+            "data": {
+              "id": "SCARF_GRIMOIRE",
+              "uuid": "00000000-0000-4000-8000-000000000135",
+              "rarity_upgrades": 1
+            }
+          },
+          {
+            "name": "Sea Creature Artifact",
+            "data": {
+              "id": "SEA_CREATURE_ARTIFACT",
+              "uuid": "00000000-0000-4000-8000-000000000136",
+              "rarity_upgrades": 1
+            }
+          },
+          {
+            "name": " Shark Tooth Heirloom",
+            "data": {
+              "id": "RAZOR_SHARP_SHARK_TOOTH_NECKLACE",
+              "uuid": "00000000-0000-4000-8000-000000000137",
+              "rarity_upgrades": 1
+            }
+          }
+        ]
+      }
+    },
+    "pets": {
+      "1": {
+        "at": 1797342308144,
+        "of": 3,
+        "items": [
+          {
+            "name": "⭐ [Lvl 100] Hermit Crab",
+            "data": {
+              "id": "PET",
+              "uuid": "00000000-0000-4000-8000-000000000138",
+              "petInfo": {
+                "type": "HERMIT_CRAB",
+                "tier": "MYTHIC",
+                "heldItem": "BURNT_TEXTS",
+                "level": 100
+              }
+            }
+          },
+          {
+            "name": "⭐ [Lvl 98] Precursor Drone",
+            "data": {
+              "id": "PET",
+              "uuid": "00000000-0000-4000-8000-000000000139",
+              "petInfo": {
+                "type": "PRECURSOR_DRONE",
+                "tier": "LEGENDARY",
+                "heldItem": "PET_ITEM_FISHING_SKILL_BOOST_EPIC",
+                "level": 98
+              }
+            }
+          },
+          {
+            "name": "⭐ [Lvl 73] Parrot",
+            "data": {
+              "id": "PET",
+              "uuid": "00000000-0000-4000-8000-000000000140",
+              "petInfo": {
+                "type": "PARROT",
+                "tier": "EPIC",
+                "heldItem": "PET_ITEM_MINING_SKILL_BOOST_RARE",
+                "level": 73
+              }
+            }
+          },
+          {
+            "name": "[Lvl 100] Enderman ✦",
+            "data": {
+              "id": "PET",
+              "uuid": "00000000-0000-4000-8000-000000000141",
+              "petInfo": {
+                "type": "ENDERMAN",
+                "tier": "MYTHIC",
+                "heldItem": "CROCHET_TIGER_PLUSHIE",
+                "level": 100
+              }
+            }
+          },
+          {
+            "name": "[Lvl 100] Flying Fish",
+            "data": {
+              "id": "PET",
+              "uuid": "00000000-0000-4000-8000-000000000142",
+              "petInfo": {
+                "type": "FLYING_FISH",
+                "tier": "MYTHIC",
+                "heldItem": "EDIBLE_SEAWEED",
+                "level": 100
+              }
+            }
+          },
+          {
+            "name": "[Lvl 100] Griffin",
+            "data": {
+              "id": "PET",
+              "uuid": "00000000-0000-4000-8000-000000000143",
+              "petInfo": {
+                "type": "GRIFFIN",
+                "tier": "MYTHIC",
+                "heldItem": "CROCHET_TIGER_PLUSHIE",
+                "level": 100
+              }
+            }
+          },
+          {
+            "name": "[Lvl 100] Guardian",
+            "data": {
+              "id": "PET",
+              "uuid": "00000000-0000-4000-8000-000000000144",
+              "petInfo": {
+                "type": "GUARDIAN",
+                "tier": "MYTHIC",
+                "heldItem": "PET_ITEM_ALL_SKILLS_BOOST_COMMON",
+                "level": 100
+              }
+            }
+          },
+          {
+            "name": "[Lvl 100] Mithril Golem",
+            "data": {
+              "id": "PET",
+              "uuid": "00000000-0000-4000-8000-000000000145",
+              "petInfo": {
+                "type": "MITHRIL_GOLEM",
+                "tier": "MYTHIC",
+                "heldItem": "PET_ITEM_MINING_SKILL_BOOST_RARE",
+                "level": 100
+              }
+            }
+          },
+          {
+            "name": "[Lvl 200] Golden Dragon",
+            "data": {
+              "id": "PET",
+              "uuid": "00000000-0000-4000-8000-000000000146",
+              "petInfo": {
+                "type": "GOLDEN_DRAGON",
+                "tier": "LEGENDARY",
+                "heldItem": "HEPHAESTUS_REMEDIES",
+                "level": 200
+              }
+            }
+          },
+          {
+            "name": "[Lvl 100] Ammonite",
+            "data": {
+              "id": "PET",
+              "uuid": "00000000-0000-4000-8000-000000000147",
+              "petInfo": {
+                "type": "AMMONITE",
+                "tier": "LEGENDARY",
+                "heldItem": "BEJEWELED_COLLAR",
+                "level": 100
+              }
+            }
+          },
+          {
+            "name": "[Lvl 100] Armadillo",
+            "data": {
+              "id": "PET",
+              "uuid": "00000000-0000-4000-8000-000000000148",
+              "petInfo": {
+                "type": "ARMADILLO",
+                "tier": "LEGENDARY",
+                "level": 100
+              }
+            }
+          },
+          {
+            "name": "[Lvl 100] Bal",
+            "data": {
+              "id": "PET",
+              "uuid": "00000000-0000-4000-8000-000000000149",
+              "petInfo": {
+                "type": "BAL",
+                "tier": "LEGENDARY",
+                "heldItem": "PET_ITEM_MINING_SKILL_BOOST_RARE",
+                "level": 100
+              }
+            }
+          },
+          {
+            "name": "[Lvl 100] Black Cat ✦",
+            "data": {
+              "id": "PET",
+              "uuid": "00000000-0000-4000-8000-000000000150",
+              "petInfo": {
+                "type": "BLACK_CAT",
+                "tier": "LEGENDARY",
+                "heldItem": "UNALLOYED_SPEED",
+                "level": 100
+              }
+            }
+          },
+          {
+            "name": "[Lvl 100] Blue Whale",
+            "data": {
+              "id": "PET",
+              "uuid": "00000000-0000-4000-8000-000000000151",
+              "petInfo": {
+                "type": "BLUE_WHALE",
+                "tier": "LEGENDARY",
+                "heldItem": "CROCHET_TIGER_PLUSHIE",
+                "level": 100
+              }
+            }
+          },
+          {
+            "name": "[Lvl 100] Glacite Golem",
+            "data": {
+              "id": "PET",
+              "uuid": "00000000-0000-4000-8000-000000000152",
+              "petInfo": {
+                "type": "GLACITE_GOLEM",
+                "tier": "LEGENDARY",
+                "heldItem": "PET_ITEM_QUICK_CLAW",
+                "level": 100
+              }
+            }
+          },
+          {
+            "name": "[Lvl 100] Goblin",
+            "data": {
+              "id": "PET",
+              "uuid": "00000000-0000-4000-8000-000000000153",
+              "petInfo": {
+                "type": "GOBLIN",
+                "tier": "LEGENDARY",
+                "heldItem": "BEJEWELED_COLLAR",
+                "level": 100
+              }
+            }
+          },
+          {
+            "name": "[Lvl 100] Mammoth",
+            "data": {
+              "id": "PET",
+              "uuid": "00000000-0000-4000-8000-000000000154",
+              "petInfo": {
+                "type": "MAMMOTH",
+                "tier": "LEGENDARY",
+                "heldItem": "PET_ITEM_MINING_SKILL_BOOST_RARE",
+                "level": 100
+              }
+            }
+          },
+          {
+            "name": "[Lvl 100] Mole",
+            "data": {
+              "id": "PET",
+              "uuid": "00000000-0000-4000-8000-000000000155",
+              "petInfo": {
+                "type": "MOLE",
+                "tier": "LEGENDARY",
+                "heldItem": "PET_ITEM_MINING_SKILL_BOOST_RARE",
+                "level": 100
+              }
+            }
+          },
+          {
+            "name": "[Lvl 100] Mooshroom Cow",
+            "data": {
+              "id": "PET",
+              "uuid": "00000000-0000-4000-8000-000000000156",
+              "petInfo": {
+                "type": "MOOSHROOM_COW",
+                "tier": "LEGENDARY",
+                "heldItem": "GREEN_BANDANA",
+                "level": 100
+              }
+            }
+          },
+          {
+            "name": "[Lvl 100] Scatha",
+            "data": {
+              "id": "PET",
+              "uuid": "00000000-0000-4000-8000-000000000009",
+              "petInfo": {
+                "type": "SCATHA",
+                "tier": "LEGENDARY",
+                "heldItem": "HEPHAESTUS_RELIC",
+                "level": 100
+              }
+            }
+          },
+          {
+            "name": "[Lvl 100] Silverfish",
+            "data": {
+              "id": "PET",
+              "uuid": "00000000-0000-4000-8000-000000000157",
+              "petInfo": {
+                "type": "SILVERFISH",
+                "tier": "LEGENDARY",
+                "heldItem": "PET_ITEM_MINING_SKILL_BOOST_RARE",
+                "level": 100
+              }
+            }
+          },
+          {
+            "name": "[Lvl 100] Sloth",
+            "data": {
+              "id": "PET",
+              "uuid": "00000000-0000-4000-8000-000000000158",
+              "petInfo": {
+                "type": "SLOTH",
+                "tier": "LEGENDARY",
+                "heldItem": "WINDING_IVY",
+                "level": 100
+              }
+            }
+          },
+          {
+            "name": "[Lvl 100] Squid",
+            "data": {
+              "id": "PET",
+              "uuid": "00000000-0000-4000-8000-000000000159",
+              "petInfo": {
+                "type": "SQUID",
+                "tier": "LEGENDARY",
+                "heldItem": "PET_ITEM_BUBBLEGUM",
+                "level": 100
+              }
+            }
+          },
+          {
+            "name": "[Lvl 98] Megalodon",
+            "data": {
+              "id": "PET",
+              "uuid": "00000000-0000-4000-8000-000000000160",
+              "petInfo": {
+                "type": "MEGALODON",
+                "tier": "LEGENDARY",
+                "heldItem": "PET_ITEM_FISHING_SKILL_BOOST_RARE",
+                "level": 98
+              }
+            }
+          },
+          {
+            "name": "[Lvl 97] Ghoul",
+            "data": {
+              "id": "PET",
+              "uuid": "00000000-0000-4000-8000-000000000161",
+              "petInfo": {
+                "type": "GHOUL",
+                "tier": "LEGENDARY",
+                "heldItem": "PET_ITEM_COMBAT_SKILL_BOOST_UNCOMMON",
+                "level": 97
+              }
+            }
+          },
+          {
+            "name": "[Lvl 95] Tarantula",
+            "data": {
+              "id": "PET",
+              "uuid": "00000000-0000-4000-8000-000000000162",
+              "petInfo": {
+                "type": "TARANTULA",
+                "tier": "LEGENDARY",
+                "level": 95
+              }
+            }
+          },
+          {
+            "name": "[Lvl 94] Baby Yeti",
+            "data": {
+              "id": "PET",
+              "uuid": "00000000-0000-4000-8000-000000000163",
+              "petInfo": {
+                "type": "BABY_YETI",
+                "tier": "LEGENDARY",
+                "heldItem": "DWARF_TURTLE_SHELMET",
+                "level": 94
+              }
+            }
+          },
+          {
+            "name": "[Lvl 93] Monkey",
+            "data": {
+              "id": "PET",
+              "uuid": "00000000-0000-4000-8000-000000000164",
+              "petInfo": {
+                "type": "MONKEY",
+                "tier": "LEGENDARY",
+                "heldItem": "PET_ITEM_FORAGING_SKILL_BOOST_EPIC",
+                "level": 93
+              }
+            }
+          }
+        ]
+      },
+      "2": {
+        "at": 1797239417791,
+        "of": 3,
+        "items": [
+          {
+            "name": "[Lvl 93] Wolf",
+            "data": {
+              "id": "PET",
+              "uuid": "00000000-0000-4000-8000-000000000165",
+              "petInfo": {
+                "type": "WOLF",
+                "tier": "LEGENDARY",
+                "heldItem": "DWARF_TURTLE_SHELMET",
+                "level": 93
+              }
+            }
+          },
+          {
+            "name": "[Lvl 81] Ammonite",
+            "data": {
+              "id": "PET",
+              "uuid": "00000000-0000-4000-8000-000000000166",
+              "petInfo": {
+                "type": "AMMONITE",
+                "tier": "LEGENDARY",
+                "heldItem": "PET_ITEM_FISHING_SKILL_BOOST_EPIC",
+                "level": 81
+              }
+            }
+          },
+          {
+            "name": "[Lvl 80] Hedgehog",
+            "data": {
+              "id": "PET",
+              "uuid": "00000000-0000-4000-8000-000000000167",
+              "petInfo": {
+                "type": "HEDGEHOG",
+                "tier": "LEGENDARY",
+                "level": 80
+              }
+            }
+          },
+          {
+            "name": "[Lvl 79] Ocelot",
+            "data": {
+              "id": "PET",
+              "uuid": "00000000-0000-4000-8000-000000000168",
+              "petInfo": {
+                "type": "OCELOT",
+                "tier": "LEGENDARY",
+                "heldItem": "PET_ITEM_ALL_SKILLS_BOOST_COMMON",
+                "level": 79
+              }
+            }
+          },
+          {
+            "name": "[Lvl 42] Spirit",
+            "data": {
+              "id": "PET",
+              "uuid": "00000000-0000-4000-8000-000000000169",
+              "petInfo": {
+                "type": "SPIRIT",
+                "tier": "LEGENDARY",
+                "level": 42
+              }
+            }
+          },
+          {
+            "name": "[Lvl 29] Reindeer",
+            "data": {
+              "id": "PET",
+              "uuid": "00000000-0000-4000-8000-000000000170",
+              "petInfo": {
+                "type": "REINDEER",
+                "tier": "LEGENDARY",
+                "level": 29
+              }
+            }
+          },
+          {
+            "name": "[Lvl 1] Dolphin",
+            "data": {
+              "id": "PET",
+              "uuid": "00000000-0000-4000-8000-000000000171",
+              "petInfo": {
+                "type": "DOLPHIN",
+                "tier": "LEGENDARY",
+                "level": 1
+              }
+            }
+          },
+          {
+            "name": "[Lvl 1] Owl",
+            "data": {
+              "id": "PET",
+              "uuid": "00000000-0000-4000-8000-000000000172",
+              "petInfo": {
+                "type": "OWL",
+                "tier": "LEGENDARY",
+                "level": 1
+              }
+            }
+          },
+          {
+            "name": "[Lvl 1] Rat",
+            "data": {
+              "id": "PET",
+              "uuid": "00000000-0000-4000-8000-000000000173",
+              "petInfo": {
+                "type": "RAT",
+                "tier": "LEGENDARY",
+                "level": 1
+              }
+            }
+          },
+          {
+            "name": "[Lvl 1] Slug",
+            "data": {
+              "id": "PET",
+              "uuid": "00000000-0000-4000-8000-000000000174",
+              "petInfo": {
+                "type": "SLUG",
+                "tier": "LEGENDARY",
+                "level": 1
+              }
+            }
+          },
+          {
+            "name": "[Lvl 100] Crow",
+            "data": {
+              "id": "PET",
+              "uuid": "00000000-0000-4000-8000-000000000175",
+              "petInfo": {
+                "type": "CROW",
+                "tier": "EPIC",
+                "heldItem": "PET_ITEM_FORAGING_SKILL_BOOST_UNCOMMON",
+                "level": 100
+              }
+            }
+          },
+          {
+            "name": "[Lvl 100] Magma Cube",
+            "data": {
+              "id": "PET",
+              "uuid": "00000000-0000-4000-8000-000000000176",
+              "petInfo": {
+                "type": "MAGMA_CUBE",
+                "tier": "EPIC",
+                "level": 100
+              }
+            }
+          },
+          {
+            "name": "[Lvl 100] Ocelot",
+            "data": {
+              "id": "PET",
+              "uuid": "00000000-0000-4000-8000-000000000177",
+              "petInfo": {
+                "type": "OCELOT",
+                "tier": "EPIC",
+                "heldItem": "PET_ITEM_FORAGING_SKILL_BOOST_COMMON",
+                "level": 100
+              }
+            }
+          },
+          {
+            "name": "[Lvl 100] Rabbit",
+            "data": {
+              "id": "PET",
+              "uuid": "00000000-0000-4000-8000-000000000178",
+              "petInfo": {
+                "type": "RABBIT",
+                "tier": "EPIC",
+                "heldItem": "YELLOW_BANDANA",
+                "level": 100
+              }
+            }
+          },
+          {
+            "name": "[Lvl 84] Tiger",
+            "data": {
+              "id": "PET",
+              "uuid": "00000000-0000-4000-8000-000000000179",
+              "petInfo": {
+                "type": "TIGER",
+                "tier": "EPIC",
+                "heldItem": "CROCHET_TIGER_PLUSHIE",
+                "level": 84
+              }
+            }
+          },
+          {
+            "name": "[Lvl 69] Slug",
+            "data": {
+              "id": "PET",
+              "uuid": "00000000-0000-4000-8000-000000000180",
+              "petInfo": {
+                "type": "SLUG",
+                "tier": "EPIC",
+                "heldItem": "PET_ITEM_FARMING_SKILL_BOOST_UNCOMMON",
+                "level": 69
+              }
+            }
+          },
+          {
+            "name": "[Lvl 58] Sheep",
+            "data": {
+              "id": "PET",
+              "uuid": "00000000-0000-4000-8000-000000000181",
+              "petInfo": {
+                "type": "SHEEP",
+                "tier": "EPIC",
+                "heldItem": "PET_ITEM_TEXTBOOK",
+                "level": 58
+              }
+            }
+          },
+          {
+            "name": "[Lvl 17] Tarantula",
+            "data": {
+              "id": "PET",
+              "uuid": "00000000-0000-4000-8000-000000000182",
+              "petInfo": {
+                "type": "TARANTULA",
+                "tier": "EPIC",
+                "level": 17
+              }
+            }
+          },
+          {
+            "name": "[Lvl 1] Dolphin",
+            "data": {
+              "id": "PET",
+              "uuid": "00000000-0000-4000-8000-000000000183",
+              "petInfo": {
+                "type": "DOLPHIN",
+                "tier": "EPIC",
+                "level": 1
+              }
+            }
+          },
+          {
+            "name": "[Lvl 1] Dolphin",
+            "data": {
+              "id": "PET",
+              "uuid": "00000000-0000-4000-8000-000000000184",
+              "petInfo": {
+                "type": "DOLPHIN",
+                "tier": "EPIC",
+                "level": 1
+              }
+            }
+          },
+          {
+            "name": "[Lvl 1] Flying Fish",
+            "data": {
+              "id": "PET",
+              "uuid": "00000000-0000-4000-8000-000000000185",
+              "petInfo": {
+                "type": "FLYING_FISH",
+                "tier": "EPIC",
+                "level": 1
+              }
+            }
+          },
+          {
+            "name": "[Lvl 1] Rock",
+            "data": {
+              "id": "PET",
+              "uuid": "00000000-0000-4000-8000-000000000186",
+              "petInfo": {
+                "type": "ROCK",
+                "tier": "EPIC",
+                "level": 1
+              }
+            }
+          },
+          {
+            "name": "[Lvl 1] Slug",
+            "data": {
+              "id": "PET",
+              "uuid": "00000000-0000-4000-8000-000000000187",
+              "petInfo": {
+                "type": "SLUG",
+                "tier": "EPIC",
+                "level": 1
+              }
+            }
+          },
+          {
+            "name": "[Lvl 71] Enderman",
+            "data": {
+              "id": "PET",
+              "uuid": "00000000-0000-4000-8000-000000000188",
+              "petInfo": {
+                "type": "ENDERMAN",
+                "tier": "RARE",
+                "heldItem": "PET_ITEM_SPOOKY_CUPCAKE",
+                "level": 71
+              }
+            }
+          },
+          {
+            "name": "[Lvl 1] Dolphin",
+            "data": {
+              "id": "PET",
+              "uuid": "00000000-0000-4000-8000-000000000189",
+              "petInfo": {
+                "type": "DOLPHIN",
+                "tier": "RARE",
+                "level": 1
+              }
+            }
+          },
+          {
+            "name": "[Lvl 1] Hermit Crab",
+            "data": {
+              "id": "PET",
+              "uuid": "00000000-0000-4000-8000-000000000190",
+              "petInfo": {
+                "type": "HERMIT_CRAB",
+                "tier": "RARE",
+                "level": 1
+              }
+            }
+          },
+          {
+            "name": "[Lvl 1] Rock",
+            "data": {
+              "id": "PET",
+              "uuid": "00000000-0000-4000-8000-000000000191",
+              "petInfo": {
+                "type": "ROCK",
+                "tier": "RARE",
+                "level": 1
+              }
+            }
+          },
+          {
+            "name": "[Lvl 1] Droplet Wisp",
+            "data": {
+              "id": "PET",
+              "uuid": "00000000-0000-4000-8000-000000000192",
+              "petInfo": {
+                "type": "DROPLET_WISP",
+                "tier": "UNCOMMON",
+                "level": 1
+              }
+            }
+          }
+        ]
+      },
+      "3": {
+        "at": 1797342309644,
+        "of": 3,
+        "items": [
+          {
+            "name": "[Lvl 1] Grandma Wolf",
+            "data": {
+              "id": "PET",
+              "petInfo": {
+                "type": "GRANDMA_WOLF",
+                "tier": "UNCOMMON",
+                "level": 1
+              }
+            }
+          },
+          {
+            "name": "[Lvl 1] Rock",
+            "data": {
+              "id": "PET",
+              "uuid": "00000000-0000-4000-8000-000000000193",
+              "petInfo": {
+                "type": "ROCK",
+                "tier": "UNCOMMON",
+                "level": 1
+              }
+            }
+          },
+          {
+            "name": "[Lvl 63] Frog",
+            "data": {
+              "id": "PET",
+              "uuid": "00000000-0000-4000-8000-000000000194",
+              "petInfo": {
+                "type": "FROG",
+                "tier": "COMMON",
+                "level": 63
+              }
+            }
+          },
+          {
+            "name": "[Lvl 59] Guardian",
+            "data": {
+              "id": "PET",
+              "uuid": "00000000-0000-4000-8000-000000000195",
+              "petInfo": {
+                "type": "GUARDIAN",
+                "tier": "COMMON",
+                "level": 59
+              }
+            }
+          },
+          {
+            "name": "[Lvl 47] Bee",
+            "data": {
+              "id": "PET",
+              "uuid": "00000000-0000-4000-8000-000000000196",
+              "petInfo": {
+                "type": "BEE",
+                "tier": "COMMON",
+                "level": 47
+              }
+            }
+          },
+          {
+            "name": "[Lvl 5] Griffin",
+            "data": {
+              "id": "PET",
+              "uuid": "00000000-0000-4000-8000-000000000197",
+              "petInfo": {
+                "type": "GRIFFIN",
+                "tier": "COMMON",
+                "level": 5
+              }
+            }
+          },
+          {
+            "name": "[Lvl 1] Dolphin",
+            "data": {
+              "id": "PET",
+              "uuid": "00000000-0000-4000-8000-000000000198",
+              "petInfo": {
+                "type": "DOLPHIN",
+                "tier": "COMMON",
+                "level": 1
+              }
+            }
+          },
+          {
+            "name": "[Lvl 1] Rock",
+            "data": {
+              "id": "PET",
+              "uuid": "00000000-0000-4000-8000-000000000199",
+              "petInfo": {
+                "type": "ROCK",
+                "tier": "COMMON",
+                "level": 1
+              }
+            }
+          }
+        ]
+      }
+    },
+    "attributes": {
+      "1": {
+        "at": 1797331367915,
+        "of": 12,
+        "items": []
+      },
+      "2": {
+        "at": 1797331368418,
+        "of": 12,
+        "items": []
+      },
+      "4": {
+        "at": 1797331369916,
+        "of": 12,
+        "items": []
+      },
+      "6": {
+        "at": 1797331371416,
+        "of": 12,
+        "items": []
+      },
+      "9": {
+        "at": 1797331374918,
+        "of": 12,
+        "items": []
+      },
+      "11": {
+        "at": 1797331377417,
+        "of": 12,
+        "items": []
+      },
+      "12": {
+        "at": 1797331378411,
+        "of": 12,
+        "items": []
+      },
+      "3": {
+        "at": 1797331368911,
+        "of": 12,
+        "items": []
+      },
+      "5": {
+        "at": 1797331370417,
+        "of": 12,
+        "items": []
+      },
+      "7": {
+        "at": 1797331371911,
+        "of": 12,
+        "items": []
+      },
+      "8": {
+        "at": 1797331372915,
+        "of": 12,
+        "items": []
+      },
+      "10": {
+        "at": 1797331376415,
+        "of": 12,
+        "items": []
+      }
+    },
+    "levels": {
+      "1": {
+        "at": 1797342316141,
+        "of": 2,
+        "items": []
+      },
+      "2": {
+        "at": 1797342318145,
+        "of": 2,
+        "items": []
+      }
+    }
+  },
+  "perks": {
+    "Core of the Mountain": {
+      "at": 1797331393929,
+      "level": 10,
+      "max": 0,
+      "enabled": true
+    },
+    "Old-School": {
+      "at": 1797331393929,
+      "level": 20,
+      "max": 0,
+      "enabled": true
+    },
+    "Professional": {
+      "at": 1797331393929,
+      "level": 140,
+      "max": 0,
+      "enabled": true
+    },
+    "Mole": {
+      "at": 1797331393929,
+      "level": 200,
+      "max": 0,
+      "enabled": true
+    },
+    "Gem Lover": {
+      "at": 1797331393929,
+      "level": 20,
+      "max": 0,
+      "enabled": true
+    },
+    "Seasoned Mineman": {
+      "at": 1797331393929,
+      "level": 0,
+      "max": 100,
+      "enabled": false
+    },
+    "Luck of the Cave": {
+      "at": 1797331393929,
+      "level": 0,
+      "max": 45,
+      "enabled": false
+    },
+    "Efficient Miner": {
+      "at": 1797331393929,
+      "level": 100,
+      "max": 0,
+      "enabled": true
+    },
+    "Quick Forge": {
+      "at": 1797331393929,
+      "level": 0,
+      "max": 20,
+      "enabled": false
+    },
+    "Mining Fortune": {
+      "at": 1797331393929,
+      "level": 50,
+      "max": 0,
+      "enabled": true
+    },
+    "Titanium Insanium": {
+      "at": 1797331393929,
+      "level": 0,
+      "max": 50,
+      "enabled": false
+    },
+    "Mining Speed": {
+      "at": 1797331393929,
+      "level": 50,
+      "max": 0,
+      "enabled": true
+    },
+    "Crystalline": {
+      "at": 1797331393412,
+      "level": 50,
+      "max": 0,
+      "enabled": true
+    },
+    "Gifts from the Departed": {
+      "at": 1797331393412,
+      "level": 100,
+      "max": 0,
+      "enabled": true
+    },
+    "Mining Master": {
+      "at": 1797331393412,
+      "level": 10,
+      "max": 0,
+      "enabled": true
+    },
+    "Dead Man\u0027s Chest": {
+      "at": 1797331393412,
+      "level": 50,
+      "max": 0,
+      "enabled": true
+    },
+    "Vanguard Seeker": {
+      "at": 1797331393412,
+      "level": 50,
+      "max": 0,
+      "enabled": true
+    },
+    "Metal Head": {
+      "at": 1797331393412,
+      "level": 20,
+      "max": 0,
+      "enabled": true
+    },
+    "Rags to Riches": {
+      "at": 1797331393412,
+      "level": 0,
+      "max": 50,
+      "enabled": false
+    },
+    "Eager Adventurer": {
+      "at": 1797331393412,
+      "level": 100,
+      "max": 0,
+      "enabled": true
+    },
+    "No Stone Unturned": {
+      "at": 1797331393412,
+      "level": 50,
+      "max": 0,
+      "enabled": true
+    },
+    "Strong Arm": {
+      "at": 1797331393412,
+      "level": 0,
+      "max": 100,
+      "enabled": false
+    },
+    "Steady Hand": {
+      "at": 1797331393412,
+      "level": 0,
+      "max": 100,
+      "enabled": false
+    },
+    "Warm Heart": {
+      "at": 1797331393412,
+      "level": 50,
+      "max": 0,
+      "enabled": false
+    },
+    "Surveyor": {
+      "at": 1797331393412,
+      "level": 20,
+      "max": 0,
+      "enabled": true
+    },
+    "Speedy Mineman": {
+      "at": 1797331393412,
+      "level": 50,
+      "max": 0,
+      "enabled": true
+    },
+    "Powder Buff": {
+      "at": 1797331393412,
+      "level": 0,
+      "max": 50,
+      "enabled": false
+    },
+    "Fortunate Mineman": {
+      "at": 1797331393412,
+      "level": 50,
+      "max": 0,
+      "enabled": true
+    },
+    "Blockhead": {
+      "at": 1797331393412,
+      "level": 20,
+      "max": 0,
+      "enabled": true
+    },
+    "Subterranean Fisher": {
+      "at": 1797331393412,
+      "level": 0,
+      "max": 40,
+      "enabled": false
+    },
+    "Keep It Cool": {
+      "at": 1797331393412,
+      "level": 0,
+      "max": 50,
+      "enabled": false
+    },
+    "Lonesome Miner": {
+      "at": 1797331393412,
+      "level": 0,
+      "max": 45,
+      "enabled": false
+    },
+    "Great Explorer": {
+      "at": 1797331393412,
+      "level": 0,
+      "max": 20,
+      "enabled": false
+    }
+  },
+  "active_pet": {
+    "tunnels": {
+      "at": 1797343078387,
+      "name": "Scatha",
+      "level": 100
+    }
+  },
+  "marks": {
+    "frozen_skin": {
+      "at": 1797331465861,
+      "tier": 4
+    }
+  },
+  "trees": {
+    "crystaline": {
+      "shaft": 0,
+      "outside": 1797331393929,
+      "perks": {
+        "Core of the Mountain": {
+          "at": 1797331393929,
+          "level": 10,
+          "max": 0,
+          "enabled": true
+        },
+        "Old-School": {
+          "at": 1797331393929,
+          "level": 20,
+          "max": 0,
+          "enabled": true
+        },
+        "Professional": {
+          "at": 1797331393929,
+          "level": 140,
+          "max": 0,
+          "enabled": true
+        },
+        "Mole": {
+          "at": 1797331393929,
+          "level": 200,
+          "max": 0,
+          "enabled": true
+        },
+        "Gem Lover": {
+          "at": 1797331393929,
+          "level": 20,
+          "max": 0,
+          "enabled": true
+        },
+        "Seasoned Mineman": {
+          "at": 1797331393929,
+          "level": 0,
+          "max": 100,
+          "enabled": false
+        },
+        "Luck of the Cave": {
+          "at": 1797331393929,
+          "level": 0,
+          "max": 45,
+          "enabled": false
+        },
+        "Efficient Miner": {
+          "at": 1797331393929,
+          "level": 100,
+          "max": 0,
+          "enabled": true
+        },
+        "Quick Forge": {
+          "at": 1797331393929,
+          "level": 0,
+          "max": 20,
+          "enabled": false
+        },
+        "Mining Fortune": {
+          "at": 1797331393929,
+          "level": 50,
+          "max": 0,
+          "enabled": true
+        },
+        "Titanium Insanium": {
+          "at": 1797331393929,
+          "level": 0,
+          "max": 50,
+          "enabled": false
+        },
+        "Mining Speed": {
+          "at": 1797331393929,
+          "level": 50,
+          "max": 0,
+          "enabled": true
+        },
+        "Crystalline": {
+          "at": 1797331393412,
+          "level": 50,
+          "max": 0,
+          "enabled": true
+        },
+        "Gifts from the Departed": {
+          "at": 1797331393412,
+          "level": 100,
+          "max": 0,
+          "enabled": true
+        },
+        "Mining Master": {
+          "at": 1797331393412,
+          "level": 10,
+          "max": 0,
+          "enabled": true
+        },
+        "Dead Man\u0027s Chest": {
+          "at": 1797331393412,
+          "level": 50,
+          "max": 0,
+          "enabled": true
+        },
+        "Vanguard Seeker": {
+          "at": 1797331393412,
+          "level": 50,
+          "max": 0,
+          "enabled": true
+        },
+        "Metal Head": {
+          "at": 1797331393412,
+          "level": 20,
+          "max": 0,
+          "enabled": true
+        },
+        "Rags to Riches": {
+          "at": 1797331393412,
+          "level": 0,
+          "max": 50,
+          "enabled": false
+        },
+        "Eager Adventurer": {
+          "at": 1797331393412,
+          "level": 100,
+          "max": 0,
+          "enabled": true
+        },
+        "No Stone Unturned": {
+          "at": 1797331393412,
+          "level": 50,
+          "max": 0,
+          "enabled": true
+        },
+        "Strong Arm": {
+          "at": 1797331393412,
+          "level": 0,
+          "max": 100,
+          "enabled": false
+        },
+        "Steady Hand": {
+          "at": 1797331393412,
+          "level": 0,
+          "max": 100,
+          "enabled": false
+        },
+        "Warm Heart": {
+          "at": 1797331393412,
+          "level": 50,
+          "max": 0,
+          "enabled": false
+        },
+        "Surveyor": {
+          "at": 1797331393412,
+          "level": 20,
+          "max": 0,
+          "enabled": true
+        },
+        "Speedy Mineman": {
+          "at": 1797331393412,
+          "level": 50,
+          "max": 0,
+          "enabled": true
+        },
+        "Powder Buff": {
+          "at": 1797331393412,
+          "level": 0,
+          "max": 50,
+          "enabled": false
+        },
+        "Fortunate Mineman": {
+          "at": 1797331393412,
+          "level": 50,
+          "max": 0,
+          "enabled": true
+        },
+        "Blockhead": {
+          "at": 1797331393412,
+          "level": 20,
+          "max": 0,
+          "enabled": true
+        },
+        "Subterranean Fisher": {
+          "at": 1797331393412,
+          "level": 0,
+          "max": 40,
+          "enabled": false
+        },
+        "Keep It Cool": {
+          "at": 1797331393412,
+          "level": 0,
+          "max": 50,
+          "enabled": false
+        },
+        "Lonesome Miner": {
+          "at": 1797331393412,
+          "level": 0,
+          "max": 45,
+          "enabled": false
+        },
+        "Great Explorer": {
+          "at": 1797331393412,
+          "level": 0,
+          "max": 20,
+          "enabled": false
+        }
+      },
+      "top": 1797331393412,
+      "bottom": 1797331393929
+    }
+  },
+  "loadouts": {
+    "spawning": {
+      "at": 1797107380378,
+      "tree": "crystaline",
+      "set": {
+        "necklace": {
+          "name": "Blazing Pendant of Divan",
+          "data": {
+            "id": "DIVAN_PENDANT",
+            "uuid": "00000000-0000-4000-8000-000000000001",
+            "modifier": "blazing",
+            "rarity_upgrades": 1,
+            "gems": {
+              "unlocked_slots": [
+                "AMBER_0",
+                "JADE_0"
+              ],
+              "AMBER_0": {
+                "quality": "PERFECT"
+              },
+              "JADE_0": {
+                "quality": "PERFECT"
+              }
+            },
+            "divan_powder_coating": 1
+          }
+        },
+        "helmet": {
+          "name": "Jaded Helmet of Divan",
+          "data": {
+            "id": "DIVAN_HELMET",
+            "uuid": "00000000-0000-4000-8000-000000000002",
+            "modifier": "jaded",
+            "rarity_upgrades": 1,
+            "enchantments": {
+              "ultimate_wisdom": 5,
+              "protection": 5,
+              "ice_cold": 5,
+              "growth": 5
+            },
+            "gems": {
+              "TOPAZ_0": {
+                "quality": "PERFECT"
+              },
+              "JADE_1": {
+                "quality": "PERFECT"
+              },
+              "AMBER_0": {
+                "quality": "PERFECT"
+              },
+              "AMBER_1": {
+                "quality": "PERFECT"
+              },
+              "unlocked_slots": [
+                "AMBER_0",
+                "JADE_0",
+                "AMBER_1",
+                "JADE_1",
+                "TOPAZ_0"
+              ],
+              "JADE_0": {
+                "quality": "PERFECT"
+              }
+            },
+            "divan_powder_coating": 1
+          }
+        },
+        "cloak": {
+          "name": "Blazing Sapphire Cloak",
+          "data": {
+            "id": "SAPPHIRE_CLOAK",
+            "uuid": "00000000-0000-4000-8000-000000000003",
+            "modifier": "blazing",
+            "rarity_upgrades": 1
+          }
+        },
+        "chestplate": {
+          "name": "Jaded Chestplate of Divan",
+          "data": {
+            "id": "DIVAN_CHESTPLATE",
+            "uuid": "00000000-0000-4000-8000-000000000004",
+            "modifier": "jaded",
+            "rarity_upgrades": 1,
+            "enchantments": {
+              "ultimate_wisdom": 5,
+              "protection": 5,
+              "ice_cold": 5,
+              "growth": 5
+            },
+            "gems": {
+              "TOPAZ_0": {
+                "quality": "PERFECT"
+              },
+              "JADE_1": {
+                "quality": "PERFECT"
+              },
+              "AMBER_0": {
+                "quality": "PERFECT"
+              },
+              "AMBER_1": {
+                "quality": "PERFECT"
+              },
+              "unlocked_slots": [
+                "AMBER_0",
+                "JADE_0",
+                "AMBER_1",
+                "JADE_1",
+                "TOPAZ_0"
+              ],
+              "JADE_0": {
+                "quality": "PERFECT"
+              }
+            },
+            "divan_powder_coating": 1
+          }
+        },
+        "pet": {
+          "name": "[Lvl 100] Scatha",
+          "data": {
+            "id": "PET",
+            "uuid": "00000000-0000-4000-8000-000000000009",
+            "petInfo": {
+              "type": "SCATHA",
+              "tier": "LEGENDARY",
+              "heldItem": "CRETAN_URN",
+              "level": 100
+            }
+          }
+        },
+        "belt": {
+          "name": "Blazing Jade Belt",
+          "data": {
+            "id": "JADE_BELT",
+            "uuid": "00000000-0000-4000-8000-000000000005",
+            "modifier": "blazing",
+            "rarity_upgrades": 1
+          }
+        },
+        "leggings": {
+          "name": "Jaded Leggings of Divan",
+          "data": {
+            "id": "DIVAN_LEGGINGS",
+            "uuid": "00000000-0000-4000-8000-000000000006",
+            "modifier": "jaded",
+            "rarity_upgrades": 1,
+            "enchantments": {
+              "ultimate_wisdom": 5,
+              "protection": 5,
+              "ice_cold": 5,
+              "growth": 5
+            },
+            "gems": {
+              "TOPAZ_0": {
+                "quality": "PERFECT"
+              },
+              "JADE_1": {
+                "quality": "PERFECT"
+              },
+              "AMBER_0": {
+                "quality": "PERFECT"
+              },
+              "AMBER_1": {
+                "quality": "PERFECT"
+              },
+              "unlocked_slots": [
+                "AMBER_0",
+                "JADE_0",
+                "AMBER_1",
+                "JADE_1",
+                "TOPAZ_0"
+              ],
+              "JADE_0": {
+                "quality": "PERFECT"
+              }
+            },
+            "divan_powder_coating": 1
+          }
+        },
+        "gloves": {
+          "name": "Blazing Dwarven Handwarmers",
+          "data": {
+            "id": "DWARVEN_HANDWARMERS",
+            "uuid": "00000000-0000-4000-8000-000000000007",
+            "modifier": "blazing",
+            "rarity_upgrades": 1
+          }
+        },
+        "boots": {
+          "name": "Jaded Boots of Divan",
+          "data": {
+            "id": "DIVAN_BOOTS",
+            "uuid": "00000000-0000-4000-8000-000000000008",
+            "modifier": "jaded",
+            "rarity_upgrades": 1,
+            "enchantments": {
+              "protection": 5,
+              "ice_cold": 5,
+              "growth": 5
+            },
+            "gems": {
+              "TOPAZ_0": {
+                "quality": "PERFECT"
+              },
+              "JADE_1": {
+                "quality": "PERFECT"
+              },
+              "AMBER_0": {
+                "quality": "PERFECT"
+              },
+              "AMBER_1": {
+                "quality": "PERFECT"
+              },
+              "unlocked_slots": [
+                "AMBER_0",
+                "JADE_0",
+                "AMBER_1",
+                "JADE_1",
+                "TOPAZ_0"
+              ],
+              "JADE_0": {
+                "quality": "PERFECT"
+              }
+            },
+            "divan_powder_coating": 1
+          }
+        }
+      }
+    }
+  },
+  "loadouts_read": 1797107380378,
+  "attributes": {
+    "Grove": {
+      "at": 1797331367915,
+      "level": 1
+    },
+    "Mist": {
+      "at": 1797331367915,
+      "level": 10
+    },
+    "Flash": {
+      "at": 1797331367915,
+      "level": 2
+    },
+    "Phanpyre": {
+      "at": 1797331367915,
+      "level": 9
+    },
+    "Cod": {
+      "at": 1797331367915,
+      "level": 3
+    },
+    "Howling Spirit": {
+      "at": 1797331367915,
+      "level": 0
+    },
+    "Phanflare": {
+      "at": 1797331367915,
+      "level": 2
+    },
+    "Dumpster Diver": {
+      "at": 1797331367915,
+      "level": 1
+    },
+    "Lapis Zombie": {
+      "at": 1797331367915,
+      "level": 1
+    },
+    "Hideonleaf": {
+      "at": 1797331367915,
+      "level": 10
+    },
+    "Verdant": {
+      "at": 1797331367915,
+      "level": 10
+    },
+    "Chill": {
+      "at": 1797331367915,
+      "level": 10
+    },
+    "Fly": {
+      "at": 1797331367915,
+      "level": 0
+    },
+    "Bogged": {
+      "at": 1797331367915,
+      "level": 10
+    },
+    "Voracious Spider": {
+      "at": 1797331367915,
+      "level": 2
+    },
+    "Hideongift": {
+      "at": 1797331367915,
+      "level": 1
+    },
+    "Birries": {
+      "at": 1797331367915,
+      "level": 10
+    },
+    "Tank Zombie": {
+      "at": 1797331367915,
+      "level": 8
+    },
+    "Crow": {
+      "at": 1797331367915,
+      "level": 10
+    },
+    "Tadgang": {
+      "at": 1797331367915,
+      "level": 9
+    },
+    "Zealot": {
+      "at": 1797331367915,
+      "level": 10
+    },
+    "Rabbit Mafioso": {
+      "at": 1797331367915,
+      "level": 0
+    },
+    "Coralot": {
+      "at": 1797331367915,
+      "level": 1
+    },
+    "Harpy": {
+      "at": 1797331367915,
+      "level": 1
+    },
+    "Mudworm": {
+      "at": 1797331367915,
+      "level": 1
+    },
+    "Lotusfish": {
+      "at": 1797331367915,
+      "level": 10
+    },
+    "Golden Ghoul": {
+      "at": 1797331367915,
+      "level": 10
+    },
+    "Locust": {
+      "at": 1797331367915,
+      "level": 0
+    },
+    "Azure": {
+      "at": 1797331368418,
+      "level": 10
+    },
+    "Bezal": {
+      "at": 1797331368418,
+      "level": 1
+    },
+    "Stag Beetle": {
+      "at": 1797331368418,
+      "level": 0
+    },
+    "Inkling": {
+      "at": 1797331368418,
+      "level": 10
+    },
+    "Yog": {
+      "at": 1797331368418,
+      "level": 1
+    },
+    "Boreal Owl": {
+      "at": 1797331368418,
+      "level": 0
+    },
+    "Newt": {
+      "at": 1797331368418,
+      "level": 1
+    },
+    "Miner Zombie": {
+      "at": 1797331368418,
+      "level": 10
+    },
+    "Flitter": {
+      "at": 1797331368418,
+      "level": 10
+    },
+    "Tepid": {
+      "at": 1797331368418,
+      "level": 10
+    },
+    "Cretan Bull": {
+      "at": 1797331368418,
+      "level": 1
+    },
+    "Ant": {
+      "at": 1797331368418,
+      "level": 0
+    },
+    "Cavernfish": {
+      "at": 1797331368418,
+      "level": 0
+    },
+    "Strongarm": {
+      "at": 1797331368418,
+      "level": 8
+    },
+    "Hideonsun": {
+      "at": 1797331368418,
+      "level": 1
+    },
+    "Haggard": {
+      "at": 1797331368418,
+      "level": 1
+    },
+    "Honeyhog": {
+      "at": 1797331368418,
+      "level": 0
+    },
+    "Shyworm": {
+      "at": 1797331368418,
+      "level": 2
+    },
+    "Brineling": {
+      "at": 1797331368418,
+      "level": 1
+    },
+    "Chocobun": {
+      "at": 1797331368418,
+      "level": 0
+    },
+    "Foxtrot": {
+      "at": 1797331368418,
+      "level": 10
+    },
+    "Firefox": {
+      "at": 1797331368418,
+      "level": 3
+    },
+    "Groundhog": {
+      "at": 1797331368418,
+      "level": 9
+    },
+    "Timil": {
+      "at": 1797331368418,
+      "level": 10
+    },
+    "Blue Jay": {
+      "at": 1797331368418,
+      "level": 0
+    },
+    "Bunbun": {
+      "at": 1797331368418,
+      "level": 3
+    },
+    "Honeybuzz": {
+      "at": 1797331368418,
+      "level": 4
+    },
+    "Pollendart": {
+      "at": 1797331368418,
+      "level": 1
+    },
+    "Soul of the Alpha": {
+      "at": 1797331369916,
+      "level": 10
+    },
+    "Mochibear": {
+      "at": 1797331369916,
+      "level": 10
+    },
+    "Magma Slug": {
+      "at": 1797331369916,
+      "level": 10
+    },
+    "Flaming Spider": {
+      "at": 1797331369916,
+      "level": 10
+    },
+    "Kiwi": {
+      "at": 1797331369916,
+      "level": 0
+    },
+    "Zealot Bruiser": {
+      "at": 1797331369916,
+      "level": 10
+    },
+    "Stridersurfer": {
+      "at": 1797331369916,
+      "level": 10
+    },
+    "Rana": {
+      "at": 1797331369916,
+      "level": 0
+    },
+    "Earthworm": {
+      "at": 1797331369916,
+      "level": 7
+    },
+    "Flipflopper": {
+      "at": 1797331369916,
+      "level": 1
+    },
+    "Polaris": {
+      "at": 1797331369916,
+      "level": 10
+    },
+    "Treefrog": {
+      "at": 1797331369916,
+      "level": 1
+    },
+    "Bayou Sludge": {
+      "at": 1797331369916,
+      "level": 2
+    },
+    "Areita": {
+      "at": 1797331369916,
+      "level": 10
+    },
+    "Bluebird": {
+      "at": 1797331369916,
+      "level": 1
+    },
+    "Osedax": {
+      "at": 1797331369916,
+      "level": 0
+    },
+    "Duplico": {
+      "at": 1797331369916,
+      "level": 1
+    },
+    "Litterbug": {
+      "at": 1797331369916,
+      "level": 1
+    },
+    "Water Snake": {
+      "at": 1797331369916,
+      "level": 0
+    },
+    "Gazer": {
+      "at": 1797331369916,
+      "level": 0
+    },
+    "Honeybug": {
+      "at": 1797331369916,
+      "level": 1
+    },
+    "Shuddersquid": {
+      "at": 1797331369916,
+      "level": 10
+    },
+    "Solsnatcher": {
+      "at": 1797331369916,
+      "level": 1
+    },
+    "Sepialot": {
+      "at": 1797331369916,
+      "level": 3
+    },
+    "Honey Badger": {
+      "at": 1797331369916,
+      "level": 0
+    },
+    "Driftling": {
+      "at": 1797331369916,
+      "level": 1
+    },
+    "Tewtil": {
+      "at": 1797331369916,
+      "level": 1
+    },
+    "Minos Hunter": {
+      "at": 1797331369916,
+      "level": 10
+    },
+    "Bambloom": {
+      "at": 1797331371416,
+      "level": 0
+    },
+    "Toad": {
+      "at": 1797331371416,
+      "level": 0
+    },
+    "Glacite Walker": {
+      "at": 1797331371416,
+      "level": 10
+    },
+    "Beaconmite": {
+      "at": 1797331371416,
+      "level": 1
+    },
+    "Lizard King": {
+      "at": 1797331371416,
+      "level": 0
+    },
+    "Python": {
+      "at": 1797331371416,
+      "level": 3
+    },
+    "Invisibug": {
+      "at": 1797331371416,
+      "level": 1
+    },
+    "Piranha": {
+      "at": 1797331371416,
+      "level": 0
+    },
+    "Hideongeon": {
+      "at": 1797331371416,
+      "level": 0
+    },
+    "Lapis Skeleton": {
+      "at": 1797331371416,
+      "level": 10
+    },
+    "Beetle": {
+      "at": 1797331371416,
+      "level": 0
+    },
+    "Drowned": {
+      "at": 1797331371416,
+      "level": 0
+    },
+    "Vulture": {
+      "at": 1797331371416,
+      "level": 10
+    },
+    "Star Sentry": {
+      "at": 1797331371416,
+      "level": 0
+    },
+    "Hideondra": {
+      "at": 1797331371416,
+      "level": 0
+    },
+    "Abyssal Lanternfish": {
+      "at": 1797331371416,
+      "level": 0
+    },
+    "Arachne": {
+      "at": 1797331371416,
+      "level": 1
+    },
+    "Bitbug": {
+      "at": 1797331371416,
+      "level": 2
+    },
+    "Lava Leech": {
+      "at": 1797331371416,
+      "level": 8
+    },
+    "Revenant": {
+      "at": 1797331371416,
+      "level": 0
+    },
+    "Folf": {
+      "at": 1797331371416,
+      "level": 10
+    },
+    "Silentdepth": {
+      "at": 1797331371416,
+      "level": 0
+    },
+    "Skeletor": {
+      "at": 1797331371416,
+      "level": 10
+    },
+    "Thyst": {
+      "at": 1797331371416,
+      "level": 0
+    },
+    "Seashine": {
+      "at": 1797331371416,
+      "level": 1
+    },
+    "Quartzfang": {
+      "at": 1797331371416,
+      "level": 0
+    },
+    "Hideonring": {
+      "at": 1797331371416,
+      "level": 0
+    },
+    "Snowfin": {
+      "at": 1797331371416,
+      "level": 0
+    },
+    "Terra": {
+      "at": 1797331374918,
+      "level": 0
+    },
+    "Cryo": {
+      "at": 1797331374918,
+      "level": 0
+    },
+    "Aero": {
+      "at": 1797331374918,
+      "level": 10
+    },
+    "Pandarai": {
+      "at": 1797331374918,
+      "level": 0
+    },
+    "Leviathan": {
+      "at": 1797331374918,
+      "level": 0
+    },
+    "Alligator": {
+      "at": 1797331374918,
+      "level": 6
+    },
+    "Fenlord": {
+      "at": 1797331374918,
+      "level": 0
+    },
+    "Abyssal Miner": {
+      "at": 1797331374918,
+      "level": 10
+    },
+    "Basilisk": {
+      "at": 1797331374918,
+      "level": 0
+    },
+    "Iguana": {
+      "at": 1797331374918,
+      "level": 0
+    },
+    "Moray Eel": {
+      "at": 1797331374918,
+      "level": 0
+    },
+    "Special Zealot": {
+      "at": 1797331374918,
+      "level": 2
+    },
+    "Lunar Moth": {
+      "at": 1797331374918,
+      "level": 8
+    },
+    "Fire Eel": {
+      "at": 1797331374918,
+      "level": 10
+    },
+    "Bal": {
+      "at": 1797331374918,
+      "level": 10
+    },
+    "Hideonsack": {
+      "at": 1797331374918,
+      "level": 0
+    },
+    "Water Hydra": {
+      "at": 1797331374918,
+      "level": 10
+    },
+    "Flare": {
+      "at": 1797331374918,
+      "level": 6
+    },
+    "Murderwing": {
+      "at": 1797331374918,
+      "level": 0
+    },
+    "Loch Emperor": {
+      "at": 1797331374918,
+      "level": 10
+    },
+    "Prince": {
+      "at": 1797331374918,
+      "level": 10
+    },
+    "Komodo Dragon": {
+      "at": 1797331374918,
+      "level": 10
+    },
+    "Blue Crab": {
+      "at": 1797331374918,
+      "level": 0
+    },
+    "Mimic": {
+      "at": 1797331374918,
+      "level": 0
+    },
+    "Wolverine": {
+      "at": 1797331374918,
+      "level": 2
+    },
+    "Shellwise": {
+      "at": 1797331374918,
+      "level": 10
+    },
+    "Barbarian Duke X": {
+      "at": 1797331374918,
+      "level": 10
+    },
+    "Toucan": {
+      "at": 1797331374918,
+      "level": 0
+    },
+    "Chameleon": {
+      "at": 1797331377417,
+      "level": 0
+    },
+    "Nessie": {
+      "at": 1797331377417,
+      "level": 0
+    },
+    "Tiamat": {
+      "at": 1797331377417,
+      "level": 10
+    },
+    "Wyvern": {
+      "at": 1797331377417,
+      "level": 10
+    },
+    "Tortoise": {
+      "at": 1797331377417,
+      "level": 0
+    },
+    "End Stone Protector": {
+      "at": 1797331377417,
+      "level": 10
+    },
+    "Rabbit Godfather": {
+      "at": 1797331377417,
+      "level": 0
+    },
+    "Naga": {
+      "at": 1797331377417,
+      "level": 0
+    },
+    "Lapis Creeper": {
+      "at": 1797331377417,
+      "level": 0
+    },
+    "Wartybug": {
+      "at": 1797331377417,
+      "level": 0
+    },
+    "Spike": {
+      "at": 1797331377417,
+      "level": 10
+    },
+    "Kraken": {
+      "at": 1797331377417,
+      "level": 10
+    },
+    "Taurus": {
+      "at": 1797331377417,
+      "level": 10
+    },
+    "Daemon": {
+      "at": 1797331377417,
+      "level": 10
+    },
+    "Moltenfish": {
+      "at": 1797331377417,
+      "level": 0
+    },
+    "Doomspiral": {
+      "at": 1797331377417,
+      "level": 10
+    },
+    "Macaw": {
+      "at": 1797331377417,
+      "level": 0
+    },
+    "Shinyfish": {
+      "at": 1797331377417,
+      "level": 10
+    },
+    "Ananke": {
+      "at": 1797331377417,
+      "level": 0
+    },
+    "Hideonbox": {
+      "at": 1797331377417,
+      "level": 0
+    },
+    "Lord Jawbus": {
+      "at": 1797331377417,
+      "level": 10
+    },
+    "Hellwisp": {
+      "at": 1797331377417,
+      "level": 10
+    },
+    "Cinderbat": {
+      "at": 1797331377417,
+      "level": 10
+    },
+    "Megalith": {
+      "at": 1797331377417,
+      "level": 0
+    },
+    "Power Dragon": {
+      "at": 1797331377417,
+      "level": 10
+    },
+    "Condor": {
+      "at": 1797331377417,
+      "level": 0
+    },
+    "Sun Fish": {
+      "at": 1797331377417,
+      "level": 0
+    },
+    "Apex Dragon": {
+      "at": 1797331377417,
+      "level": 10
+    },
+    "Dodo": {
+      "at": 1797331378411,
+      "level": 10
+    },
+    "Queen Snake": {
+      "at": 1797331378411,
+      "level": 0
+    },
+    "Jormung": {
+      "at": 1797331378411,
+      "level": 0
+    },
+    "Ghost Crab": {
+      "at": 1797331378411,
+      "level": 0
+    },
+    "Etherdrake": {
+      "at": 1797331378411,
+      "level": 0
+    },
+    "Grizzly Bear": {
+      "at": 1797331378411,
+      "level": 10
+    },
+    "Galaxy Fish": {
+      "at": 1797331378411,
+      "level": 10
+    },
+    "Molthorn": {
+      "at": 1797331378411,
+      "level": 0
+    },
+    "Starborn": {
+      "at": 1797331378411,
+      "level": 0
+    },
+    "Primordial": {
+      "at": 1797331378411,
+      "level": 10
+    },
+    "Cocoaleech": {
+      "at": 1797331378411,
+      "level": 0
+    },
+    "Titanoboa": {
+      "at": 1797331378411,
+      "level": 10
+    },
+    "Rainbug": {
+      "at": 1797331378411,
+      "level": 0
+    },
+    "Packmaster": {
+      "at": 1797331378411,
+      "level": 0
+    },
+    "Flora": {
+      "at": 1797331378411,
+      "level": 0
+    },
+    "Paragon": {
+      "at": 1797331378411,
+      "level": 0
+    },
+    "Timestalk Clone": {
+      "at": 1797331378411,
+      "level": 0
+    },
+    "Wumpa": {
+      "at": 1797331378411,
+      "level": 10
+    },
+    "Bramble": {
+      "at": 1797331368911,
+      "level": 1
+    },
+    "Tide": {
+      "at": 1797331368911,
+      "level": 10
+    },
+    "Quake": {
+      "at": 1797331368911,
+      "level": 2
+    },
+    "Sparrow": {
+      "at": 1797331368911,
+      "level": 1
+    },
+    "Goldfin": {
+      "at": 1797331368911,
+      "level": 10
+    },
+    "Troglobyte": {
+      "at": 1797331368911,
+      "level": 1
+    },
+    "Hideoncave": {
+      "at": 1797331368911,
+      "level": 1
+    },
+    "Salamander": {
+      "at": 1797331368911,
+      "level": 1
+    },
+    "Cuboa": {
+      "at": 1797331368911,
+      "level": 10
+    },
+    "Field Mouse": {
+      "at": 1797331368911,
+      "level": 5
+    },
+    "Mossybit": {
+      "at": 1797331368911,
+      "level": 4
+    },
+    "Rain Slime": {
+      "at": 1797331368911,
+      "level": 10
+    },
+    "Wetwing": {
+      "at": 1797331368911,
+      "level": 1
+    },
+    "Seer": {
+      "at": 1797331368911,
+      "level": 2
+    },
+    "Heron": {
+      "at": 1797331368911,
+      "level": 1
+    },
+    "Sea Witch": {
+      "at": 1797331368911,
+      "level": 0
+    },
+    "Obsidian Defender": {
+      "at": 1797331368911,
+      "level": 10
+    },
+    "Cricket": {
+      "at": 1797331368911,
+      "level": 0
+    },
+    "Salmon": {
+      "at": 1797331368911,
+      "level": 10
+    },
+    "Viper": {
+      "at": 1797331368911,
+      "level": 1
+    },
+    "Praying Mantis": {
+      "at": 1797331368911,
+      "level": 0
+    },
+    "Lotum": {
+      "at": 1797331368911,
+      "level": 2
+    },
+    "Zombie Soldier": {
+      "at": 1797331368911,
+      "level": 10
+    },
+    "Bambuleaf": {
+      "at": 1797331368911,
+      "level": 4
+    },
+    "Treasure Hoarder": {
+      "at": 1797331368911,
+      "level": 1
+    },
+    "Sycophant": {
+      "at": 1797331368911,
+      "level": 10
+    },
+    "Seagull": {
+      "at": 1797331368911,
+      "level": 0
+    },
+    "Ent": {
+      "at": 1797331368911,
+      "level": 10
+    },
+    "Woodchucker": {
+      "at": 1797331370417,
+      "level": 10
+    },
+    "Solar": {
+      "at": 1797331370417,
+      "level": 10
+    },
+    "Parched": {
+      "at": 1797331370417,
+      "level": 0
+    },
+    "Bloodbat": {
+      "at": 1797331370417,
+      "level": 0
+    },
+    "Dustybit": {
+      "at": 1797331370417,
+      "level": 1
+    },
+    "Woodlouse": {
+      "at": 1797331370417,
+      "level": 0
+    },
+    "Ember": {
+      "at": 1797331370417,
+      "level": 10
+    },
+    "Cheeky Tiki": {
+      "at": 1797331370417,
+      "level": 0
+    },
+    "Red Panda": {
+      "at": 1797331370417,
+      "level": 0
+    },
+    "Sprawl": {
+      "at": 1797331370417,
+      "level": 1
+    },
+    "Sneaky Tiki": {
+      "at": 1797331370417,
+      "level": 0
+    },
+    "Packrat": {
+      "at": 1797331370417,
+      "level": 10
+    },
+    "Shrieky Tiki": {
+      "at": 1797331370417,
+      "level": 0
+    },
+    "Woodpecker": {
+      "at": 1797331370417,
+      "level": 2
+    },
+    "Honeymite": {
+      "at": 1797331370417,
+      "level": 0
+    },
+    "Queen Ant": {
+      "at": 1797331370417,
+      "level": 0
+    },
+    "Hawk": {
+      "at": 1797331370417,
+      "level": 0
+    },
+    "June Bug": {
+      "at": 1797331370417,
+      "level": 0
+    },
+    "Dung Beetle": {
+      "at": 1797331370417,
+      "level": 1
+    },
+    "Rat": {
+      "at": 1797331370417,
+      "level": 0
+    },
+    "Keeled Slug": {
+      "at": 1797331370417,
+      "level": 0
+    },
+    "Mite": {
+      "at": 1797331370417,
+      "level": 0
+    },
+    "Moth": {
+      "at": 1797331370417,
+      "level": 0
+    },
+    "Mosquito": {
+      "at": 1797331370417,
+      "level": 0
+    },
+    "Rabbit Cat": {
+      "at": 1797331370417,
+      "level": 0
+    },
+    "Sylvan": {
+      "at": 1797331370417,
+      "level": 0
+    },
+    "Cascade": {
+      "at": 1797331370417,
+      "level": 0
+    },
+    "Bolt": {
+      "at": 1797331370417,
+      "level": 10
+    },
+    "Kada Knight": {
+      "at": 1797331371911,
+      "level": 10
+    },
+    "Hummingbird": {
+      "at": 1797331371911,
+      "level": 4
+    },
+    "Carrot King": {
+      "at": 1797331371911,
+      "level": 0
+    },
+    "Wither Spectre": {
+      "at": 1797331371911,
+      "level": 10
+    },
+    "Badger": {
+      "at": 1797331371911,
+      "level": 7
+    },
+    "Matcho": {
+      "at": 1797331371911,
+      "level": 10
+    },
+    "Ladybug": {
+      "at": 1797331371911,
+      "level": 0
+    },
+    "Lumisquid": {
+      "at": 1797331371911,
+      "level": 0
+    },
+    "Crocodile": {
+      "at": 1797331371911,
+      "level": 0
+    },
+    "Wild Hog": {
+      "at": 1797331371911,
+      "level": 0
+    },
+    "Bullfrog": {
+      "at": 1797331371911,
+      "level": 0
+    },
+    "Dreadwing": {
+      "at": 1797331371911,
+      "level": 1
+    },
+    "Joydive": {
+      "at": 1797331371911,
+      "level": 0
+    },
+    "Stalagmight": {
+      "at": 1797331371911,
+      "level": 0
+    },
+    "Fungloom": {
+      "at": 1797331371911,
+      "level": 0
+    },
+    "Eel": {
+      "at": 1797331371911,
+      "level": 0
+    },
+    "King Cobra": {
+      "at": 1797331371911,
+      "level": 0
+    },
+    "Hewver": {
+      "at": 1797331371911,
+      "level": 0
+    },
+    "Lava Flame": {
+      "at": 1797331371911,
+      "level": 10
+    },
+    "Draconic": {
+      "at": 1797331371911,
+      "level": 0
+    },
+    "Falcon": {
+      "at": 1797331371911,
+      "level": 0
+    },
+    "Inferno Koi": {
+      "at": 1797331371911,
+      "level": 2
+    },
+    "Wither": {
+      "at": 1797331371911,
+      "level": 0
+    },
+    "Gecko": {
+      "at": 1797331371911,
+      "level": 5
+    },
+    "Wiki Tiki": {
+      "at": 1797331371911,
+      "level": 10
+    },
+    "Minotaur": {
+      "at": 1797331371911,
+      "level": 8
+    },
+    "Hivethief": {
+      "at": 1797331371911,
+      "level": 0
+    },
+    "Maggot": {
+      "at": 1797331371911,
+      "level": 0
+    },
+    "Snoozle": {
+      "at": 1797331372915,
+      "level": 10
+    },
+    "Parakeet": {
+      "at": 1797331372915,
+      "level": 0
+    },
+    "Thunder": {
+      "at": 1797331372915,
+      "level": 10
+    },
+    "Rockmite": {
+      "at": 1797331372915,
+      "level": 1
+    },
+    "Anteater": {
+      "at": 1797331372915,
+      "level": 0
+    },
+    "Scrappy": {
+      "at": 1797331372915,
+      "level": 1
+    },
+    "Hideyho": {
+      "at": 1797331372915,
+      "level": 10
+    },
+    "Mantis Shrimp": {
+      "at": 1797331372915,
+      "level": 8
+    },
+    "Chuckwalla": {
+      "at": 1797331372915,
+      "level": 1
+    },
+    "Hideonfloor": {
+      "at": 1797331372915,
+      "level": 1
+    },
+    "Gimmiegold": {
+      "at": 1797331372915,
+      "level": 0
+    },
+    "Billygoat": {
+      "at": 1797331372915,
+      "level": 6
+    },
+    "Hideonwall": {
+      "at": 1797331372915,
+      "level": 5
+    },
+    "Nozzlenose": {
+      "at": 1797331372915,
+      "level": 8
+    },
+    "Stoneworm": {
+      "at": 1797331372915,
+      "level": 0
+    },
+    "Fluffling": {
+      "at": 1797331372915,
+      "level": 1
+    },
+    "Stingray": {
+      "at": 1797331372915,
+      "level": 0
+    },
+    "Zombuddy": {
+      "at": 1797331372915,
+      "level": 0
+    },
+    "Puck": {
+      "at": 1797331372915,
+      "level": 3
+    },
+    "Troodon": {
+      "at": 1797331372915,
+      "level": 3
+    },
+    "Black Widow": {
+      "at": 1797331372915,
+      "level": 0
+    },
+    "Pangolin": {
+      "at": 1797331372915,
+      "level": 10
+    },
+    "Giant Water Bug": {
+      "at": 1797331372915,
+      "level": 0
+    },
+    "Murkbat": {
+      "at": 1797331372915,
+      "level": 0
+    },
+    "Goldolot": {
+      "at": 1797331372915,
+      "level": 1
+    },
+    "Rabbit Neighbor": {
+      "at": 1797331372915,
+      "level": 0
+    },
+    "Torrid": {
+      "at": 1797331372915,
+      "level": 5
+    },
+    "Drybark": {
+      "at": 1797331372915,
+      "level": 3
+    },
+    "Caiman": {
+      "at": 1797331376415,
+      "level": 10
+    },
+    "Firefly": {
+      "at": 1797331376415,
+      "level": 0
+    },
+    "Sea Serpent": {
+      "at": 1797331376415,
+      "level": 10
+    },
+    "Ghost": {
+      "at": 1797331376415,
+      "level": 5
+    },
+    "XYZ": {
+      "at": 1797331376415,
+      "level": 10
+    },
+    "Leatherback": {
+      "at": 1797331376415,
+      "level": 10
+    },
+    "Cavernshade": {
+      "at": 1797331376415,
+      "level": 10
+    },
+    "Dragonfly": {
+      "at": 1797331376415,
+      "level": 0
+    },
+    "Sphinx": {
+      "at": 1797331376415,
+      "level": 10
+    },
+    "King Minos": {
+      "at": 1797331376415,
+      "level": 10
+    },
+    "Dive Ghast": {
+      "at": 1797331376415,
+      "level": 0
+    },
+    "Silkbreeze": {
+      "at": 1797331376415,
+      "level": 0
+    },
+    "Gemzie": {
+      "at": 1797331376415,
+      "level": 10
+    },
+    "Rabbit Godmother": {
+      "at": 1797331376415,
+      "level": 0
+    },
+    "Giant Isopod": {
+      "at": 1797331376415,
+      "level": 0
+    },
+    "Inferno Demonlord": {
+      "at": 1797331376415,
+      "level": 10
+    },
+    "Queen Bee": {
+      "at": 1797331376415,
+      "level": 1
+    },
+    "Bonzo": {
+      "at": 1797331376415,
+      "level": 0
+    },
+    "Beeheemoth": {
+      "at": 1797331376415,
+      "level": 2
+    },
+    "Scarf": {
+      "at": 1797331376415,
+      "level": 8
+    },
+    "Thorn": {
+      "at": 1797331376415,
+      "level": 8
+    },
+    "Mountain Goat": {
+      "at": 1797331376415,
+      "level": 3
+    },
+    "Scatha": {
+      "at": 1797331376415,
+      "level": 10
+    },
+    "Nilbog": {
+      "at": 1797331376415,
+      "level": 0
+    },
+    "Littlefoot": {
+      "at": 1797331376415,
+      "level": 10
+    },
+    "Tenebris": {
+      "at": 1797331376415,
+      "level": 0
+    },
+    "Blizzard": {
+      "at": 1797331376415,
+      "level": 0
+    },
+    "Tempest": {
+      "at": 1797331376415,
+      "level": 10
+    }
+  },
+  "essence": {
+    "One Punch": {
+      "at": 1797342316141,
+      "level": 0
+    },
+    "Recharge": {
+      "at": 1797342316141,
+      "level": 0
+    },
+    "Rageborn": {
+      "at": 1797342316141,
+      "level": 0
+    },
+    "Zealuck": {
+      "at": 1797342316141,
+      "level": 0
+    },
+    "Ender Training": {
+      "at": 1797342316141,
+      "level": 2
+    },
+    "Infused Dragon": {
+      "at": 1797342316141,
+      "level": 0
+    },
+    "Unbridled Rage": {
+      "at": 1797342316141,
+      "level": 0
+    },
+    "Two-Headed Strike": {
+      "at": 1797342316141,
+      "level": 0
+    },
+    "Dragon Piper": {
+      "at": 1797342316141,
+      "level": 0
+    },
+    "Cooled Forges": {
+      "at": 1797342316141,
+      "level": 1
+    },
+    "Season of Joy": {
+      "at": 1797342316141,
+      "level": 0
+    },
+    "Cold Efficiency": {
+      "at": 1797342316141,
+      "level": 0
+    },
+    "Frozen Skin": {
+      "at": 1797342316141,
+      "level": 5
+    },
+    "Drake Piper": {
+      "at": 1797342316141,
+      "level": 0
+    },
+    "Empowered Agility": {
+      "at": 1797342316141,
+      "level": 7
+    },
+    "Vermin Control": {
+      "at": 1797342316141,
+      "level": 4
+    },
+    "Bane": {
+      "at": 1797342316141,
+      "level": 5
+    },
+    "Spider Training": {
+      "at": 1797342316141,
+      "level": 2
+    },
+    "Toxophilite": {
+      "at": 1797342316141,
+      "level": 0
+    },
+    "Boss Luck": {
+      "at": 1797342316141,
+      "level": 3
+    },
+    "Looting": {
+      "at": 1797342316141,
+      "level": 0
+    },
+    "Health Essence": {
+      "at": 1797342316141,
+      "level": 0
+    },
+    "Defense Essence": {
+      "at": 1797342316141,
+      "level": 0
+    },
+    "Strength Essence": {
+      "at": 1797342316141,
+      "level": 5
+    },
+    "Intelligence Essence": {
+      "at": 1797342316141,
+      "level": 0
+    },
+    "Critical Essence": {
+      "at": 1797342316141,
+      "level": 1
+    },
+    "Help of the Fairies": {
+      "at": 1797342316141,
+      "level": 0
+    },
+    "Forbidden Health": {
+      "at": 1797342316141,
+      "level": 0
+    },
+    "Forbidden Defense": {
+      "at": 1797342316141,
+      "level": 0
+    },
+    "Forbidden Speed": {
+      "at": 1797342316141,
+      "level": 2
+    },
+    "Forbidden Intelligence": {
+      "at": 1797342316141,
+      "level": 0
+    },
+    "Forbidden Strength": {
+      "at": 1797342316141,
+      "level": 3
+    },
+    "Forbidden Blessing": {
+      "at": 1797342316141,
+      "level": 5
+    },
+    "Echos of the Lost": {
+      "at": 1797342316141,
+      "level": 0
+    },
+    "Fungus Fortuna": {
+      "at": 1797342316141,
+      "level": 0
+    },
+    "Harena Fortuna": {
+      "at": 1797342316141,
+      "level": 0
+    },
+    "Headstart": {
+      "at": 1797342316141,
+      "level": 0
+    },
+    "Fresh Tools": {
+      "at": 1797342316141,
+      "level": 0
+    },
+    "Crimson Training": {
+      "at": 1797342316141,
+      "level": 3
+    },
+    "Wither Piper": {
+      "at": 1797342316141,
+      "level": 0
+    },
+    "Strongarm": {
+      "at": 1797342316141,
+      "level": 0
+    },
+    "Kuudra Master": {
+      "at": 1797342316141,
+      "level": 0
+    },
+    "Eager Miner": {
+      "at": 1797342316141,
+      "level": 10
+    },
+    "Treasure of the Earth": {
+      "at": 1797342316141,
+      "level": 3
+    },
+    "Unbreaking": {
+      "at": 1797342316141,
+      "level": 3
+    },
+    "Midas Lure": {
+      "at": 1797342316141,
+      "level": 7
+    },
+    "Dwarven Training": {
+      "at": 1797342316141,
+      "level": 3
+    },
+    "Heart of Gold": {
+      "at": 1797342316141,
+      "level": 5
+    },
+    "Return to Sender": {
+      "at": 1797342316141,
+      "level": 10
+    },
+    "Rhinestone Infusion": {
+      "at": 1797342316141,
+      "level": 10
+    },
+    "Under Pressure": {
+      "at": 1797342316141,
+      "level": 5
+    },
+    "Radiant Fisher": {
+      "at": 1797342316141,
+      "level": 10
+    },
+    "Diamond in the Rough": {
+      "at": 1797342316141,
+      "level": 5
+    },
+    "High Roller": {
+      "at": 1797342316141,
+      "level": 1
+    },
+    "Trapped": {
+      "at": 1797342316141,
+      "level": 5
+    },
+    "Extreme Pressure": {
+      "at": 1797342316141,
+      "level": 10
+    },
+    "Lumberjack": {
+      "at": 1797342316141,
+      "level": 5
+    },
+    "Tasty": {
+      "at": 1797342316141,
+      "level": 5
+    },
+    "Forest Training": {
+      "at": 1797342316141,
+      "level": 3
+    },
+    "Axed": {
+      "at": 1797342316141,
+      "level": 1
+    },
+    "Prehistorian": {
+      "at": 1797342316141,
+      "level": 0
+    },
+    "Dwarven Expertise": {
+      "at": 1797342316141,
+      "level": 0
+    },
+    "Chilled To The Bone": {
+      "at": 1797342316141,
+      "level": 0
+    },
+    "Cut Loose": {
+      "at": 1797342316141,
+      "level": 5
+    },
+    "Sleight Of Hand": {
+      "at": 1797342316141,
+      "level": 0
+    },
+    "Resourceful": {
+      "at": 1797342316141,
+      "level": 0
+    },
+    "Fresh Footprints": {
+      "at": 1797342316141,
+      "level": 3
+    },
+    "Thawing": {
+      "at": 1797342316141,
+      "level": 7
+    },
+    "Deep Diver": {
+      "at": 1797342316141,
+      "level": 4
+    },
+    "Quickdraw": {
+      "at": 1797342316141,
+      "level": 6
+    },
+    "Amateur Hour": {
+      "at": 1797342316141,
+      "level": 4
+    },
+    "Critter Catcher": {
+      "at": 1797342316141,
+      "level": 5
+    },
+    "Floortunate": {
+      "at": 1797342316141,
+      "level": 0
+    },
+    "Hunting Hotspot": {
+      "at": 1797342316141,
+      "level": 0
+    },
+    "Eagle\u0027s Advantage": {
+      "at": 1797342316141,
+      "level": 2
+    },
+    "Head Start": {
+      "at": 1797342316141,
+      "level": 0
+    },
+    "Critter Master": {
+      "at": 1797342316141,
+      "level": 0
+    },
+    "Sparkling Specialist": {
+      "at": 1797342316141,
+      "level": 0
+    }
+  },
+  "consumed": {
+    "METAPHYSICAL_SERUM": {
+      "at": 1797342318145,
+      "level": 3
+    },
+    "REAPER_PEPPER": {
+      "at": 1797342318145,
+      "level": 5
+    },
+    "DIVINE_GIFT": {
+      "at": 1797342318145,
+      "level": 0
+    },
+    "MCGRUBBER_BURGER": {
+      "at": 1797342318145,
+      "level": 0
+    },
+    "WRIGGLING_LARVA": {
+      "at": 1797342318145,
+      "level": 5
+    },
+    "VIAL_OF_VENOM": {
+      "at": 1797342318145,
+      "level": 4
+    },
+    "BOWL_OF_FRESH_AIR": {
+      "at": 1797342318145,
+      "level": 0
+    },
+    "FESTERING_MAGGOT": {
+      "at": 1797342318145,
+      "level": 2
+    },
+    "REFINED_BOTTLE_OF_JYRRE": {
+      "at": 1797342318145,
+      "level": 0
+    },
+    "REFINED_DARK_CACAO_TRUFFLE": {
+      "at": 1797342318145,
+      "level": 5
+    },
+    "SPOTLITE": {
+      "at": 1797342318145,
+      "level": 0
+    },
+    "DWARVEN_OS_ORE_OATS": {
+      "at": 1797342318145,
+      "level": 5
+    },
+    "DWARVEN_OS_BLOCK_BRAN": {
+      "at": 1797342318145,
+      "level": 5
+    },
+    "DWARVEN_OS_GEMSTONE_GRAHAMS": {
+      "at": 1797342318145,
+      "level": 5
+    },
+    "DWARVEN_OS_METALLIC_MINIS": {
+      "at": 1797342318145,
+      "level": 0
+    },
+    "MOBY_DUCK_COLLECTOR_EDITION": {
+      "at": 1797342318145,
+      "level": 1
+    },
+    "BRAIN_FOOD": {
+      "at": 1797342318145,
+      "level": 5
+    },
+    "FILLED_ROSEWATER_FLASK": {
+      "at": 1797342318145,
+      "level": 0
+    },
+    "VERY_MOLDY_BREAD": {
+      "at": 1797342318145,
+      "level": 0
+    },
+    "FEAST_BURGER": {
+      "at": 1797342318145,
+      "level": 0
+    },
+    "MOUND_OF_SEAGRASS": {
+      "at": 1797342318145,
+      "level": 0
+    }
+  }
+}

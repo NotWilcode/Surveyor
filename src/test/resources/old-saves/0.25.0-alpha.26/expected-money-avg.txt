@@ -1,0 +1,64 @@
+# rare drops at avg, nothing excluded
+session 1794413789542 coins=0.0 rareAvg=370781.2 rareDropped=0.0 perHour=1198140.6 droppedPerHour=0.0
+session 1794428607183 coins=0.0 rareAvg=492530.3 rareDropped=0.0 perHour=1852043.2 droppedPerHour=0.0
+session 1794430980131 coins=0.0 rareAvg=913118.0 rareDropped=0.0 perHour=779578.8 droppedPerHour=0.0
+session 1794437267037 coins=0.0 rareAvg=199225.7 rareDropped=0.0 perHour=647486.8 droppedPerHour=0.0
+session 1794439848110 coins=0.0 rareAvg=- rareDropped=- perHour=- droppedPerHour=-
+session 1794441350970 coins=0.0 rareAvg=110681.0 rareDropped=0.0 perHour=1149033.5 droppedPerHour=0.0
+session 1794510646219 coins=0.0 rareAvg=221361.9 rareDropped=0.0 perHour=- droppedPerHour=-
+session 1794519218749 coins=16617044.9 rareAvg=121749.1 rareDropped=560103.9 perHour=57387295.2 droppedPerHour=58942180.1
+session 1794523818992 coins=739129.8 rareAvg=309906.7 rareDropped=0.0 perHour=6816499.0 droppedPerHour=4802766.5
+session 1794570228113 coins=13186434.3 rareAvg=49806.4 rareDropped=0.0 perHour=64764480.6 droppedPerHour=64520779.4
+session 1794605156437 coins=14513908.7 rareAvg=149419.3 rareDropped=0.0 perHour=30782102.2 droppedPerHour=30468432.6
+session 1794662726153 coins=397822.7 rareAvg=99612.9 rareDropped=0.0 perHour=- droppedPerHour=-
+session 1794753516221 coins=104358.1 rareAvg=49806.4 rareDropped=0.0 perHour=1401000.6 droppedPerHour=948374.8
+session 1794754944760 coins=43483830.4 rareAvg=2831556.7 rareDropped=0.0 perHour=40738929.3 droppedPerHour=38248297.2
+session 1794766136469 coins=18803315.4 rareAvg=392917.4 rareDropped=0.0 perHour=65898750.7 droppedPerHour=64549904.4
+session 1794770329994 coins=22549647.2 rareAvg=655590.4 rareDropped=0.0 perHour=69083539.3 droppedPerHour=67131803.0
+session 1794776185033 coins=26368516.0 rareAvg=1327782.9 rareDropped=3997524.8 perHour=55847417.7 droppedPerHour=62138805.9
+session 1794938624628 coins=-25939268.5 rareAvg=2187474.8 rareDropped=0.0 perHour=- droppedPerHour=-
+session 1794939351699 coins=20226118.8 rareAvg=531268.7 rareDropped=0.0 perHour=37519302.7 droppedPerHour=36559026.3
+session 1794949340292 coins=50864737.2 rareAvg=2144236.0 rareDropped=0.0 perHour=60794870.9 droppedPerHour=58335692.0
+session 1794995582499 coins=49495632.1 rareAvg=1809231.7 rareDropped=2282516.2 perHour=58714359.5 droppedPerHour=59281215.2
+day 2026-11-11 perHour=964929.5
+day 2026-11-12 perHour=35126970.6
+day 2026-11-13 perHour=40984545.1
+day 2026-11-14 perHour=-
+day 2026-11-15 perHour=48975963.4
+day 2026-11-17 perHour=33765393.4
+day 2026-11-18 perHour=58714359.5
+range coins=251411227.1 rareAvg=14968057.6 rareDropped=6840144.9 perHour=32481512.4
+pb session_coin_rate value=69083539.3 session=1794770329994
+pb session_coin_rate_jasp value=58467843.9 session=1794770329994
+# every 3rd shaft excluded
+session 1794413789542 coins=0.0 rareAvg=271168.4 rareDropped=0.0 perHour=902615.9 droppedPerHour=0.0
+session 1794428607183 coins=0.0 rareAvg=110681.0 rareDropped=0.0 perHour=1315877.0 droppedPerHour=0.0
+session 1794430980131 coins=0.0 rareAvg=653017.7 rareDropped=0.0 perHour=686145.4 droppedPerHour=0.0
+session 1794437267037 coins=0.0 rareAvg=199225.7 rareDropped=0.0 perHour=647486.8 droppedPerHour=0.0
+session 1794439848110 coins=- rareAvg=- rareDropped=- perHour=- droppedPerHour=-
+session 1794441350970 coins=0.0 rareAvg=110681.0 rareDropped=0.0 perHour=1149033.5 droppedPerHour=0.0
+session 1794510646219 coins=0.0 rareAvg=110681.0 rareDropped=0.0 perHour=- droppedPerHour=-
+session 1794519218749 coins=16617044.9 rareAvg=121749.1 rareDropped=560103.9 perHour=57759719.8 droppedPerHour=59324695.3
+session 1794523818992 coins=630967.0 rareAvg=260100.3 rareDropped=0.0 perHour=5961944.8 droppedPerHour=4221668.2
+session 1794570228113 coins=13186434.3 rareAvg=49806.4 rareDropped=0.0 perHour=64764480.6 droppedPerHour=64520779.4
+session 1794605156437 coins=14439112.7 rareAvg=99612.9 rareDropped=0.0 perHour=30813555.4 droppedPerHour=30602434.6
+session 1794662726153 coins=0.0 rareAvg=- rareDropped=- perHour=- droppedPerHour=-
+session 1794753516221 coins=104358.1 rareAvg=49806.4 rareDropped=0.0 perHour=1401000.6 droppedPerHour=948374.8
+session 1794754944760 coins=41576144.1 rareAvg=2300288.0 rareDropped=0.0 perHour=39598695.1 droppedPerHour=37522673.9
+session 1794766136469 coins=18475132.1 rareAvg=221361.9 rareDropped=0.0 perHour=65228861.0 droppedPerHour=64456567.1
+session 1794770329994 coins=22324873.0 rareAvg=484034.9 rareDropped=0.0 perHour=69667620.0 droppedPerHour=68189181.9
+session 1794776185033 coins=23262483.1 rareAvg=1117489.1 rareDropped=1107401.2 perHour=56601307.7 droppedPerHour=56576772.9
+session 1794938624628 coins=-26033480.6 rareAvg=2126600.3 rareDropped=0.0 perHour=- droppedPerHour=-
+session 1794939351699 coins=20205681.0 rareAvg=481462.2 rareDropped=0.0 perHour=37994254.3 droppedPerHour=37109995.1
+session 1794949340292 coins=25802505.3 rareAvg=1110856.3 rareDropped=0.0 perHour=47909903.4 droppedPerHour=45932409.1
+session 1794995582499 coins=49126284.7 rareAvg=1587869.7 rareDropped=2282516.2 perHour=58703632.4 droppedPerHour=59545608.3
+day 2026-11-11 perHour=770998.9
+day 2026-11-12 perHour=35427865.5
+day 2026-11-13 perHour=41074839.7
+day 2026-11-14 perHour=-
+day 2026-11-15 perHour=48504704.7
+day 2026-11-17 perHour=20436735.6
+day 2026-11-18 perHour=58703632.4
+range coins=219717539.8 rareAvg=11466492.3 rareDropped=3950021.3 perHour=31714334.8
+pb session_coin_rate value=58703632.4 session=1794995582499
+pb session_coin_rate_jasp value=44136116.9 session=1794995582499

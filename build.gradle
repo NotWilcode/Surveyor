@@ -1,0 +1,213 @@
+plugins {
+	id 'net.fabricmc.fabric-loom' version "${loom_version}"
+	id 'com.diffplug.spotless' version '8.10.4'
+}
+
+base {
+	archivesName = project.name
+}
+
+repositories {
+	mavenCentral()
+	maven { url = "https://maven.wispforest.io/releases/" }
+	maven { url = "https://maven.terraformersmc.com/releases/" }
+}
+
+dependencies {
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+	// owo jar-in-jars its own libs
+	implementation("io.wispforest:owo-lib:${project.owo_version}") { transitive = false }
+
+	// owo injects endec into mc classes, owo ships it in game
+	compileOnly "io.wispforest:endec:0.1.12"
+	testRuntimeOnly "io.wispforest:endec:0.1.12"
+
+	// optional, api for ModMenuEntry only, never in the jar
+	compileOnly("com.terraformersmc:modmenu:${project.modmenu_version}") { transitive = false }
+
+	testImplementation platform("org.junit:junit-bom:5.13.4")
+	testImplementation "org.junit.jupiter:junit-jupiter"
+	testRuntimeOnly "org.junit.platform:junit-platform-launcher"
+}
+
+processResources {
+	def version = project.version
+	inputs.property "version", version
+
+	filesMatching("fabric.mod.json") {
+		expand "version": version
+	}
+	// one file: the repo root copy is also what the mod fetches from main
+	from('badges.json') { into 'skysurveyor' }
+	// same: data/upgrades-3.json is the jars upgrades.json and what the mod fetches from main (-3 = the format)
+	// upgrades-1.json stays for jars up to 0.30.0-beta.1, -2 for beta.2, they fetch it
+	from('data/upgrades-3.json') { into 'skysurveyor'; rename { 'upgrades.json' } }
+}
+
+tasks.withType(JavaCompile).configureEach {
+	it.options.release = 25
+}
+
+java {
+	withSourcesJar()
+	sourceCompatibility = JavaVersion.VERSION_25
+	targetCompatibility = JavaVersion.VERSION_25
+}
+
+test {
+	useJUnitPlatform()
+	// nicks game logs for LiveCheckTest, set in ~/.gradle/gradle.properties, skipped w/o it
+	def gameLogs = providers.gradleProperty('surveyorGameLogs').orNull
+	if (gameLogs) {
+		systemProperty 'skysurveyor.gameLogs', gameLogs
+		// a new log runs the tests again
+		inputs.dir(gameLogs).withPropertyName('gameLogs').withPathSensitivity(PathSensitivity.RELATIVE)
+	}
+}
+
+jar {
+	from('LICENSE', 'COPYING', 'NOTICE.md')
+}
+
+// dev tool, in test so not in the jar
+// ./gradlew replay --args="<recording> [--raw] [--cold] [--marks]", none = newest in ../Recordings
+tasks.register('report', JavaExec) {
+	group = 'dev'
+	description = 'Reads a pasted Surveyor report and works its numbers out again'
+	classpath = sourceSets.test.runtimeClasspath
+	mainClass = 'dev.skysurveyor.tools.Report'
+	workingDir = projectDir
+}
+
+// ./gradlew progression --args="<skysurveyor data folder>": the progression tab as text
+tasks.register('progression', JavaExec) {
+	group = 'dev'
+	description = 'Prints the Progression tab of a data folder as text'
+	classpath = sourceSets.test.runtimeClasspath
+	mainClass = 'dev.skysurveyor.tools.ProgressionDump'
+	workingDir = projectDir
+}
+
+tasks.register('replay', JavaExec) {
+	group = 'dev'
+	description = 'Prints a recording as a timeline and checks it against what the game saw live'
+	classpath = sourceSets.test.runtimeClasspath
+	mainClass = 'dev.skysurveyor.tools.Replay'
+	workingDir = projectDir
+}
+
+// screenshots: ./gradlew runClientGameTest, shots in build/run/clientGameTest/screenshots
+// not in build/check, opens a game window
+fabricApi {
+	configureTests {
+		createSourceSet = true
+		modId = "skysurveyor-gametest"
+		enableGameTests = false
+		enableClientGameTests = true
+		eula = true
+		// loom clears on every launch setup, ide sync too, wiped a run mid test
+		clearRunDirectory = false
+	}
+}
+
+def gameTestRun = layout.buildDirectory.dir('run/clientGameTest')
+def gameTestData = gameTestRun.map { it.dir('skysurveyor') }
+tasks.register('cleanGameTestRun', Delete) {
+	delete gameTestRun.map { it.dir('screenshots') }, gameTestRun.map { it.dir('saves') }, gameTestData
+}
+// -Pfresh: no journal, shoots the guide like a new install
+def freshShots = project.hasProperty('fresh')
+// -Pbadges: only the badge shots
+def badgeShots = project.hasProperty('badges')
+// -Ppity: only the pity alert shots
+def pityShots = project.hasProperty('pity')
+// -Pcalc: only the quick calculator shots
+def calcShots = project.hasProperty('calc')
+// -Ppicked: only the shots of picked sessions + shafts
+def pickedShots = project.hasProperty('picked')
+// -Phowto: only the bug report how-to frames (docs gif)
+def howtoShots = project.hasProperty('howto')
+// -Preport=<dir from ./gradlew report --unpack>: their data at their window size + gui scale
+// gradleProperty bc findProperty finds the report task
+def reportDir = providers.gradleProperty('report').orNull
+def reportShots = new Properties()
+if (reportDir) file("$reportDir/shots.properties").withInputStream { reportShots.load(it) }
+// -Pshots=settings,hud and -Pscales=2: only those (groups in ScreenShots.GROUPS)
+def onlyShots = providers.gradleProperty('shots').orNull
+def onlyScales = providers.gradleProperty('scales').orNull
+// real journal + hud from old-saves, else empty screens
+tasks.register('seedGameTestData', Copy) {
+	if (reportDir) {
+		from(reportDir) { exclude 'recordings/**', 'shots.properties', 'events*.jsonl' }
+	} else if (!freshShots) {
+		from('src/test/resources/old-saves/0.26.0-alpha.20') { exclude 'expected-*', 'hud.json' }
+		from('src/test/resources/old-saves/0.26.0-alpha.25') { include 'hud.json' }
+		// made up uses in its biggest session, the coins hover lists them
+		from('src/gametest/resources/seed') { include 'consumables.jsonl' }
+		// made up flask in 4 of 5 shafts of nov 19, for the overview mark
+		filesMatching('journal.jsonl') {
+			filter { line ->
+				// made up cold res potion on for the 2 mined shafts progression measures, so its row is counted w/o it first
+				if (line.contains('"enteredAt":1795287806672') || line.contains('"enteredAt":1795288730666')) {
+					def blocks = (line =~ /"mining":\{[^}]*"blocks":(\d+)/)[0][1]
+					return line.substring(0, line.lastIndexOf('}}')) + ',"effects":{"cold_resistance":' + blocks + '}}}'
+				}
+				if (!line.contains('"sessionId":1795111426658')) return line
+				def inside = line.contains('"enteredAt":1795112921893') ? '0' : (line =~ /"durationMillis":(\d+)/)[0][1]
+				line.substring(0, line.lastIndexOf('}')) + ',"fiesta":true,"flaskMillis":' + inside + '}'
+			}
+		}
+		// made up 10M sale 1 min after its FAIR_1 vanguard shaft
+		from('src/gametest/resources/seed') { include 'sales.jsonl' }
+		// made up xp in that session, 12-10 log numbers: FAIR_1 + outside
+		from('src/gametest/resources/seed') { include 'xp.jsonl' }
+	}
+	// nicks bazaar prices 11-24, gems + campfire only, for the guide tab. upgrade items from 12-10 for progression
+	if (!reportDir) from('src/gametest/resources/seed') { include 'prices.json' }
+	// nicks gear from the progression test fixtures (OwnedTest.nicks), seen in 2100 so it never ages, a few rows marked, drill w/o its omelette so one shows forged
+	if (!reportDir && !freshShots) from('src/gametest/resources/seed') { include 'progression.json' }
+	// a running potato for the progression tab's consumables. off skyblock it never counts down
+	if (!reportDir && !freshShots) from('src/gametest/resources/seed') { include 'effects.json' }
+	into gameTestData
+	dependsOn 'cleanGameTestRun'
+}
+tasks.named('runClientGameTest') {
+	dependsOn 'seedGameTestData'
+	// MenuCommands sends nothing w/ it
+	jvmArgs '-Dskysurveyor.gametest=true'
+	if (freshShots) jvmArgs '-Dskysurveyor.fresh=true'
+	if (badgeShots) jvmArgs '-Dskysurveyor.badges=true'
+	if (pityShots) jvmArgs '-Dskysurveyor.pity=true'
+	if (onlyShots) jvmArgs "-Dskysurveyor.shots=${onlyShots}"
+	if (onlyScales) jvmArgs "-Dskysurveyor.scales=${onlyScales}"
+	if (calcShots) jvmArgs '-Dskysurveyor.calc=true'
+	if (pickedShots) jvmArgs '-Dskysurveyor.picked=true'
+	if (howtoShots) jvmArgs '-Dskysurveyor.howto=true'
+	if (reportDir) {
+		jvmArgs "-Dskysurveyor.report=${reportShots.getProperty('width', '1920')}x${reportShots.getProperty('height', '1080')}"
+		jvmArgs "-Dskysurveyor.report.scale=${reportShots.getProperty('scale', '2')}"
+		if (reportShots.getProperty('session')) jvmArgs "-Dskysurveyor.report.session=${reportShots.getProperty('session')}"
+	}
+}
+
+// hidden client clicked thru nicks speakers
+['runClient', 'runClientGameTest'].each { name ->
+	tasks.named(name) {
+		// wave w/o a file = openal opens no device, game runs w/o sound (log: Failed to open OpenAL device)
+		environment 'ALSOFT_DRIVERS', 'wave'
+	}
+}
+
+// build fails until spotlessApply
+spotless {
+	java {
+		target 'src/*/java/**/*.java'
+		removeUnusedImports()
+		importOrder('java|javax', '', 'dev.skysurveyor', '\\#')
+		trimTrailingWhitespace()
+		endWithNewline()
+		formatAnnotations()
+	}
+}

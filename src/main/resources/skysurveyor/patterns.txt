@@ -1,0 +1,296 @@
+# format: <key> <regex>, matched after color codes + trailing spaces are stripped
+# leading spaces stay, hypixel indents w/ them. first match per key wins
+# parsers read the named groups, dont rename them
+# \p{Co} = hypixels private use icon chars
+# confirmed in recs (research/05, 06) unless marked
+
+# finder gets both
+spawn.found            ^WOW! You found a Glacite Mineshaft portal!$
+spawn.nearby           ^MINESHAFT! A Mineshaft portal spawned nearby!$
+# portal name stand, rec 11-21: "[MVP+] You's Mineshaft Portal", "Click to enter!" 0.4 under it. no rank = no brackets
+portal.stand           ^(?:\[[^\]]+\] )?(?<owner>[A-Za-z0-9_]{1,16})'s Mineshaft Portal$
+
+# shaft entry menu + its button (rec 12-02 21:08, slot 13), queuing line right after a click that works
+entry.menu             ^Glacite Mineshaft$
+entry.enter            ^Enter Mineshaft$
+entry.queuing          ^Queuing\.\.\. \(Attempt \d+/\d+\)$
+
+# f.e. "11/08/26 m113BD PERI_2"
+scoreboard.shaft_id    ^\d+/\d+/\d+ \S+ (?<id>(?<type>[A-Z]{4})_(?<variant>\w))$
+# keep in sync w/ scoreboard.shaft_id
+shaft.id               ^(?<type>[A-Z]{4})_(?<variant>\w)$
+tab.mineshaft_area     ^Area: Mineshaft$
+# glacite tunnels count too
+tab.mining_area        ^Area: Dwarven Mines$
+# any area, the Checks only ask if the line is there
+tab.area               ^Area: (?<area>.+)$
+# stats widget, an icon char b4 the number (rec 2026-12-02_21-08-45). not the effects line "Cold Resistance IV: 13m"
+tab.stat_cold_resistance  ^ ?Cold Resistance: \p{Co}?(?<value>[\d,]+)$
+
+exit.bye               ^BYE! You got a \+(?<powder>[\d,]+) Glacite Powder bonus for leaving a Mineshaft before you died!$
+exit.warp              ^Warping\.\.\.$
+exit.warp              ^Warping you to your SkyBlock island\.\.\.$
+# reason in () varies: DYNAMIC_POOL_ERROR, PLAYER_TRANSFER_COOLDOWN (rec 5)
+exit.warp_failed       ^Couldn't warp you! Try again later\.
+death.cold             ^ ☠ You froze to death\.$
+
+mayhem                 ^MAYHEM! You received a (?:\p{Co} )?(?<buff>.+) buff from your Mineshaft Mayhem perk!$
+mayhem                 ^MAYHEM! Your (?<buff>.+) was buffed by your Mineshaft Mayhem perk!$
+mayhem                 ^MAYHEM! Your (?<buff>.+) was reduced from your Mineshaft Mayhem perk!$
+corpse.extra           ^MORE! You have spawned (?<count>\d+) additional Frozen Corpses?!$
+# shaft event banner, centred: FORTUNATE FREEZING, 2X POWDER, BETTER TOGETHER (20 shafts in the logs till 12-09)
+# mines events (GOBLIN RAID, BETTER TOGETHER) use it too, ShaftEventWatch tells them apart by time
+shaft.event            ^(?<name>[A-Z0-9][A-Z0-9 ']*[A-Z0-9]) STARTED!$
+cave_in                ^The mineshaft entrance has caved in\.\.\. it doesn't look like anyone else will be able to get in here\.$
+
+tab.corpses_header     ^Frozen Corpses:$
+tab.corpse             ^ (?<type>\w+): (?<status>(?:NOT )?LOOTED)$
+# pity widget, max read from the line not hardcoded
+tab.pity_mineshafts    ^ Glacite Mineshafts: (?<now>[\d,]+)/(?<max>[\d,]+)$
+# election widget, f.e. " Minister: Cole" (rec 5). nick has it on his island + hub, not in the mines
+tab.mayor              ^ Mayor: (?<name>.+)$
+tab.minister           ^ Minister: (?<name>.+)$
+# widgets copied as is into a report's Gear, f.e. "Pet:" + " [Lvl 92] Tarantula" (rec 12-04)
+tab.gear_widget        ^(?<name>Pet|Stats):$
+# pet out, the line under "Pet:". rarity = the names colour, PetParser reads it from the legacy line
+# " [Lvl 100] Glacite Golem" (all logs 11-21 to 12-14). skin star " ✦" from the pets menu, never seen in the tab
+pet.tab                ^ \[Lvl (?<level>\d+)\] (?<name>.+?)(?: ✦)?$
+pet.tab_none           ^ No pet selected$
+# "Autopet equipped your [Lvl 100] Glacite Golem! VIEW RULE" (1,700+ in the logs), "You summoned your [Lvl 100] Ghoul!" (7)
+pet.chat               ^Autopet equipped your \[Lvl (?<level>\d+)\] (?<name>.+?)(?: ✦)?! VIEW RULE$
+pet.chat               ^You summoned your \[Lvl (?<level>\d+)\] (?<name>.+?)(?: ✦)?!$
+# mining fiesta: its candidate, the perk name in hypixels election data (research/11 s14),
+# and the drops only it gives (CW Glossy_Gemstone, Refined_Mineral. sacks hover, recs 2, 5, 6)
+fiesta.candidate       ^Cole$
+fiesta.perk            ^Mining Fiesta$
+fiesta.drop            ^(?:Glossy Gemstone|Refined Mineral)$
+
+loot.start             ^  (?<type>[A-Z]+) CORPSE LOOT!$
+loot.bonus             ^  \+1 bonus drop!$
+loot.rewards           ^  REWARDS$
+loot.item              ^    (?:\p{Co} )?(?<item>\S.*?)(?: x(?<count>[\d,]+))?$
+loot.end               ^▬+$
+# unconfirmed, from other mods (research/02), never recorded
+loot.key_saved         ^LUCKY! Your Resourceful perk saved your key from being consumed!$
+# corpse powder, not a real item
+loot.powder            ^Glacite Powder$
+# corpse loot book, bz id ENCHANTMENT_ICE_COLD_1 ("Enchanted Book (Ice Cold I)")
+loot.book              ^Enchanted Book \((?<enchant>.+) (?<level>[IVX]+)\)$
+
+scoreboard.cold        ^Cold: (?<cold>-?\d+)❄$
+campfire.placed        ^You placed a Portable Campfire!$
+campfire.used          ^You've warmed your feet by your campfire\. Your ❄ Cold was reduced by (?<amount>\d+)!$
+
+pristine               ^PRISTINE! You found (?:\p{Co} )?(?<item>.+) x(?<count>[\d,]+)!$
+# pickobulus breaks ~180 blocks w/o a block hit (research/08)
+ability.used           ^You used your (?<ability>.+) Pickaxe Ability!$
+# boost only, 9 of 9 uses in rec 6. other abilities unrecorded
+ability.expired        ^Your (?<ability>Mining Speed Boost) has expired!$
+# also right after entering a shaft, it resets there (research/15)
+ability.available      ^(?<ability>.+) is now available!$
+# rounded up. "This ability is on cooldown for 1s." is some other item (recs 11-21 to 12-04)
+ability.on_cooldown    ^Your Pickaxe ability is on cooldown for (?<seconds>\d+)s\.$
+# tab widget, rounded down, hypixel updates it every 3 s (pickaxe-cooldown-design)
+tab.ability_header     ^Pickaxe Ability:$
+tab.ability            ^ (?<ability>.+?): (?:(?<seconds>\d+)s|(?<ready>Available))$
+tab.ability_none       ^ None selected!$
+scrap                  ^EXCAVATOR! You found a Suspicious Scrap!$
+# action bar, not chat. only the last blocks amount, stays up ~1.5s (recs 11-17, 11-21)
+fossil.essence         (?:^|\s)\+(?<amount>\d+) Fossil Essence(?:\s|$)
+# action bar. maxed = xp past level 60 w/ /0 (recs 12-10, skills menu 11-27). not maxed = done/need in the level, hypixels format but unseen for mining,
+# k/M unconfirmed. % = a hypixel setting, real for combat (rec 11-21), unseen for mining. repeats while up, +amount isnt summed
+skill.mining           (?:^|\s)\+(?<plus>[\d,.]+) Mining \((?:(?<done>[\d,.]+[kM]?)/(?<need>[\d,.]+[kM]?)|(?<percent>[\d.]+)%)\)
+# _C shaft crystal, name comes on the next line (rec 1)
+crystal.found          ^ +✦ CRYSTAL FOUND$
+crystal.name           ^ +(?<item>\w+ Crystal)$
+# also right after every find, each click runs twice lol. not a takeback (recs 1 to 8)
+crystal.owned          ^You have already obtained this Crystal!$
+supercraft             ^You Supercrafted (?:\p{Co} )?(?<item>.+) x(?<count>[\d,]+)!$
+# 0.27.3+, drops w/ base chance <= 5%. gems have an icon, glacite jewel doesnt (rec 6)
+# never seen w/o magic find or w/ an amount, those wont match
+rare_drop              ^RARE DROP! (?:\p{Co} )?(?<item>.+) \(\+[\d,]+\p{Co} Magic Find\)$
+
+# icon already removed
+gem.item               ^(?<quality>Rough|Flawed|Fine) (?<gem>\w+) Gemstone$
+# item names (rarity colour, icon), every tier
+gem.any_tier           ^(?<quality>Rough|Flawed|Fine|Flawless|Perfect) (?<gem>\w+) Gemstone$
+# gem crystals only, other "x crystal" items get their own price
+crystal.item           ^(?<gem>Ruby|Amber|Sapphire|Jade|Amethyst|Topaz|Jasper|Opal|Aquamarine|Citrine|Onyx|Peridot) Crystal$
+
+# full sack overflow, ~once a minute while it holds items (research/09)
+stash.count            ^ +You have (?<count>[\d,]+) materials stashed away!$
+# stash -> sacks, no count (report S7LF 12-04, research/22)
+# "You picked up N items from your material stash!" goes to the inventory, no sacks msg (rec 11-21, 12-03)
+stash.transfer         ^You have successfully transferred your items from this stash to your sacks!$
+
+# per item lines are in the hover text
+sacks                  ^\[Sacks\] .*\(Last (?<seconds>\d+)s\.\)$
+sacks.item             ^  (?<sign>[+-])(?<count>[\d,]+) (?:\p{Co} )?(?<item>.+) \((?<sacks>.+)\)$
+sacks.other            ^  (?<sign>[+-])(?<count>[\d,]+) other items\.$
+
+# recorder skips player chat (names). lobby + friend seen in recs, party + co-op unconfirmed
+chat.private           ^(?:From|To) \S
+chat.private           ^(?:Guild|Officer|Party|Co-op|Friend) > \S
+chat.private           ^\[\d+\] [^:]+:\s
+# badge spots, docs/badges-design.md: front = (?<front>) or line start, before name = start of <name>,
+# after = (?<at>) or right after <name>. picked in settings, front by default (nick 11-29)
+# all chat w/ level, emblem, rank (rec 11-08:
+# "[338] α [MVP+] Prinses: fiesta flask", no rank "[20] Name: ..."), ironman ♲ after the name.
+# on an island guests get "[✌] " and members an island rank before the rank (skyhanni's patterns, not in a rec)
+badge.chat             ^\[\d+\] (?:(?:[^\w\s\[\]:]+|\[[^\]\s]+\]) )*(?<name>\w{1,16})(?: [^\w\s:]+)?(?<at>):\s
+# party, guild, officer, co-op, from + to all unconfirmed, never recorded (recorder skips them). guild rank stays last
+badge.chat             ^(?:Party|Guild|Officer|Co-op) > (?:\[[A-Z]+\+*\] )?(?<name>\w{1,16})(?: \[[^\]]+\])?:\s
+badge.chat             ^(?:From|To) (?:\[[A-Z]+\+*\] )?(?<name>\w{1,16}):\s
+# tab list, level then name then hypixels symbols (recs 11-08 to 11-29: "[338] Prinses ⸕", "[393] Name ᛝ♲"), badge at the end.
+# no level = npc or a fresh entry ("Goblin ", "Ice Walker"), never badged
+badge.tab              ^\[\d+\] (?<name>\w{1,16})(?: .*?)??(?<at>)\s*$
+# island members (rec 12-04: "Loomi64", "Christi (Offline 12d)") have no level, so only right under the Island header.
+# a bare name elsewhere is a real players raw entry ("§0Name"), never badged
+badge.island           ^\s*Island$
+badge.member           ^(?<name>\w{1,16})(?: \(Offline [^)]*\))?(?<at>)\s*$
+# friends list, one message w/ a line per friend, only under its header (rec 12-04: "Loomi64 is in SkyBlock - Garden",
+# "Name is currently offline"). no rank tag in the rec, page 2+ arrows unconfirmed
+badge.friends          ^-+\n\s*(?:<< ?)?Friends \(Page \d+ of \d+\)
+badge.friend           ^(?:\[[A-Z]+\+*\] )?(?<name>\w{1,16})(?<at>) is (?:in |currently )
+# menu lore (recs 11-08 to 11-29): auction seller w/ or w/o rank, bazaar order lines, trade menu.
+# lore front = in front of rank + name, not the whole line. lore says "by" a lot ("Find items for sale by players"), so bazaar only w/ its own leads
+badge.lore             ^Seller: (?<front>)(?:\[[A-Z]+\+*\] )?(?<name>\w{1,16})$
+badge.lore             ^ (?:(?:for|at|worth) .+ )?by (?<front>)(?:\[[A-Z]+\+*\] )?(?<name>\w{1,16})$
+badge.lore             ^Trading with (?<front>)(?:\[[A-Z]+\+*\] )?(?<name>\w{1,16})\.$
+# party finder members (rec 11-29): hypixels " Name: Tank (38)", devonian rewrites it to "[T] Name [38 | 42] ..."
+badge.lore             ^ (?<front>)(?<name>\w{1,16}): [A-Za-z]+ \(\d+\)$
+badge.lore             ^\[[A-Z]\] (?<front>)(?<name>\w{1,16}) \[\d+ \| \d+\]
+# anonymize "[MVP+] Name" anywhere, also players not in this lobby. vip/mvp from recs, rest staff ranks
+recorder.ranked        \[(?:VIP|MVP|YOUTUBE|ADMIN|GM|MOD|HELPER|OWNER)\+*] (?<name>[A-Za-z0-9_]{3,16})(?![A-Za-z0-9_])
+
+# consumable timers, Docs/consumables-design.md. names + lore from held items (rec 11-08)
+consumable.pristine_potato  ^Chilled Pristine Potato$
+consumable.filet_o_fortune  ^Filet O' Fortune$
+# splash seen, drinkable unconfirmed
+consumable.cold_resistance  ^Cold Resistance [IVX]+(?: Splash)? Potion$
+# unconfirmed, never held in a rec
+consumable.fiesta_flask     ^Fiesta Flask$
+# potato + filet "Duration: 60m"
+consumable.duration         ^Duration: (?<time>.+)$
+# potion "Cold Resistance IV (51:12)"
+consumable.duration         ^.+ [IVX]+ \((?<time>\d+(?::\d\d)+)\)$
+# others splashing u unconfirmed
+consumable.buff             ^BUFF! You splashed yourself with (?<effect>.+) [IVX]+!
+
+# effect names in the tab footer + /effects. potato + flask seen in the footer, rest unconfirmed
+effect.pristine_potato      ^Chilled Pristine Potato$
+effect.filet_o_fortune      ^Filet O' Fortune$
+effect.cold_resistance      ^Cold Resistance$
+effect.fiesta_flask         ^Fiesta Flask$
+# footer, f.e. "Chilled Pristine Potato I 45m", "Glowing Mush Mixin I 8h"
+effect.line                 ^(?<effect>.+?) (?<level>[IVX]+) (?<time>(?:\d+[dhms] ?)+)$
+effect.footer_start         ^Active Effects$
+# "You have 6 non-god effects." w/ a god potion, w/o one unconfirmed
+effect.footer_count         ^You have (?<count>\d+) (?:non-god |active )?effects?[.!]
+# tab effects widget, not there by default, added in /tab (rec 11-29). count = all incl god pot ones
+# " Chilled Pristine Potato I: 18m", " Cookie Buff: 4d". minutes rounded down
+effect.widget_start         ^Active Effects: \((?<count>\d+)\)$
+effect.widget_line          ^ (?<effect>.+?)(?: (?<level>[IVX]+))?: (?<time>(?:\d+[dhms] ?)+)$
+# column header, so the tab has skyblock widgets at all
+effect.tab_info             ^\s+Info$
+# /effects screen, unconfirmed, never opened in a rec
+# narrow on purpose, debug chat watch skips anything a pattern matches
+effect.screen               ^(?:Active |Potion )?Effects\b
+# item name w/o its level, no level = the whole name
+effect.screen_name          ^(?<effect>.+) (?<level>[IVX]+)$
+effect.screen_time          ^(?:Remaining|Time left|Duration): (?<time>.+)$
+effect.screen_time          ^(?<time>\d+(?::\d\d)+)$
+# scoreboard title, timers pause off skyblock
+scoreboard.skyblock         ^SKYBLOCK
+
+# mining deployables, Docs/0.28.4-design.md slice 3. which names count is deployables.txt
+# name stand "Will-o'-wisp 300s", one count a second. power orbs look alike ("Overflux 60s"), not in the file
+deployable.stand            ^(?<name>\S.*?) (?<seconds>\d+)s$
+# wisp + both lanterns seen (player logs 12-10 to 12-15). the power orbs lines use the same words
+deployable.removed          ^Your previous (?<name>.+) was removed!$
+deployable.despawned        ^Your (?<name>.+) despawned\.$
+# held item lore line 1, all five
+deployable.item             ^Mining Deployable$
+# scoreboard "12/06/26 m25G", the server. a shaft adds its id after it, no match there
+scoreboard.server           ^\d+/\d+/\d+ (?<server>\S+)$
+
+# owned gear, Docs/progression-design.md s6. screens read, nothing clicked
+# "Stats & Equipment", game logs 11-22, 12-01, 12-10
+gear.equipment_screen       ^Stats & Equipment$
+# "(1/3) Pets", "(3/6) Accessory Bag". plain "Pets" = all on one page (log 2026-12-16_12-52-11), a search
+# (bag, rec 11-22) or the pet sitters (lvl 1 pets, rec 11-22)
+gear.pets_screen            ^(?:\((?<page>\d+)/(?<of>\d+)\) )?Pets$
+gear.bag_screen             ^(?:\((?<page>\d+)/(?<of>\d+)\) )?Accessory Bag$
+# the Search sign w/o a search on. w/ one it says "Query: glos" + "Click to edit filter!", the pet sitter has no sign
+gear.search_off             ^Click to search!$
+gear.hotm_screen            ^Heart of the Mountain$
+# every menu above has it, no Close = contents not in yet
+gear.close                  ^Close$
+# "[Lvl 100] Scatha", "⭐ [Lvl 100] Hermit Crab", "[Lvl 100] Black Cat ✦", tab " [Lvl 100] Glacite Golem"
+gear.pet_name               ^.*?\[Lvl (?<level>\d+)\] (?<name>.+?)(?: ✦)?$
+# tab widget header, the pet is the next line
+gear.tab_pet                ^Pet:$
+# hotm lore line 1: "Level 50" maxed, "Level 11/50". a locked perk shows "Level 1/45" too
+gear.perk_level             ^Level (?<level>[\d,]+)(?:/(?<max>[\d,]+))?$
+gear.perk_enabled           ^ENABLED$
+gear.perk_disabled          ^DISABLED$
+# Core of the Mountain has no ENABLED line
+gear.perk_unlocked          ^UNLOCKED$
+# "=====[ UPGRADE ]=====", the next line is the level it buys: "Level 52/200" (logs 11-30, 12-01)
+gear.perk_upgrade           ^=====\[ UPGRADE \]=====$
+# slot 47, its lore says the tree on screen: "Current: crystaline" (379 menus, 11-21 to 12-07)
+gear.hotm_slot              ^Heart of the Mountain Slot$
+gear.hotm_tree              ^Current: (?<tree>.+)$
+# "(1/3) Loadouts", 392 menus 11-21 to 12-10, only page 1 ever opened. the worn set is in the Stats & Equipment slots, pet at 21
+gear.loadouts_screen        ^\((?<page>\d+)/(?<of>\d+)\) Loadouts$
+# a saved loadouts lore: "Helmet: Jaded Helmet of Divan", "Gloves/Bracelet: None", "Pet: [Lvl 100] Scatha", "HOTM: crystaline"
+gear.loadout_line           ^(?<slot>Helmet|Chestplate|Leggings|Boots|Necklace|Cloak|Belt|Gloves/Bracelet|Pet|HOTM): (?<name>.+)$
+# chat, 159 in the logs. "You equipped spawning!", "You equipped Loadout 9!"
+gear.loadout_equipped       ^You equipped (?<name>.+)!$
+# the arrow, slot 53 (pets, bag, hunting box) or 44 (loadouts)
+gear.next_page              ^Next Page$
+gear.previous_page          ^Previous Page$
+# hotm scrolls, 2 views (tiers 5 to 1 w/ Scroll Up at 8, 10 to 6 w/ Scroll Down at 53, log 2026-12-14_10-09-31)
+# the arrows only say which one to outline
+gear.scroll_up              ^Scroll Up$
+gear.scroll_down            ^Scroll Down$
+# the end on screen goes by its tier row. the arrow is gone mid scroll (log 2026-12-14_10-09-31 t=52389)
+gear.hotm_top               ^Tier 10$
+gear.hotm_bottom            ^Tier 1$
+gear.hotm_tier              ^Tier (?<tier>\d+)$
+# 12 pages, Next Page at 53 (log 2026-12-14_10-09-31)
+gear.attributes_screen      ^\((?<page>\d+)/(?<of>\d+)\) Attribute Menu$
+# every attribute has one (517 of 517). shard name = the bazaar id w/o SHARD_, all 7 in upgrades.json agree
+gear.attribute_source       ^Source: (?<shard>.+) Shard \(\w+\)$
+# none = locked or cant be syphoned, level 0 (213 of 517)
+gear.attribute_level        ^Attribute Level: (?<level>\d+)
+# skyblock leveling, /levels (its own lore: "Also accessible via /levels"), log 2026-12-15_11-45-51
+# the guide stays w/ u on these. the stage pages (Guide ➜ Expert) arent read, their tasks stop short of max
+gear.levels_screen          ^(?:SkyBlock Leveling|Ways to Level Up|Tasks ➜ (?:Essence Shop|Consumables)|Essence Shop ➜ .+)$
+gear.xp_essence_screen      ^Tasks ➜ Essence Shop$
+gear.xp_consumables_screen  ^Tasks ➜ Consumables$
+# a shop slot, its lore has every perk: " ✔ Cut Loose (5/5)", " ✖ Cooled Forges (1/5)". one task per level bought
+gear.xp_shop                ^.+ Essence Shop$
+gear.xp_perk                ^[✔✖] (?<perk>.+) \((?<level>\d+)/(?<max>\d+)\)$
+# a consumable task: "Gain +2 XP per Dwarven O's Gemstone Grahams", then "10/10 XP". eaten = xp / each
+gear.xp_each                ^Gain \+(?<xp>\d+) XP
+gear.xp_have                ^(?<have>[\d,]+)/(?<cap>[\d,]+) XP$
+# the buttons on the way, outlined by the guide
+gear.levels_home            ^SkyBlock Leveling$
+gear.levels_ways            ^Ways to Level Up$
+gear.levels_essence         ^Essence Shop Tasks$
+gear.levels_consumables     ^Consumables Tasks$
+gear.go_back                ^Go Back$
+# ur own storage, never a profile or the ah. logs: ender chest 271, greater backpack 37
+gear.storage_screen         ^(?:Ender Chest \(\d+/\d+\)|[A-Za-z ]*Backpack \(Slot #\d+\))$
+# trades, vanguard sales (design 0.32 s5). recs 11-21 + 12-10
+# coin + item lines come 1 to 40 ms after the done line, items ignored
+trade.done                  ^Trade completed with (?:\[[^\]]+\] )?(?<name>[A-Za-z0-9_]{1,16})!$
+# " + 67 coins", " - 10M coins" seen. k + B unconfirmed
+trade.coins_in              ^ \+ (?<amount>\d[\d,]*(?:\.\d+)?[kKmMbB]?) coins$
+trade.coins_out             ^ - (?<amount>\d[\d,]*(?:\.\d+)?[kKmMbB]?) coins$
+# menu title "You" + spaces + their name. ur side cols 0 to 3, theirs 5 to 8
+trade.menu                  ^You {2,}(?<name>[A-Za-z0-9_]{1,16})$
+# coins head name, exact sum in its lore "(10,000,000)", none on "67 coins"
+trade.menu_coins            ^(?<amount>\d[\d,]*(?:\.\d+)?[kKmMbB]?) coins$
+trade.menu_exact            ^\((?<coins>\d[\d,]*)\)$

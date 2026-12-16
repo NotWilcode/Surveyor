@@ -1,0 +1,10 @@
+{
+  "alert_file": {
+    "sounds": [
+      {
+        "name": "fabric-sound-api-v1:empty",
+        "stream": true
+      }
+    ]
+  }
+}

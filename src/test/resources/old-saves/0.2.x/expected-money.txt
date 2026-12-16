@@ -1,0 +1,38 @@
+# nothing excluded
+session 1794413789542 shafts=6 excluded=0 valued=6 shaftCoins=0.0 outside=- coins=0.0 rateMillis=1114070 moneyMillis=1114070 perHour=0.0 outsidePerHour=- perShaft=0.0 hudPerShaft=0.0 tax=0.0
+day 2026-11-11 sessions=1 coins=0.0 moneyMillis=1114070 perHour=0.0
+range shaftCoins=0.0 outside=- coins=0.0 valued=6 moneyMillis=1114070 perHour=0.0 perShaft=0.0 income=0.0 costs=0.0 tax=0.0
+type PERI shafts=1 coins=0.0 best=0.0
+type JADE shafts=1 coins=0.0 best=0.0
+type AMET shafts=1 coins=0.0 best=0.0
+type TITA shafts=1 coins=0.0 best=0.0
+type AQUA shafts=1 coins=0.0 best=0.0
+type ONYX shafts=1 coins=0.0 best=0.0
+corpse Lapis corpses=7 loot=0.0 keys=0.0
+mined shaftCoins=- valued=0
+hud allTime shaftCoins=0.0 outside=- coins=0.0 shafts=6 perShaft=0.0
+pb shaft_coins value=0.0 shaft=1794413802805 session=-
+pb session_coins value=0.0 shaft=- session=1794413789542
+pb session_coin_rate value=0.0 shaft=- session=1794413789542
+pb shaft_coins_jasp value=- shaft=- session=-
+pb session_coins_jasp value=- shaft=- session=-
+pb session_coin_rate_jasp value=- shaft=- session=-
+pb session_coins_lowest value=0.0 shaft=- session=1794413789542
+# every 3rd shaft excluded
+session 1794413789542 shafts=6 excluded=2 valued=4 shaftCoins=0.0 outside=- coins=0.0 rateMillis=1114070 moneyMillis=1081530 perHour=0.0 outsidePerHour=- perShaft=0.0 hudPerShaft=0.0 tax=0.0
+day 2026-11-11 sessions=1 coins=0.0 moneyMillis=1081530 perHour=0.0
+range shaftCoins=0.0 outside=- coins=0.0 valued=4 moneyMillis=1081530 perHour=0.0 perShaft=0.0 income=0.0 costs=0.0 tax=0.0
+type JADE shafts=1 coins=0.0 best=0.0
+type AMET shafts=1 coins=0.0 best=0.0
+type AQUA shafts=1 coins=0.0 best=0.0
+type ONYX shafts=1 coins=0.0 best=0.0
+corpse Lapis corpses=5 loot=0.0 keys=0.0
+mined shaftCoins=- valued=0
+hud allTime shaftCoins=0.0 outside=- coins=0.0 shafts=4 perShaft=0.0
+pb shaft_coins value=0.0 shaft=1794413874264 session=-
+pb session_coins value=0.0 shaft=- session=1794413789542
+pb session_coin_rate value=- shaft=- session=-
+pb shaft_coins_jasp value=- shaft=- session=-
+pb session_coins_jasp value=- shaft=- session=-
+pb session_coin_rate_jasp value=- shaft=- session=-
+pb session_coins_lowest value=0.0 shaft=- session=1794413789542

@@ -1,0 +1,19 @@
+{
+	"schemaVersion": 1,
+	"id": "skysurveyor-gametest",
+	"version": "1.0.0",
+	"name": "Surveyor game tests",
+	"environment": "client",
+	"mixins": [
+		"skysurveyor-gametest.mixins.json"
+	],
+	"entrypoints": {
+		"fabric-client-gametest": [
+			"dev.skysurveyor.gametest.ScreenShots",
+			"dev.skysurveyor.gametest.ExcludedShots"
+		]
+	},
+	"depends": {
+		"skysurveyor": "*"
+	}
+}

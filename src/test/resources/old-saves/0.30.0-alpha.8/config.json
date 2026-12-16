@@ -1,0 +1,117 @@
+{
+  "money": {
+    "sellPrice": "insta_sell_or_npc",
+    "gemTier": "flawless",
+    "bazaarTax": 1.125,
+    "oldShafts": "that_day",
+    "crystals": "perfect_minus_flawless",
+    "ironman": false,
+    "flaskPrice": 0.0
+  },
+  "journal": {
+    "byDay": false,
+    "coinChart": "line",
+    "spawnChart": "line",
+    "statsRange": "all_time",
+    "sessionMinutes": 30,
+    "groupNotMined": true
+  },
+  "summary": {
+    "position": "top_right",
+    "seconds": 20.0,
+    "show": "both"
+  },
+  "personalBests": {
+    "list": [
+      {
+        "stat": "session_rate"
+      },
+      {
+        "stat": "session_shafts"
+      },
+      {
+        "stat": "shaft_gems"
+      },
+      {
+        "stat": "shaft_coins"
+      },
+      {
+        "stat": "session_coin_rate"
+      },
+      {
+        "stat": "drystreak",
+        "shaft": "JASP"
+      },
+      {
+        "stat": "drystreak",
+        "shaft": "FAIR"
+      }
+    ]
+  },
+  "dev": {
+    "autoRecord": "mining_areas",
+    "debugOverlay": false,
+    "keepRecordings": "forever"
+  },
+  "waypoints": {
+    "fossil": true,
+    "color": "#C1C1C1"
+  },
+  "calculator": {
+    "typed": {},
+    "keyLoot": "wiki",
+    "minedShafts": "newest_5",
+    "range": "last_5_sessions",
+    "spawnGem": "ONYX"
+  },
+  "badges": {
+    "placement": "front"
+  },
+  "sounds": {
+    "ready": "file:perfect-fart.ogg",
+    "readyVolume": 100,
+    "hold": "pling",
+    "effect": "file:perfect-fart.ogg",
+    "deployable": "file:perfect-fart.ogg",
+    "pity": "file:perfect-fart.ogg",
+    "effectVolume": 80
+  },
+  "looks": {
+    "style": "snowfall",
+    "look": "off",
+    "opacity": 40
+  },
+  "entryTitle": {
+    "verdict": true
+  },
+  "titles": {
+    "texts": {
+      "ready.line": "\u00267right click right click right click",
+      "ready.title": "\u00266{ability} nerd"
+    }
+  },
+  "journalLayout": {
+    "sessions": [
+      "date",
+      "start",
+      "length",
+      "right",
+      "coins",
+      "coinRate"
+    ]
+  },
+  "portal": {
+    "lineWidth": 2,
+    "lineFrom": "eyes",
+    "boxWidth": 2,
+    "boxFill": "#3355FFFF",
+    "beamColor": "#4055FFFF",
+    "beamHeight": 30,
+    "beam": false,
+    "labelText": "\u0026bPortal! \u0026f{distance}",
+    "labelSize": "1x",
+    "labelBacking": "#80070707",
+    "whose": "yours",
+    "hideAfter": "entering"
+  }
+}
